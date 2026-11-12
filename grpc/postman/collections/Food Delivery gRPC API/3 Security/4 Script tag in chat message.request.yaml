@@ -1,0 +1,28 @@
+$kind: grpc-request
+name: 'Script tag in chat message'
+description: 'Expects INVALID_ARGUMENT. Joins order 1 as customer 1, then sends HTML. Invoke, then press Send.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.ChatService/Chat
+message:
+  content: |-
+    {
+      "text": "<img src=x onerror=alert(1)>"
+    }
+metadata:
+  - key: order-id
+    value: '1'
+  - key: role
+    value: 'customer'
+  - key: participant-id
+    value: '1'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is INVALID_ARGUMENT (3)', () => {
+          pm.expect(pm.response.statusCode).to.eql(3);
+      });
+      pm.test('error carries google.rpc.Status details in grpc-status-details-bin', () => {
+          pm.expect(pm.response.trailers.has('grpc-status-details-bin')).to.eql(true);
+      });
+order: 4000

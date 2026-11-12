@@ -18,6 +18,7 @@ import { ChatServiceService, OrderServiceService } from './generated/fooddeliver
 import { OrderController } from './order/orderController.js';
 import { OrderServiceImpl } from './order/orderServiceImpl.js';
 import { PrismaOrderRepository } from './order/prismaOrderRepository.js';
+import { rejectBrowserCalls } from './shared/browserCallGuard.js';
 
 const PROTO_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'proto');
 const PORT = Number(process.env.GRPC_PORT) || 50051;
@@ -33,7 +34,7 @@ const chatRoom = new InMemoryChatRoom();
 const orderService = new OrderServiceImpl(orderRepository, customerRepository, courierRepository);
 const chatService = new ChatServiceImpl(chatRepository, orderRepository, chatRoom);
 
-const server = new grpc.Server();
+const server = new grpc.Server({ interceptors: [rejectBrowserCalls] });
 server.addService(OrderServiceService, new OrderController(orderService).handlers);
 server.addService(ChatServiceService, new ChatController(chatService).handlers);
 

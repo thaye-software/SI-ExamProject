@@ -45,11 +45,11 @@ async function main(): Promise<void> {
         },
     });
 
-    for (const table of ['customer', 'courier', 'order']) {
-        await db.$executeRawUnsafe(
-            `SELECT setval(pg_get_serial_sequence('"${table}"', 'id'), (SELECT MAX(id) FROM "${table}"))`,
-        );
-    }
+    // Move each id sequence past the seeded rows. Tagged templates keep these
+    // queries parameterised; the table names are fixed, not input.
+    await db.$executeRaw`SELECT setval(pg_get_serial_sequence('customer', 'id'), (SELECT MAX(id) FROM customer))`;
+    await db.$executeRaw`SELECT setval(pg_get_serial_sequence('courier', 'id'), (SELECT MAX(id) FROM courier))`;
+    await db.$executeRaw`SELECT setval(pg_get_serial_sequence('"order"', 'id'), (SELECT MAX(id) FROM "order"))`;
 
     console.log('Seeded customers 1-2, couriers 1-2 and order 1 with two chat messages');
 }

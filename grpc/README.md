@@ -77,11 +77,21 @@ Every error uses a standard gRPC status code and carries a `google.rpc.Status` i
 
 | Code | When | Details |
 |---|---|---|
-| `INVALID_ARGUMENT` (3) | A field or chat metadata value is missing, invalid or too long | `BadRequest` with one field violation per problem, plus `ErrorInfo` |
+| `INVALID_ARGUMENT` (3) | A field or chat metadata value is missing, invalid or too long, or contains HTML markup or control characters | `BadRequest` with one field violation per problem, plus `ErrorInfo` |
 | `NOT_FOUND` (5) | The customer or order doesn't exist | `ResourceInfo`, plus `ErrorInfo` |
-| `PERMISSION_DENIED` (7) | Someone opens the chat of an order that isn't theirs | `ErrorInfo` |
+| `PERMISSION_DENIED` (7) | Someone opens the chat of an order that isn't theirs, or a web page calls the API | `ErrorInfo` |
 | `FAILED_PRECONDITION` (9) | An order is placed while no couriers exist | `PreconditionFailure`, plus `ErrorInfo` |
 | `INTERNAL` (13) | Anything unexpected; the cause is logged on the server, not sent to the client | none |
+
+## Security
+
+The API is protected against SQL injection, XSS and CSRF. The **3 Security** folder in the Postman collection tries each attack.
+
+**SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter, never as part of the SQL text. A value like `'; DROP TABLE "order"; --` is stored as plain text. The only hand-written SQL is in the seed script; it uses Prisma's tagged-template `$executeRaw`, which also parameterises values, and it takes no input. Ids are typed `int32` fields, and the chat's ids in metadata must be positive integers, so `1 OR 1=1` is rejected with `INVALID_ARGUMENT`.
+
+**XSS.** The API returns protobuf over HTTP/2 with the content type `application/grpc`, which a browser never renders as HTML. The risk is stored XSS: an order item, address or chat message that a frontend later shows as HTML. So every free-text field rejects HTML markup (`<script>`, `<img ...>`, `</b>`, `<!--`) and control characters with `INVALID_ARGUMENT` ([src/shared/validation.ts](src/shared/validation.ts)). Plain text such as `Sushi <3` is still allowed. Error messages name the field, never the value that was sent, so input isn't reflected back. A frontend should still render this data as text (`textContent`, or React's default escaping), not as HTML.
+
+**CSRF.** In a CSRF attack, a web page makes the victim's browser send a request that the browser authenticates automatically with cookies. This API has no cookies or sessions to ride on, and a browser can't make a native gRPC call: an HTML form can only post `application/x-www-form-urlencoded`, `multipart/form-data` or `text/plain` over HTTP/1.1, which the server refuses. A `fetch()` with the `application/grpc` content type needs a CORS preflight, which the server never approves. On top of that, an interceptor ([src/shared/browserCallGuard.ts](src/shared/browserCallGuard.ts)) refuses every call that carries the `Origin` or `Sec-Fetch-Site` header, which browsers add and page scripts can't remove, with `PERMISSION_DENIED`. If a browser frontend is added later through gRPC-Web, that check becomes an allowlist of trusted origins.
 
 ## Test data
 
@@ -97,6 +107,7 @@ The collection is in [postman/collections/Food Delivery gRPC API](postman/collec
 
 - **1 Positive** places an order, then lets the customer and the assigned courier chat about it. It creates a new order every run, so the collection can be run again without reseeding.
 - **2 Negative** has 9 requests that each expect a specific gRPC status code. The chat requests fail as soon as you press Invoke, except **Chat with blank message**, which joins and fails when you press Send. It never changes data.
+- **3 Security** tries SQL injection, XSS and CSRF; see [Security](#security). Its first request creates an order with SQL in the address.
 
 Message fields are written in camelCase (`customerId`, `deliveryAddress`), the JSON names protobuf generates from the snake_case `.proto` fields. Postman ignores the snake_case spelling, so those fields arrive as 0 or empty.
 

@@ -1,5 +1,14 @@
 import { type FieldViolation, ValidationError } from './errors.js';
 
+// XSS protection. A `<` followed by a letter, `/`, `!` or `?` starts an HTML
+// tag, closing tag, comment or processing instruction (`<script>`, `</b>`,
+// `<!--`). Plain uses such as `<3` or `a < b` are still allowed.
+const HTML_MARKUP = /<\s*[a-z!/?]/i;
+
+// Control characters other than tab, line feed and carriage return.
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARACTERS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
+
 export class RequestValidator {
     private readonly violations: FieldViolation[] = [];
 
@@ -16,6 +25,10 @@ export class RequestValidator {
             this.add(field, 'is required');
         } else if (trimmed.length > maxLength) {
             this.add(field, `must be at most ${maxLength} characters`);
+        } else if (HTML_MARKUP.test(trimmed)) {
+            this.add(field, 'must not contain HTML markup');
+        } else if (CONTROL_CHARACTERS.test(trimmed)) {
+            this.add(field, 'must not contain control characters');
         }
         return this;
     }
