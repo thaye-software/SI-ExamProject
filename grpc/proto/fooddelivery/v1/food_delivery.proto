@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package fooddelivery.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Errors use the standard gRPC status codes. Every error also carries a
+// google.rpc.Status in the grpc-status-details-bin trailer, with
+// google.rpc.BadRequest, PreconditionFailure, ResourceInfo or ErrorInfo
+// as details.
+
+service OrderService {
+  // Places an order and assigns it to the courier with the fewest orders.
+  rpc PlaceOrder(PlaceOrderRequest) returns (PlaceOrderResponse);
+}
+
+service ChatService {
+  // Customer and courier chat about an order. The first message must be
+  // `join`; the server answers with the chat history, then relays every
+  // message either participant sends.
+  rpc Chat(stream ChatRequest) returns (stream ChatResponse);
+}
+
+enum ChatRole {
+  CHAT_ROLE_UNSPECIFIED = 0;
+  CHAT_ROLE_CUSTOMER = 1;
+  CHAT_ROLE_COURIER = 2;
+}
+
+message Order {
+  int32 id = 1;
+  int32 customer_id = 2;
+  int32 courier_id = 3;
+  repeated string items = 4;
+  string delivery_address = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message PlaceOrderRequest {
+  int32 customer_id = 1;
+  repeated string items = 2;
+  string delivery_address = 3;
+}
+
+message PlaceOrderResponse {
+  Order order = 1;
+}
+
+message ChatMessage {
+  int32 id = 1;
+  int32 order_id = 2;
+  ChatRole role = 3;
+  int32 sender_id = 4;
+  string text = 5;
+  google.protobuf.Timestamp sent_at = 6;
+}
+
+message JoinChat {
+  int32 order_id = 1;
+  ChatRole role = 2;
+  int32 participant_id = 3;
+}
+
+message ChatHistory {
+  repeated ChatMessage messages = 1;
+}
+
+message ChatRequest {
+  oneof payload {
+    JoinChat join = 1;
+    string text = 2;
+  }
+}
+
+message ChatResponse {
+  oneof payload {
+    ChatHistory history = 1;
+    ChatMessage message = 2;
+  }
+}
