@@ -5,7 +5,7 @@ A customer places a food order, the server assigns a courier, and customer and c
 | Service | RPC | Type |
 |---|---|---|
 | `OrderService` | `PlaceOrder` | Unary: places an order and assigns the courier with the fewest orders |
-| `ChatService` | `Chat` | Bidirectional streaming: the first message joins an order's chat, the server answers with the history and then relays every message from customer and courier |
+| `ChatService` | `Chat` | Bidirectional streaming: the first message joins an order's chat (and may carry a text right away), the server answers with the history and then relays every message from customer and courier |
 
 TypeScript on Node with `@grpc/grpc-js`. TypeScript code is generated from the `.proto` files with Buf and ts-proto, and data is stored in PostgreSQL through Prisma.
 
@@ -68,7 +68,7 @@ Every error uses a standard gRPC status code and carries a `google.rpc.Status` i
 | `INVALID_ARGUMENT` (3) | A field is missing or too long | `BadRequest` with one field violation per problem, plus `ErrorInfo` |
 | `NOT_FOUND` (5) | The customer or order doesn't exist | `ResourceInfo`, plus `ErrorInfo` |
 | `PERMISSION_DENIED` (7) | Someone joins the chat of an order that isn't theirs | `ErrorInfo` |
-| `FAILED_PRECONDITION` (9) | A chat stream sends text before `join`, or joins twice | `PreconditionFailure`, plus `ErrorInfo` |
+| `FAILED_PRECONDITION` (9) | A chat stream's first message has no `join`, or a later message joins again | `PreconditionFailure`, plus `ErrorInfo` |
 | `INTERNAL` (13) | Anything unexpected; the cause is logged on the server, not sent to the client | none |
 
 ## Test data
@@ -83,12 +83,16 @@ Every error uses a standard gRPC status code and carries a `google.rpc.Status` i
 
 The collection is in [postman/collections/Food Delivery gRPC API](postman/collections/Food%20Delivery%20gRPC%20API), in Postman's v3 format (one YAML file per request), with the `SI-ExamProject-2026` environment in [postman/environments](postman/environments). Postman's Import dialog doesn't read this format, so get it into the app by pushing it to a workspace, as described below.
 
-- **1 Positive** places an order, joins its chat as the customer and as the assigned courier, and reads the seeded chat of order 1. It creates a new order every run, so the collection can be run again without reseeding.
+- **1 Positive** places an order, has the customer and the assigned courier join its chat and send a message each, and reads the seeded chat of order 1. It creates a new order every run, so the collection can be run again without reseeding.
 - **2 Negative** has 8 requests that each expect a specific gRPC status code. It never changes data.
 
 Message fields are written in camelCase (`customerId`, `deliveryAddress`), the JSON names protobuf generates from the snake_case `.proto` fields. Postman ignores the snake_case spelling, so those fields arrive as 0 or empty.
 
-Invoke the requests in the Postman app in folder order, with the `SI-ExamProject-2026` environment selected. **Place order** saves `orderId` and `courierId` for the chat requests that follow. Each request's test results are under **Test results**. To demo the chat, invoke **Chat as customer** and **Chat as courier** in two tabs and keep both open; send `{"text": "..."}` from either tab and it appears in both.
+Select the `SI-ExamProject-2026` environment and invoke the requests in folder order. Each request's test results are under **Test results**.
+
+1. **Place order** creates the order and saves `orderId` and `courierId` for the chat requests.
+2. **Chat as customer** and **Chat as courier** join the chat and listen. Invoke both and leave their tabs open; they show the history and then every new message.
+3. **Customer sends message** and **Courier sends message** each send one message. A chat message must come from someone who has joined, so these requests join and send in the same message. To chat, change `text` and invoke again. Each message appears in both open listener tabs.
 
 `npm run test:postman` runs the whole collection with the Postman CLI after `postman login`. Running gRPC requests as a collection needs Postman's multi-protocol runner, which isn't part of the Free plan.
 

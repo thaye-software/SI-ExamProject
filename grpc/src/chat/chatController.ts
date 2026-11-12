@@ -8,7 +8,7 @@ import {
     type ChatServiceServer,
     type JoinChat,
 } from '../generated/fooddelivery/v1/food_delivery.js';
-import { PreconditionError, ValidationError } from '../shared/errors.js';
+import { PreconditionError } from '../shared/errors.js';
 import { toGrpcError } from '../shared/grpcErrors.js';
 import { RequestValidator } from '../shared/validation.js';
 import type { ChatMessage, ChatParticipant, ChatRole, ChatSession } from './chatTypes.js';
@@ -73,14 +73,13 @@ class ChatConnection {
     }
 
     private async handle(request: ChatRequest): Promise<void> {
-        switch (request.payload?.$case) {
-            case 'join':
-                return this.join(request.payload.join);
-            case 'text':
-                return this.send(request.payload.text);
-            default:
-                throw new ValidationError([{ field: 'payload', description: 'must be join or text' }]);
+        if (request.join) {
+            await this.join(request.join);
+            if (request.text === '') {
+                return;
+            }
         }
+        await this.send(request.text);
     }
 
     private async join(join: JoinChat): Promise<void> {

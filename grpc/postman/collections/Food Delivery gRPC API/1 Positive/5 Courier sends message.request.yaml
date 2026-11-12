@@ -1,0 +1,27 @@
+$kind: grpc-request
+name: 'Courier sends message'
+description: 'Bidirectional streaming. Joins as the assigned courier and sends the text in the same message. Change the text and invoke again to reply.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.ChatService/Chat
+message:
+  content: |-
+    {
+      "join": {
+        "orderId": {{orderId}},
+        "role": "CHAT_ROLE_COURIER",
+        "participantId": {{courierId}}
+      },
+      "text": "Picked up, see you in 10 minutes!"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is OK (0)', () => {
+          pm.expect(pm.response.statusCode).to.eql(0);
+      });
+      const texts = pm.response.messages.all().map((entry) => entry.data).filter((data) => data.message).map((data) => data.message.text);
+      pm.test('the sent message is relayed back on the stream', () => {
+          pm.expect(texts).to.include('Picked up, see you in 10 minutes!');
+      });
+order: 5000

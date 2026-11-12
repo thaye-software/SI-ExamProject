@@ -1,6 +1,6 @@
 $kind: grpc-request
 name: 'Chat as courier'
-description: 'Bidirectional streaming. Joins the same chat as the assigned courier.'
+description: 'Bidirectional streaming. Joins the same chat as the assigned courier and listens. Leave this tab open too.'
 url: '{{grpcUrl}}'
 methodPath: fooddelivery.v1.ChatService/Chat
 message:

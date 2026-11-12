@@ -1,6 +1,6 @@
 $kind: grpc-request
 name: 'Chat as customer'
-description: 'Bidirectional streaming. Joins the new order''s chat as customer 2; the server answers with the history. In the Postman app, keep the stream open and send {"text": "Hi!"}, with "3 Chat as courier" open in another tab, to see each message arrive in both.'
+description: 'Bidirectional streaming. Joins the new order''s chat as customer 2 and listens: the server answers with the history, then every new message. In the Postman app, invoke it and leave the tab open while you invoke the send-message requests.'
 url: '{{grpcUrl}}'
 methodPath: fooddelivery.v1.ChatService/Chat
 message:
