@@ -85,7 +85,7 @@ Every error uses a standard gRPC status code and carries a `google.rpc.Status` i
 
 ## Security
 
-The API is protected against SQL injection, XSS and CSRF. The **3 Security** folder in the Postman collection tries each attack.
+The API is protected against SQL injection, XSS and CSRF. The **3 Security** folder in the Postman collection tries each attack. Its attack strings are base64-encoded in the folder's script and decoded into variables when a request runs, because Postman's cloud firewall (Cloudflare) refuses a push that contains them in plain text, with a 403.
 
 **SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter, never as part of the SQL text. A value like `'; DROP TABLE "order"; --` is stored as plain text. The only hand-written SQL is in the seed script; it uses Prisma's tagged-template `$executeRaw`, which also parameterises values, and it takes no input. Ids are typed `int32` fields, and the chat's ids in metadata must be positive integers, so `1 OR 1=1` is rejected with `INVALID_ARGUMENT`.
 

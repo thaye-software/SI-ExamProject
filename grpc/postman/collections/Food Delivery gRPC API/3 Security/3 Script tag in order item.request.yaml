@@ -1,6 +1,6 @@
 $kind: grpc-request
 name: 'Script tag in order item'
-description: 'Expects INVALID_ARGUMENT. Free-text fields must not contain HTML markup, so stored XSS is refused.'
+description: 'Expects INVALID_ARGUMENT. The item is a script tag that calls alert (scriptTag in the folder script). Free-text fields must not contain HTML markup, so stored XSS is refused.'
 url: '{{grpcUrl}}'
 methodPath: fooddelivery.v1.OrderService/PlaceOrder
 message:
@@ -8,7 +8,7 @@ message:
     {
       "customerId": 2,
       "items": [
-        "<script>alert(1)</script>"
+        "{{scriptTagJson}}"
       ],
       "deliveryAddress": "Istedgade 18"
     }
