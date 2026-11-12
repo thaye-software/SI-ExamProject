@@ -1,4 +1,4 @@
-name: Local
+name: SI-ExamProject-2026
 values:
   - key: grpcUrl
     value: 'localhost:50051'
