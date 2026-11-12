@@ -20,7 +20,7 @@ import { OrderServiceImpl } from './order/orderServiceImpl.js';
 import { PrismaOrderRepository } from './order/prismaOrderRepository.js';
 
 const PROTO_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'proto');
-const PORT = Number(process.env.PORT) || 50051;
+const PORT = Number(process.env.GRPC_PORT) || 50051;
 
 const db = connectDatabase();
 
