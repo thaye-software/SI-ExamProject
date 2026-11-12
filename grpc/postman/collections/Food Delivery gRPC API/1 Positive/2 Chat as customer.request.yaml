@@ -7,9 +7,9 @@ message:
   content: |-
     {
       "join": {
-        "order_id": {{orderId}},
+        "orderId": {{orderId}},
         "role": "CHAT_ROLE_CUSTOMER",
-        "participant_id": 2
+        "participantId": 2
       }
     }
 scripts:

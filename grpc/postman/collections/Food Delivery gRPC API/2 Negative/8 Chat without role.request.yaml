@@ -7,8 +7,8 @@ message:
   content: |-
     {
       "join": {
-        "order_id": 1,
-        "participant_id": 1
+        "orderId": 1,
+        "participantId": 1
       }
     }
 scripts:

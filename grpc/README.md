@@ -81,26 +81,56 @@ Every error uses a standard gRPC status code and carries a `google.rpc.Status` i
 
 ## Postman
 
-The collection is in [postman/collections/Food Delivery gRPC API](postman/collections/Food%20Delivery%20gRPC%20API), in Postman's v3 format (one YAML file per request), with the `Local` environment in [postman/environments](postman/environments).
+The collection is in [postman/collections/Food Delivery gRPC API](postman/collections/Food%20Delivery%20gRPC%20API), in Postman's v3 format (one YAML file per request), with the `SI-ExamProject-2026` environment in [postman/environments](postman/environments). Postman's Import dialog doesn't read this format, so get it into the app by pushing it to a workspace, as described below.
 
 - **1 Positive** places an order, joins its chat as the customer and as the assigned courier, and reads the seeded chat of order 1. It creates a new order every run, so the collection can be run again without reseeding.
 - **2 Negative** has 8 requests that each expect a specific gRPC status code. It never changes data.
 
-With the server running, run it from a terminal. The Postman CLI only runs gRPC requests when you're logged in:
+Message fields are written in camelCase (`customerId`, `deliveryAddress`), the JSON names protobuf generates from the snake_case `.proto` fields. Postman ignores the snake_case spelling, so those fields arrive as 0 or empty.
+
+Invoke the requests in the Postman app in folder order, with the `SI-ExamProject-2026` environment selected. **Place order** saves `orderId` and `courierId` for the chat requests that follow. Each request's test results are under **Test results**. To demo the chat, invoke **Chat as customer** and **Chat as courier** in two tabs and keep both open; send `{"text": "..."}` from either tab and it appears in both.
+
+`npm run test:postman` runs the whole collection with the Postman CLI after `postman login`. Running gRPC requests as a collection needs Postman's multi-protocol runner, which isn't part of the Free plan.
+
+### Push the collection to your own Postman workspace
+
+A free Postman account is enough. From the `grpc` folder:
 
 ```bash
+npm install -g postman-cli
 postman login
-npm run test:postman
 ```
 
-In a collection run, each chat request sends its one saved message and then closes the stream. To demo the chat by hand in the Postman app, invoke **Chat as customer** and **Chat as courier** in two tabs and keep both open. Send `{"text": "..."}` from either tab and it appears in both.
+Link the folder to a workspace. Either create a new one:
+
+```bash
+postman workspace create --visibility personal --name "SI Exam gRPC"
+```
+
+Or use one you already have. Find its id with `postman workspace list`, then:
+
+```bash
+postman workspace connect-git <workspaceId>
+```
+
+Then push:
+
+```bash
+postman workspace push -m "Add food delivery gRPC collection"
+```
+
+Open the workspace in the Postman app, select the `SI-ExamProject-2026` environment, and invoke the requests in folder order. Run the push again after pulling collection changes from git; it updates the same collection.
+
+> **Never add `--push-strategy force-sync`.** It makes the workspace match this folder exactly, which deletes every other collection and environment in it.
+
+The link is saved in `.postman/`, which is in `.gitignore` because each teammate links to their own workspace.
 
 ## grpcurl
 
 ```bash
 grpcurl -plaintext localhost:50051 list
-grpcurl -plaintext -d '{"customer_id": 2, "items": ["Salmon nigiri"], "delivery_address": "Istedgade 18"}' localhost:50051 fooddelivery.v1.OrderService/PlaceOrder
-grpcurl -plaintext -d '{"join": {"order_id": 1, "role": "CHAT_ROLE_CUSTOMER", "participant_id": 1}}' localhost:50051 fooddelivery.v1.ChatService/Chat
+grpcurl -plaintext -d '{"customerId": 2, "items": ["Salmon nigiri"], "deliveryAddress": "Istedgade 18"}' localhost:50051 fooddelivery.v1.OrderService/PlaceOrder
+grpcurl -plaintext -d '{"join": {"orderId": 1, "role": "CHAT_ROLE_CUSTOMER", "participantId": 1}}' localhost:50051 fooddelivery.v1.ChatService/Chat
 ```
 
 ## Code layout

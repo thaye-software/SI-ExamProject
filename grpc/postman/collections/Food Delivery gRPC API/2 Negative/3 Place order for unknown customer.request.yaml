@@ -6,11 +6,11 @@ methodPath: fooddelivery.v1.OrderService/PlaceOrder
 message:
   content: |-
     {
-      "customer_id": 999,
+      "customerId": 999,
       "items": [
         "Margherita pizza"
       ],
-      "delivery_address": "Jagtvej 69, 2200 København N"
+      "deliveryAddress": "Jagtvej 69, 2200 København N"
     }
 scripts:
   - type: afterResponse

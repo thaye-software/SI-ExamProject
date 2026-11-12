@@ -6,12 +6,12 @@ methodPath: fooddelivery.v1.OrderService/PlaceOrder
 message:
   content: |-
     {
-      "customer_id": 2,
+      "customerId": 2,
       "items": [
         "Salmon nigiri",
         "Miso soup"
       ],
-      "delivery_address": "Istedgade 18, 1650 København V"
+      "deliveryAddress": "Istedgade 18, 1650 København V"
     }
 scripts:
   - type: afterResponse
@@ -22,12 +22,12 @@ scripts:
       });
       const message = pm.response.messages.idx(0).data;
       pm.test('order belongs to customer 2 and has both items', () => {
-          pm.expect(message.order.customer_id).to.eql(2);
+          pm.expect(message.order.customerId).to.eql(2);
           pm.expect(message.order.items).to.eql(['Salmon nigiri', 'Miso soup']);
       });
       pm.test('a courier is assigned', () => {
-          pm.expect(message.order.courier_id).to.be.above(0);
+          pm.expect(message.order.courierId).to.be.above(0);
       });
       pm.collectionVariables.set('orderId', String(message.order.id));
-      pm.collectionVariables.set('courierId', String(message.order.courier_id));
+      pm.collectionVariables.set('courierId', String(message.order.courierId));
 order: 1000
