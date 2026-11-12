@@ -1,0 +1,11 @@
+$kind: collection
+name: '2 Negative'
+description: 'Every request fails with a standard gRPC status code and a google.rpc.Status in the grpc-status-details-bin trailer.'
+order: 2000
+scripts:
+  - type: grpc:afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('error carries google.rpc.Status details in grpc-status-details-bin', () => {
+          pm.expect(pm.response.trailers.has('grpc-status-details-bin')).to.eql(true);
+      });

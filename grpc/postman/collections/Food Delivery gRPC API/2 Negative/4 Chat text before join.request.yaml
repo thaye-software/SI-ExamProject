@@ -1,0 +1,18 @@
+$kind: grpc-request
+name: 'Chat text before join'
+description: 'Expects FAILED_PRECONDITION. Bidirectional streaming. The first message on a stream must be join.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.ChatService/Chat
+message:
+  content: |-
+    {
+      "text": "Hello?"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is FAILED_PRECONDITION (9)', () => {
+          pm.expect(pm.response.statusCode).to.eql(9);
+      });
+order: 4000

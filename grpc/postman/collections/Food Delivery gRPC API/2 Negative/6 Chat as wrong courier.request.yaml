@@ -1,0 +1,22 @@
+$kind: grpc-request
+name: 'Chat as wrong courier'
+description: 'Expects PERMISSION_DENIED. Bidirectional streaming. Order 1 is delivered by courier 1.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.ChatService/Chat
+message:
+  content: |-
+    {
+      "join": {
+        "order_id": 1,
+        "role": "CHAT_ROLE_COURIER",
+        "participant_id": 2
+      }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is PERMISSION_DENIED (7)', () => {
+          pm.expect(pm.response.statusCode).to.eql(7);
+      });
+order: 6000

@@ -1,0 +1,33 @@
+$kind: grpc-request
+name: 'Place order'
+description: 'Unary. Customer 2 orders two items; the server assigns the courier with the fewest orders. Saves orderId and courierId.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.OrderService/PlaceOrder
+message:
+  content: |-
+    {
+      "customer_id": 2,
+      "items": [
+        "Salmon nigiri",
+        "Miso soup"
+      ],
+      "delivery_address": "Istedgade 18, 1650 København V"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is OK (0)', () => {
+          pm.expect(pm.response.statusCode).to.eql(0);
+      });
+      const message = pm.response.messages.idx(0).data;
+      pm.test('order belongs to customer 2 and has both items', () => {
+          pm.expect(message.order.customer_id).to.eql(2);
+          pm.expect(message.order.items).to.eql(['Salmon nigiri', 'Miso soup']);
+      });
+      pm.test('a courier is assigned', () => {
+          pm.expect(message.order.courier_id).to.be.above(0);
+      });
+      pm.collectionVariables.set('orderId', String(message.order.id));
+      pm.collectionVariables.set('courierId', String(message.order.courier_id));
+order: 1000

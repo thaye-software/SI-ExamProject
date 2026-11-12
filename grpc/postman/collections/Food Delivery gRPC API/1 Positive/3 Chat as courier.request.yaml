@@ -1,0 +1,26 @@
+$kind: grpc-request
+name: 'Chat as courier'
+description: 'Bidirectional streaming. Joins the same chat as the assigned courier.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.ChatService/Chat
+message:
+  content: |-
+    {
+      "join": {
+        "order_id": {{orderId}},
+        "role": "CHAT_ROLE_COURIER",
+        "participant_id": {{courierId}}
+      }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is OK (0)', () => {
+          pm.expect(pm.response.statusCode).to.eql(0);
+      });
+      const message = pm.response.messages.idx(0).data;
+      pm.test('first response is the chat history', () => {
+          pm.expect(message).to.have.property('history');
+      });
+order: 3000

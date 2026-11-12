@@ -1,0 +1,7 @@
+name: Local
+values:
+  - key: grpcUrl
+    value: 'localhost:50051'
+    enabled: true
+    type: default
+    description: Address of the gRPC server started with npm start

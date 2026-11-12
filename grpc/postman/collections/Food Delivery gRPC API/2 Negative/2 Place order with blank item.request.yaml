@@ -1,0 +1,23 @@
+$kind: grpc-request
+name: 'Place order with blank item'
+description: 'Expects INVALID_ARGUMENT. Unary. items[1] is blank.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.OrderService/PlaceOrder
+message:
+  content: |-
+    {
+      "customer_id": 1,
+      "items": [
+        "Margherita pizza",
+        " "
+      ],
+      "delivery_address": "Jagtvej 69, 2200 København N"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is INVALID_ARGUMENT (3)', () => {
+          pm.expect(pm.response.statusCode).to.eql(3);
+      });
+order: 2000

@@ -1,0 +1,22 @@
+$kind: grpc-request
+name: 'Chat on unknown order'
+description: 'Expects NOT_FOUND. Bidirectional streaming. Order 999 does not exist.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.ChatService/Chat
+message:
+  content: |-
+    {
+      "join": {
+        "order_id": 999,
+        "role": "CHAT_ROLE_CUSTOMER",
+        "participant_id": 1
+      }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is NOT_FOUND (5)', () => {
+          pm.expect(pm.response.statusCode).to.eql(5);
+      });
+order: 7000
