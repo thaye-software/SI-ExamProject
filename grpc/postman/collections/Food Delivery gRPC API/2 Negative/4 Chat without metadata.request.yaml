@@ -1,15 +1,12 @@
 $kind: grpc-request
-name: 'Chat without role'
-description: 'Expects INVALID_ARGUMENT. Bidirectional streaming. join.role is required.'
+name: 'Chat without metadata'
+description: 'Expects INVALID_ARGUMENT. Bidirectional streaming. order-id, role and participant-id are missing; BadRequest lists each one. Fails on Invoke.'
 url: '{{grpcUrl}}'
 methodPath: fooddelivery.v1.ChatService/Chat
 message:
   content: |-
     {
-      "join": {
-        "orderId": 1,
-        "participantId": 1
-      }
+      "text": "Hello?"
     }
 scripts:
   - type: afterResponse
@@ -18,4 +15,4 @@ scripts:
       pm.test('status is INVALID_ARGUMENT (3)', () => {
           pm.expect(pm.response.statusCode).to.eql(3);
       });
-order: 8000
+order: 4000

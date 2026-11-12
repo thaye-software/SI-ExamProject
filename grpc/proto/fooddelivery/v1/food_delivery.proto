@@ -15,10 +15,13 @@ service OrderService {
 }
 
 service ChatService {
-  // Customer and courier chat about an order. The first message must
-  // contain `join`; the server answers with the chat history, then relays
-  // every message either participant sends. Any message may contain `text`,
-  // so a single message can join and send at once.
+  // Customer and courier chat about an order. Opening the stream joins the
+  // chat, so the call must carry this metadata:
+  //   order-id:        the order to chat about
+  //   role:            customer or courier
+  //   participant-id:  the customer's or courier's id
+  // The server checks it, answers with the chat history, then relays every
+  // message either participant sends. Each request is one chat message.
   rpc Chat(stream ChatRequest) returns (stream ChatResponse);
 }
 
@@ -56,21 +59,12 @@ message ChatMessage {
   google.protobuf.Timestamp sent_at = 6;
 }
 
-message JoinChat {
-  int32 order_id = 1;
-  ChatRole role = 2;
-  int32 participant_id = 3;
-}
-
 message ChatHistory {
   repeated ChatMessage messages = 1;
 }
 
 message ChatRequest {
-  // Required in the first message of a stream, not allowed after it.
-  JoinChat join = 1;
-  // Optional together with join; required without it.
-  string text = 2;
+  string text = 1;
 }
 
 message ChatResponse {

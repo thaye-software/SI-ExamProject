@@ -1,0 +1,32 @@
+$kind: grpc-request
+name: 'Courier chat'
+description: 'Bidirectional streaming. The chat window of the assigned courier. Invoke joins the chat, Send sends the message; change the text and press Send again to keep chatting. Press End Streaming to finish and run the tests.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.ChatService/Chat
+message:
+  content: |-
+    {
+      "text": "Picked up, see you in 10 minutes!"
+    }
+metadata:
+  - key: order-id
+    value: '{{orderId}}'
+  - key: role
+    value: 'courier'
+  - key: participant-id
+    value: '{{courierId}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is OK (0)', () => {
+          pm.expect(pm.response.statusCode).to.eql(0);
+      });
+      const responses = pm.response.messages.all().map((entry) => entry.data);
+      pm.test('the chat history is received', () => {
+          pm.expect(responses.some((data) => data.history)).to.eql(true);
+      });
+      pm.test('chat messages are relayed on the stream', () => {
+          pm.expect(responses.filter((data) => data.message)).to.not.be.empty;
+      });
+order: 3000

@@ -1,4 +1,4 @@
 $kind: collection
 name: '1 Positive'
-description: 'Place an order, then join its chat as the customer and as the courier. Every call returns OK.'
+description: 'Place an order, then chat about it as the customer and as the courier. Every call returns OK.'
 order: 1000

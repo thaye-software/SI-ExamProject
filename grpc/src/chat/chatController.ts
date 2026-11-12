@@ -1,4 +1,4 @@
-import type { ServerDuplexStream } from '@grpc/grpc-js';
+import type { Metadata, ServerDuplexStream } from '@grpc/grpc-js';
 
 import {
     ChatRole as ProtoChatRole,
@@ -6,9 +6,7 @@ import {
     type ChatRequest,
     type ChatResponse,
     type ChatServiceServer,
-    type JoinChat,
 } from '../generated/fooddelivery/v1/food_delivery.js';
-import { PreconditionError } from '../shared/errors.js';
 import { toGrpcError } from '../shared/grpcErrors.js';
 import { RequestValidator } from '../shared/validation.js';
 import type { ChatMessage, ChatParticipant, ChatRole, ChatSession } from './chatTypes.js';
@@ -19,26 +17,44 @@ const ROLE_TO_PROTO: Record<ChatRole, ProtoChatRole> = {
     COURIER: ProtoChatRole.CHAT_ROLE_COURIER,
 };
 
-const PROTO_TO_ROLE = new Map<ProtoChatRole, ChatRole>([
-    [ProtoChatRole.CHAT_ROLE_CUSTOMER, 'CUSTOMER'],
-    [ProtoChatRole.CHAT_ROLE_COURIER, 'COURIER'],
+const METADATA_ROLES = new Map<string, ChatRole>([
+    ['customer', 'CUSTOMER'],
+    ['courier', 'COURIER'],
 ]);
 
 function toProtoMessage(message: ChatMessage): ProtoChatMessage {
     return { ...message, role: ROLE_TO_PROTO[message.role] };
 }
 
-function toParticipant(join: JoinChat): ChatParticipant {
-    const role = PROTO_TO_ROLE.get(join.role);
-    const validator = new RequestValidator()
-        .positiveId('join.order_id', join.orderId)
-        .positiveId('join.participant_id', join.participantId);
+function readMetadata(metadata: Metadata, key: string): string {
+    const value = metadata.get(key)[0];
+    return typeof value === 'string' ? value.trim() : '';
+}
+
+function readId(validator: RequestValidator, metadata: Metadata, key: string): number {
+    const value = readMetadata(metadata, key);
+    if (value === '') {
+        validator.add(`metadata.${key}`, 'is required');
+        return 0;
+    }
+    const id = Number(value);
+    validator.positiveId(`metadata.${key}`, id);
+    return id;
+}
+
+// Opening a Chat stream joins the chat named in the call's metadata.
+function toParticipant(metadata: Metadata): ChatParticipant {
+    const validator = new RequestValidator();
+    const orderId = readId(validator, metadata, 'order-id');
+    const participantId = readId(validator, metadata, 'participant-id');
+    const roleValue = readMetadata(metadata, 'role').toLowerCase();
+    const role = METADATA_ROLES.get(roleValue);
     if (!role) {
-        validator.add('join.role', 'is required');
+        validator.add('metadata.role', roleValue === '' ? 'is required' : 'must be customer or courier');
     }
     validator.throwIfInvalid();
 
-    return { orderId: join.orderId, role: role!, participantId: join.participantId };
+    return { orderId, role: role!, participantId };
 }
 
 class ChatConnection {
@@ -52,7 +68,8 @@ class ChatConnection {
         private readonly chat: ChatService,
         private readonly call: ServerDuplexStream<ChatRequest, ChatResponse>,
     ) {
-        call.on('data', (request: ChatRequest) => this.enqueue(() => this.handle(request)));
+        this.enqueue(() => this.join());
+        call.on('data', (request: ChatRequest) => this.enqueue(() => this.send(request.text)));
         call.on('end', () => this.enqueue(async () => this.close(() => this.call.end())));
         call.on('cancelled', () => this.close(() => undefined));
     }
@@ -72,26 +89,8 @@ class ChatConnection {
         finish();
     }
 
-    private async handle(request: ChatRequest): Promise<void> {
-        if (request.join) {
-            await this.join(request.join);
-            if (request.text === '') {
-                return;
-            }
-        }
-        await this.send(request.text);
-    }
-
-    private async join(join: JoinChat): Promise<void> {
-        if (this.session) {
-            throw new PreconditionError('ALREADY_JOINED', {
-                type: 'CHAT_STREAM',
-                subject: 'join',
-                description: 'This stream has already joined a chat; open a new stream to join another',
-            });
-        }
-
-        const participant = toParticipant(join);
+    private async join(): Promise<void> {
+        const participant = toParticipant(this.call.metadata);
         this.session = await this.chat.join(participant, (message) => this.deliver(message));
         if (this.closed) {
             this.session.leave();
@@ -107,16 +106,10 @@ class ChatConnection {
     }
 
     private async send(text: string): Promise<void> {
-        if (!this.session) {
-            throw new PreconditionError('CHAT_NOT_JOINED', {
-                type: 'CHAT_STREAM',
-                subject: 'join',
-                description: 'Send a join message before sending text',
-            });
-        }
-
+        // Tasks only run while the stream is open, and a failed join closes it.
+        const session = this.session!;
         new RequestValidator().text('text', text, 500).throwIfInvalid();
-        await this.chat.send(this.session.participant, text.trim());
+        await this.chat.send(session.participant, text.trim());
     }
 
     private deliver(message: ChatMessage): void {

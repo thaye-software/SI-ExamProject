@@ -1,0 +1,32 @@
+$kind: grpc-request
+name: 'Customer chat'
+description: 'Bidirectional streaming. The chat window of customer 2. Invoke opens the stream, which joins the chat named in the Metadata tab; the history arrives right away. Press Send to send the message, then change the text and press Send again for each new one. Messages from both sides appear here. Press End Streaming to finish and run the tests.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.ChatService/Chat
+message:
+  content: |-
+    {
+      "text": "Hi! Is my order on its way?"
+    }
+metadata:
+  - key: order-id
+    value: '{{orderId}}'
+  - key: role
+    value: 'customer'
+  - key: participant-id
+    value: '2'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is OK (0)', () => {
+          pm.expect(pm.response.statusCode).to.eql(0);
+      });
+      const responses = pm.response.messages.all().map((entry) => entry.data);
+      pm.test('the chat history is received', () => {
+          pm.expect(responses.some((data) => data.history)).to.eql(true);
+      });
+      pm.test('chat messages are relayed on the stream', () => {
+          pm.expect(responses.filter((data) => data.message)).to.not.be.empty;
+      });
+order: 2000
