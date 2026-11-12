@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: food-delivery-postgres
+    environment:
+      POSTGRES_USER: fooddelivery
+      POSTGRES_PASSWORD: fooddelivery
+      POSTGRES_DB: fooddelivery
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - food-delivery-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fooddelivery -d fooddelivery"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  api:
+    build: .
+    image: food-delivery-grpc
+    container_name: food-delivery-grpc
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://fooddelivery:fooddelivery@postgres:5432/fooddelivery?schema=public
+      GRPC_PORT: ${GRPC_PORT:-50051}
+    ports:
+      - "${GRPC_PORT:-50051}:${GRPC_PORT:-50051}"
+    restart: unless-stopped
+
+volumes:
+  food-delivery-data:

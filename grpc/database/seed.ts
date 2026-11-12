@@ -7,6 +7,11 @@ const db = connectDatabase();
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000);
 
 async function main(): Promise<void> {
+    if (process.argv.includes('--if-empty') && (await db.customer.count()) > 0) {
+        console.log('Database already has data; skipping seed');
+        return;
+    }
+
     await db.$executeRaw`TRUNCATE chat_message, "order", courier, customer RESTART IDENTITY CASCADE`;
 
     await db.customer.createMany({
