@@ -1,0 +1,26 @@
+$kind: grpc-request
+name: 'SQL injection in delivery address'
+description: 'Expects OK. The address is followed by a statement that drops the order table (sqlAddress in the folder script). Prisma sends every value as a query parameter, so it is stored as plain text and the order table is untouched. Creates an order.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.OrderService/PlaceOrder
+message:
+  content: |-
+    {
+      "customerId": 2,
+      "items": [
+        "Salmon nigiri"
+      ],
+      "deliveryAddress": "{{sqlAddressJson}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is OK (0)', () => {
+          pm.expect(pm.response.statusCode).to.eql(0);
+      });
+      const message = pm.response.messages.idx(0).data;
+      pm.test('the SQL is stored as plain text', () => {
+          pm.expect(message.order.deliveryAddress).to.eql(pm.variables.get('sqlAddress'));
+      });
+order: 1000

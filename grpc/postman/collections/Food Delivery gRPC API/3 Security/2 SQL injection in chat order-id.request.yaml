@@ -1,0 +1,28 @@
+$kind: grpc-request
+name: 'SQL injection in chat order-id'
+description: 'Expects INVALID_ARGUMENT. order-id is an always-true SQL condition (sqlOrderId in the folder script). order-id must be a positive integer, so the SQL never reaches a query. Fails on Invoke.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.ChatService/Chat
+message:
+  content: |-
+    {
+      "text": "Hello?"
+    }
+metadata:
+  - key: order-id
+    value: '{{sqlOrderId}}'
+  - key: role
+    value: 'customer'
+  - key: participant-id
+    value: '1'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is INVALID_ARGUMENT (3)', () => {
+          pm.expect(pm.response.statusCode).to.eql(3);
+      });
+      pm.test('error carries google.rpc.Status details in grpc-status-details-bin', () => {
+          pm.expect(pm.response.trailers.has('grpc-status-details-bin')).to.eql(true);
+      });
+order: 2000

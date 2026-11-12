@@ -1,0 +1,25 @@
+$kind: grpc-request
+name: 'Script tag in order item'
+description: 'Expects INVALID_ARGUMENT. The item is a script tag that calls alert (scriptTag in the folder script). Free-text fields must not contain HTML markup, so stored XSS is refused.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.OrderService/PlaceOrder
+message:
+  content: |-
+    {
+      "customerId": 2,
+      "items": [
+        "{{scriptTagJson}}"
+      ],
+      "deliveryAddress": "Istedgade 18"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is INVALID_ARGUMENT (3)', () => {
+          pm.expect(pm.response.statusCode).to.eql(3);
+      });
+      pm.test('error carries google.rpc.Status details in grpc-status-details-bin', () => {
+          pm.expect(pm.response.trailers.has('grpc-status-details-bin')).to.eql(true);
+      });
+order: 3000

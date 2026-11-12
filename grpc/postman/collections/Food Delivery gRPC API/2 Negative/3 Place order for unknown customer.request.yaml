@@ -1,0 +1,22 @@
+$kind: grpc-request
+name: 'Place order for unknown customer'
+description: 'Expects NOT_FOUND. Unary. Customer 999 does not exist.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.OrderService/PlaceOrder
+message:
+  content: |-
+    {
+      "customerId": 999,
+      "items": [
+        "Margherita pizza"
+      ],
+      "deliveryAddress": "Jagtvej 69, 2200 København N"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is NOT_FOUND (5)', () => {
+          pm.expect(pm.response.statusCode).to.eql(5);
+      });
+order: 3000

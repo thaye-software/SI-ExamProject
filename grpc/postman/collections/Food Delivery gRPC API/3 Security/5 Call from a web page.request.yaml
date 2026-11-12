@@ -1,0 +1,30 @@
+$kind: grpc-request
+name: 'Call from a web page'
+description: 'Expects PERMISSION_DENIED. Sends the Origin and Sec-Fetch-Site headers a browser adds to a cross-site request. The API is not meant to be called from web pages, so it refuses the call before it reaches a handler (CSRF protection).'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.OrderService/PlaceOrder
+message:
+  content: |-
+    {
+      "customerId": 2,
+      "items": [
+        "Salmon nigiri"
+      ],
+      "deliveryAddress": "Istedgade 18"
+    }
+metadata:
+  - key: origin
+    value: 'https://evil.example'
+  - key: sec-fetch-site
+    value: 'cross-site'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is PERMISSION_DENIED (7)', () => {
+          pm.expect(pm.response.statusCode).to.eql(7);
+      });
+      pm.test('error carries google.rpc.Status details in grpc-status-details-bin', () => {
+          pm.expect(pm.response.trailers.has('grpc-status-details-bin')).to.eql(true);
+      });
+order: 5000
