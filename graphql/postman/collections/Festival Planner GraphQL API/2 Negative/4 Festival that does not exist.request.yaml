@@ -1,0 +1,30 @@
+$kind: graphql-request
+name: 'Festival that does not exist'
+description: 'Expects NOT_FOUND for festival 999.'
+url: '{{graphqlUrl}}'
+auth:
+  type: noauth
+query: |-
+  query Festival($id: ID!) {
+      festival(id: $id) {
+          name
+      }
+  }
+variables: |-
+  {
+      "id": "999"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('fails with NOT_FOUND', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('NOT_FOUND');
+      });
+      pm.test('returns no data', () => {
+          pm.expect(body.data).to.be.null;
+      });
+order: 4000

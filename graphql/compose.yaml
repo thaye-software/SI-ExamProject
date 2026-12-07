@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: festival-postgres
+    environment:
+      POSTGRES_USER: festival
+      POSTGRES_PASSWORD: festival
+      POSTGRES_DB: festival
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - festival-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U festival -d festival"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  api:
+    build: .
+    image: festival-planner-graphql
+    container_name: festival-planner-graphql
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://festival:festival@postgres:5432/festival?schema=public
+      GRAPHQL_PORT: ${GRAPHQL_PORT:-4000}
+    ports:
+      - "${GRAPHQL_PORT:-4000}:${GRAPHQL_PORT:-4000}"
+    restart: unless-stopped
+
+volumes:
+  festival-data:

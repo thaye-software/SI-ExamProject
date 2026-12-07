@@ -1,0 +1,30 @@
+$kind: graphql-request
+name: 'My schedule'
+description: 'Authenticated query. The seeded performance 1 and the performance 4 just added, ordered by start time.'
+url: '{{graphqlUrl}}'
+query: |-
+  {
+      mySchedule {
+          note
+          performance {
+              id
+              startsAt
+          }
+      }
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('no errors', () => {
+          pm.expect(body.errors).to.be.undefined;
+      });
+      const mySchedule = body.data.mySchedule;
+      pm.test('performances 1 and 4, in start order', () => {
+          pm.expect(mySchedule.map((e) => e.performance.id)).to.eql(['1', '4']);
+          pm.expect(mySchedule[0].note).to.eql('Front row, meet by the bar');
+      });
+order: 6000

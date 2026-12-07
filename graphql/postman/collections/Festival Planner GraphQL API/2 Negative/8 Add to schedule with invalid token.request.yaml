@@ -1,0 +1,33 @@
+$kind: graphql-request
+name: 'Add to schedule with invalid token'
+description: 'Expects UNAUTHENTICATED, since the bearer token was never issued.'
+url: '{{graphqlUrl}}'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: 'not-a-real-token'
+query: |-
+  mutation Add($performanceId: ID!) {
+      addToMySchedule(performanceId: $performanceId) {
+          note
+      }
+  }
+variables: |-
+  {
+      "performanceId": "4"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('fails with UNAUTHENTICATED', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('UNAUTHENTICATED');
+      });
+      pm.test('returns no data', () => {
+          pm.expect(body.data).to.be.null;
+      });
+order: 8000

@@ -1,0 +1,82 @@
+"""
+Festival planner. Anyone can browse festivals, stages, artists and their
+performances. A logged-in user builds a personal schedule of performances.
+
+Errors carry a code in `extensions.code`:
+BAD_USER_INPUT, UNAUTHENTICATED, NOT_FOUND, SCHEDULE_CONFLICT, BROWSER_CALL_REJECTED.
+"""
+type Query {
+    "All festivals, ordered by start date."
+    festivals: [Festival!]!
+
+    "One festival by id. Fails with NOT_FOUND if it does not exist."
+    festival(id: ID!): Festival!
+
+    "One artist by id, with every performance they play. Fails with NOT_FOUND if it does not exist."
+    artist(id: ID!): Artist!
+
+    "The logged-in user's schedule, ordered by start time. Requires a bearer token."
+    mySchedule: [ScheduleEntry!]!
+}
+
+type Mutation {
+    "Returns a bearer token for the Authorization header. Fails with UNAUTHENTICATED on a wrong username or password."
+    login(username: String!, password: String!): String!
+
+    "Revokes the bearer token sent with this request. Requires a bearer token."
+    logout: Boolean!
+
+    """
+    Adds a performance to the logged-in user's schedule, with an optional note.
+    Fails with SCHEDULE_CONFLICT if it overlaps a performance already in the schedule.
+    Requires a bearer token.
+    """
+    addToMySchedule(performanceId: ID!, note: String): ScheduleEntry!
+
+    "Removes a performance from the logged-in user's schedule. Fails with NOT_FOUND if it is not there. Requires a bearer token."
+    removeFromMySchedule(performanceId: ID!): Boolean!
+}
+
+type Festival {
+    id: ID!
+    name: String!
+    city: String!
+    "ISO date, e.g. 2027-06-26"
+    startDate: String!
+    "ISO date, e.g. 2027-07-03"
+    endDate: String!
+    stages: [Stage!]!
+}
+
+type Stage {
+    id: ID!
+    name: String!
+    festival: Festival!
+    "Ordered by start time."
+    performances: [Performance!]!
+}
+
+type Artist {
+    id: ID!
+    name: String!
+    genre: String!
+    "Ordered by start time."
+    performances: [Performance!]!
+}
+
+type Performance {
+    id: ID!
+    "ISO date-time in UTC"
+    startsAt: String!
+    "ISO date-time in UTC"
+    endsAt: String!
+    stage: Stage!
+    artist: Artist!
+}
+
+type ScheduleEntry {
+    performance: Performance!
+    note: String
+    "ISO date-time in UTC"
+    addedAt: String!
+}

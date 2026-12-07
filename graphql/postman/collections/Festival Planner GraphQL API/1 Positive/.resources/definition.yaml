@@ -1,0 +1,5 @@
+$kind: collection
+name: '1 Positive'
+description: |-
+  Log in, browse festivals and artists, then add a performance to the schedule and remove it again. Every request succeeds.
+order: 1000

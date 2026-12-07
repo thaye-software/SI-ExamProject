@@ -1,0 +1,23 @@
+$kind: graphql-request
+name: 'Logout'
+description: 'Authenticated mutation. Deletes the session, so the token stops working.'
+url: '{{graphqlUrl}}'
+query: |-
+  mutation {
+      logout
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('no errors', () => {
+          pm.expect(body.errors).to.be.undefined;
+      });
+      const logout = body.data.logout;
+      pm.test('returns true', () => {
+          pm.expect(logout).to.eql(true);
+      });
+order: 1000

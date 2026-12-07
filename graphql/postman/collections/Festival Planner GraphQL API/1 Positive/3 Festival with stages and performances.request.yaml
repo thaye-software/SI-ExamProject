@@ -1,0 +1,48 @@
+$kind: graphql-request
+name: 'Festival with stages and performances'
+description: 'Public query. One festival with its nested stages, performances and artists in a single request.'
+url: '{{graphqlUrl}}'
+auth:
+  type: noauth
+query: |-
+  query Festival($id: ID!) {
+      festival(id: $id) {
+          name
+          stages {
+              name
+              performances {
+                  id
+                  startsAt
+                  endsAt
+                  artist {
+                      name
+                  }
+              }
+          }
+      }
+  }
+variables: |-
+  {
+      "id": "1"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('no errors', () => {
+          pm.expect(body.errors).to.be.undefined;
+      });
+      const festival = body.data.festival;
+      pm.test('Harbour Sound with both stages', () => {
+          pm.expect(festival.name).to.eql('Harbour Sound');
+          pm.expect(festival.stages.map((s) => s.name)).to.eql(['Dock Stage', 'Warehouse Tent']);
+      });
+      pm.test('performances are nested with their artist', () => {
+          const dock = festival.stages[0].performances;
+          pm.expect(dock.map((p) => p.id)).to.eql(['1', '4']);
+          pm.expect(dock[0].artist.name).to.eql('The Low Tides');
+      });
+order: 3000

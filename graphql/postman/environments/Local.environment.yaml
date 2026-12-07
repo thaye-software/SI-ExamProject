@@ -1,0 +1,7 @@
+name: Festival Planner Local
+values:
+  - key: graphqlUrl
+    value: 'http://localhost:4000/graphql'
+    enabled: true
+    type: default
+    description: GraphQL endpoint of the server started with npm start

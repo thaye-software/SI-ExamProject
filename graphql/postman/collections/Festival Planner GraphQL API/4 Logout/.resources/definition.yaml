@@ -1,0 +1,5 @@
+$kind: collection
+name: '4 Logout'
+description: |-
+  Revokes the token saved by "Login as alice" and checks that it can no longer be used.
+order: 4000

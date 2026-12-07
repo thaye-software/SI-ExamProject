@@ -1,0 +1,22 @@
+$kind: graphql-request
+name: 'Logout with revoked token'
+description: 'Expects UNAUTHENTICATED, since the token is already revoked.'
+url: '{{graphqlUrl}}'
+query: |-
+  mutation {
+      logout
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('fails with UNAUTHENTICATED', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('UNAUTHENTICATED');
+      });
+      pm.test('returns no data', () => {
+          pm.expect(body.data).to.be.null;
+      });
+order: 3000

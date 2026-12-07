@@ -1,0 +1,30 @@
+$kind: graphql-request
+name: 'SQL injection in festival id'
+description: 'Expects BAD_USER_INPUT. An always-true SQL condition (sqlId in the folder script) is not a positive integer, so it never reaches the database.'
+url: '{{graphqlUrl}}'
+auth:
+  type: noauth
+query: |-
+  query Festival($id: ID!) {
+      festival(id: $id) {
+          name
+      }
+  }
+variables: |-
+  {
+      "id": "{{sqlIdJson}}"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('fails with BAD_USER_INPUT', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('BAD_USER_INPUT');
+      });
+      pm.test('returns no data', () => {
+          pm.expect(body.data).to.be.null;
+      });
+order: 2000

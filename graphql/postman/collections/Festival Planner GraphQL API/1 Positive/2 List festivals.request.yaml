@@ -1,0 +1,32 @@
+$kind: graphql-request
+name: 'List festivals'
+description: 'Public query. Both seeded festivals, ordered by start date.'
+url: '{{graphqlUrl}}'
+auth:
+  type: noauth
+query: |-
+  {
+      festivals {
+          id
+          name
+          city
+          startDate
+          endDate
+      }
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('no errors', () => {
+          pm.expect(body.errors).to.be.undefined;
+      });
+      const festivals = body.data.festivals;
+      pm.test('both festivals, ordered by start date', () => {
+          pm.expect(festivals.map((f) => f.name)).to.eql(['Harbour Sound', 'Forest Beats']);
+          pm.expect(festivals[0].startDate).to.eql('2027-06-24');
+      });
+order: 2000

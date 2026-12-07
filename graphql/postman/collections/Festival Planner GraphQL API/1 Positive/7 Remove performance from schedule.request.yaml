@@ -1,0 +1,27 @@
+$kind: graphql-request
+name: 'Remove performance from schedule'
+description: 'Authenticated mutation. Removes performance 4 again, so the collection can be rerun.'
+url: '{{graphqlUrl}}'
+query: |-
+  mutation Remove($performanceId: ID!) {
+      removeFromMySchedule(performanceId: $performanceId)
+  }
+variables: |-
+  {
+      "performanceId": "4"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('no errors', () => {
+          pm.expect(body.errors).to.be.undefined;
+      });
+      const removeFromMySchedule = body.data.removeFromMySchedule;
+      pm.test('returns true', () => {
+          pm.expect(removeFromMySchedule).to.eql(true);
+      });
+order: 7000

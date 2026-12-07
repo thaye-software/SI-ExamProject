@@ -1,0 +1,31 @@
+$kind: graphql-request
+name: 'Login as alice'
+description: 'Returns a bearer token and saves it in the token collection variable. Only its SHA-256 hash is stored on the server.'
+url: '{{graphqlUrl}}'
+auth:
+  type: noauth
+query: |-
+  mutation Login($username: String!, $password: String!) {
+      login(username: $username, password: $password)
+  }
+variables: |-
+  {
+      "username": "alice",
+      "password": "festival-alice"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('no errors', () => {
+          pm.expect(body.errors).to.be.undefined;
+      });
+      const login = body.data.login;
+      pm.test('returns a token', () => {
+          pm.expect(login).to.be.a('string').with.length.above(20);
+      });
+      pm.collectionVariables.set('token', login);
+order: 1000

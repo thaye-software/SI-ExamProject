@@ -1,0 +1,22 @@
+$kind: collection
+name: 'Festival Planner GraphQL API'
+description: |-
+  Positive and negative tests for the festival planner GraphQL API (graphql/ in this repository).
+
+  Start Postgres, seed it and start the server first (see graphql/README.md).
+
+  Every request sends the bearer token saved by "1 Positive / Login as alice", unless it sets its own auth.
+  "1 Positive" adds performance 4 to the schedule of alice and removes it again, so the collection can be
+  run again without reseeding. "2 Negative" and "3 Security" only use seed data and change nothing.
+  "4 Logout" revokes the token and checks that it no longer works, so it runs last.
+
+  Errors come back with HTTP 200 and a code in errors[0].extensions.code, so the tests check that code.
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+variables:
+  - key: token
+    value: ''
+    description: Set by "Login as alice"; revoked by "4 Logout"

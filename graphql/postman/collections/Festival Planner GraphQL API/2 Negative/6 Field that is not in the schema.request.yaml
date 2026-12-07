@@ -1,0 +1,27 @@
+$kind: graphql-request
+name: 'Field that is not in the schema'
+description: 'Expects GRAPHQL_VALIDATION_FAILED, since Festival has no ticketPrice field in the SDL schema.'
+url: '{{graphqlUrl}}'
+auth:
+  type: noauth
+query: |-
+  {
+      festivals {
+          name
+          ticketPrice
+      }
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('fails with GRAPHQL_VALIDATION_FAILED', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('GRAPHQL_VALIDATION_FAILED');
+      });
+      pm.test('names the unknown field', () => {
+          pm.expect(body.errors[0].message).to.include('ticketPrice');
+      });
+order: 6000

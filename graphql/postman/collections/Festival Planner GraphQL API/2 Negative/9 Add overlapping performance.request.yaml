@@ -1,0 +1,31 @@
+$kind: graphql-request
+name: 'Add overlapping performance'
+description: 'Expects SCHEDULE_CONFLICT. Performance 2 (21:00-22:30) overlaps performance 1 (20:00-21:30), which is already in the schedule of alice.'
+url: '{{graphqlUrl}}'
+query: |-
+  mutation Add($performanceId: ID!) {
+      addToMySchedule(performanceId: $performanceId) {
+          note
+      }
+  }
+variables: |-
+  {
+      "performanceId": "2"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('fails with SCHEDULE_CONFLICT', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('SCHEDULE_CONFLICT');
+      });
+      pm.test('returns no data', () => {
+          pm.expect(body.data).to.be.null;
+      });
+      pm.test('names the conflicting performance', () => {
+          pm.expect(body.errors[0].extensions.conflictingPerformanceId).to.eql('1');
+      });
+order: 9000

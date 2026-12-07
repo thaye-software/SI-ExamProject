@@ -1,0 +1,30 @@
+$kind: graphql-request
+name: 'Artist with invalid id'
+description: 'Expects BAD_USER_INPUT, since ids must be positive integers.'
+url: '{{graphqlUrl}}'
+auth:
+  type: noauth
+query: |-
+  query Artist($id: ID!) {
+      artist(id: $id) {
+          name
+      }
+  }
+variables: |-
+  {
+      "id": "abc"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('fails with BAD_USER_INPUT', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('BAD_USER_INPUT');
+      });
+      pm.test('returns no data', () => {
+          pm.expect(body.data).to.be.null;
+      });
+order: 5000

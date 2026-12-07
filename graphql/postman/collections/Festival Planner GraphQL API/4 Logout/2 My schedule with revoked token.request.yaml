@@ -1,0 +1,24 @@
+$kind: graphql-request
+name: 'My schedule with revoked token'
+description: 'Expects UNAUTHENTICATED with the token that was just revoked.'
+url: '{{graphqlUrl}}'
+query: |-
+  {
+      mySchedule {
+          note
+      }
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('fails with UNAUTHENTICATED', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('UNAUTHENTICATED');
+      });
+      pm.test('returns no data', () => {
+          pm.expect(body.data).to.be.null;
+      });
+order: 2000

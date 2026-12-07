@@ -1,0 +1,5 @@
+$kind: collection
+name: '2 Negative'
+description: |-
+  Wrong credentials, missing or invalid tokens, unknown or malformed ids and business-rule violations. Every request fails with an error code and changes nothing.
+order: 2000

@@ -1,0 +1,26 @@
+$kind: graphql-request
+name: 'My schedule without token'
+description: 'Expects UNAUTHENTICATED, since mySchedule needs a bearer token.'
+url: '{{graphqlUrl}}'
+auth:
+  type: noauth
+query: |-
+  {
+      mySchedule {
+          note
+      }
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('fails with UNAUTHENTICATED', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('UNAUTHENTICATED');
+      });
+      pm.test('returns no data', () => {
+          pm.expect(body.data).to.be.null;
+      });
+order: 7000

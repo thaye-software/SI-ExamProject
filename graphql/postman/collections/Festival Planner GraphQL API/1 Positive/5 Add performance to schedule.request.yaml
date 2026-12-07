@@ -1,0 +1,39 @@
+$kind: graphql-request
+name: 'Add performance to schedule'
+description: 'Authenticated mutation. Adds performance 4, which overlaps nothing in the schedule of alice, with a note.'
+url: '{{graphqlUrl}}'
+query: |-
+  mutation Add($performanceId: ID!, $note: String) {
+      addToMySchedule(performanceId: $performanceId, note: $note) {
+          note
+          addedAt
+          performance {
+              id
+              artist {
+                  name
+              }
+          }
+      }
+  }
+variables: |-
+  {
+      "performanceId": "4",
+      "note": "Bring earplugs"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('no errors', () => {
+          pm.expect(body.errors).to.be.undefined;
+      });
+      const addToMySchedule = body.data.addToMySchedule;
+      pm.test('performance 4 is added with the note', () => {
+          pm.expect(addToMySchedule.performance.id).to.eql('4');
+          pm.expect(addToMySchedule.performance.artist.name).to.eql('Birch & Ash');
+          pm.expect(addToMySchedule.note).to.eql('Bring earplugs');
+      });
+order: 5000

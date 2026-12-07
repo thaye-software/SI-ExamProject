@@ -1,0 +1,32 @@
+$kind: graphql-request
+name: 'Script tag in schedule note'
+description: 'Expects BAD_USER_INPUT on the note field. Text containing HTML markup (scriptTag in the folder script) is rejected and nothing is added.'
+url: '{{graphqlUrl}}'
+query: |-
+  mutation Add($performanceId: ID!, $note: String) {
+      addToMySchedule(performanceId: $performanceId, note: $note) {
+          note
+      }
+  }
+variables: |-
+  {
+      "performanceId": "4",
+      "note": "{{scriptTagJson}}"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('fails with BAD_USER_INPUT', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('BAD_USER_INPUT');
+      });
+      pm.test('returns no data', () => {
+          pm.expect(body.data).to.be.null;
+      });
+      pm.test('the note field is rejected', () => {
+          pm.expect(body.errors[0].extensions.field).to.eql('note');
+      });
+order: 3000

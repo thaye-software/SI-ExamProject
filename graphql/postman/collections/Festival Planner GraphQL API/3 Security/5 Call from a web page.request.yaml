@@ -1,0 +1,31 @@
+$kind: graphql-request
+name: 'Call from a web page'
+description: 'Expects HTTP 403 with BROWSER_CALL_REJECTED. Browsers always send an Origin header on cross-origin POSTs and page scripts cannot remove it, so a request carrying one came from a web page.'
+url: '{{graphqlUrl}}'
+headers:
+  - key: Origin
+    value: 'https://attacker.example'
+query: |-
+  mutation Add($performanceId: ID!) {
+      addToMySchedule(performanceId: $performanceId) {
+          note
+      }
+  }
+variables: |-
+  {
+      "performanceId": "4"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 403', () => {
+          pm.response.to.have.status(403);
+      });
+      const body = pm.response.json();
+      pm.test('fails with BROWSER_CALL_REJECTED', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('BROWSER_CALL_REJECTED');
+      });
+order: 5000

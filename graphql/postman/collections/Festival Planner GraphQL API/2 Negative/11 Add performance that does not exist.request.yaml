@@ -1,0 +1,28 @@
+$kind: graphql-request
+name: 'Add performance that does not exist'
+description: 'Expects NOT_FOUND for performance 999.'
+url: '{{graphqlUrl}}'
+query: |-
+  mutation Add($performanceId: ID!) {
+      addToMySchedule(performanceId: $performanceId) {
+          note
+      }
+  }
+variables: |-
+  {
+      "performanceId": "999"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('fails with NOT_FOUND', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('NOT_FOUND');
+      });
+      pm.test('returns no data', () => {
+          pm.expect(body.data).to.be.null;
+      });
+order: 11000

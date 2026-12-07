@@ -1,0 +1,26 @@
+$kind: graphql-request
+name: 'Remove performance not in schedule'
+description: 'Expects NOT_FOUND, since performance 5 is not in the schedule of alice.'
+url: '{{graphqlUrl}}'
+query: |-
+  mutation Remove($performanceId: ID!) {
+      removeFromMySchedule(performanceId: $performanceId)
+  }
+variables: |-
+  {
+      "performanceId": "5"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('fails with NOT_FOUND', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('NOT_FOUND');
+      });
+      pm.test('returns no data', () => {
+          pm.expect(body.data).to.be.null;
+      });
+order: 12000

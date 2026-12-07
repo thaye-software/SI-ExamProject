@@ -1,0 +1,29 @@
+$kind: graphql-request
+name: 'Login with blank username'
+description: 'Expects BAD_USER_INPUT on the username field.'
+url: '{{graphqlUrl}}'
+auth:
+  type: noauth
+query: |-
+  mutation Login($username: String!, $password: String!) {
+      login(username: $username, password: $password)
+  }
+variables: |-
+  {
+      "username": "   ",
+      "password": "festival-alice"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('fails with BAD_USER_INPUT', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('BAD_USER_INPUT');
+      });
+      pm.test('returns no data', () => {
+          pm.expect(body.data).to.be.null;
+      });
+order: 3000

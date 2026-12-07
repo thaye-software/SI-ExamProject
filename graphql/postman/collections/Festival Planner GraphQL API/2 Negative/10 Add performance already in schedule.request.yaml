@@ -1,0 +1,28 @@
+$kind: graphql-request
+name: 'Add performance already in schedule'
+description: 'Expects SCHEDULE_CONFLICT, since performance 1 is already in the schedule of alice and overlaps itself.'
+url: '{{graphqlUrl}}'
+query: |-
+  mutation Add($performanceId: ID!) {
+      addToMySchedule(performanceId: $performanceId) {
+          note
+      }
+  }
+variables: |-
+  {
+      "performanceId": "1"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('fails with SCHEDULE_CONFLICT', () => {
+          pm.expect(body.errors[0].extensions.code).to.eql('SCHEDULE_CONFLICT');
+      });
+      pm.test('returns no data', () => {
+          pm.expect(body.data).to.be.null;
+      });
+order: 10000

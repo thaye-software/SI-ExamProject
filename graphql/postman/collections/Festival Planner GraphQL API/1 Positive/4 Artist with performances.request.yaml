@@ -1,0 +1,43 @@
+$kind: graphql-request
+name: 'Artist with performances'
+description: 'Public query. Every performance of one artist, across festivals, with stage and festival.'
+url: '{{graphqlUrl}}'
+auth:
+  type: noauth
+query: |-
+  query Artist($id: ID!) {
+      artist(id: $id) {
+          name
+          genre
+          performances {
+              id
+              stage {
+                  name
+                  festival {
+                      name
+                  }
+              }
+          }
+      }
+  }
+variables: |-
+  {
+      "id": "1"
+  }
+schema:
+  source: auto
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+      pm.test('no errors', () => {
+          pm.expect(body.errors).to.be.undefined;
+      });
+      const artist = body.data.artist;
+      pm.test('The Low Tides play both festivals', () => {
+          pm.expect(artist.name).to.eql('The Low Tides');
+          pm.expect(artist.performances.map((p) => p.id)).to.eql(['1', '5']);
+          pm.expect(artist.performances.map((p) => p.stage.festival.name)).to.eql(['Harbour Sound', 'Forest Beats']);
+      });
+order: 4000
