@@ -7,11 +7,13 @@ A customer places a food order, the server assigns a courier, and customer and c
 | `OrderService` | `PlaceOrder` | Unary: places an order and assigns the courier with the fewest orders |
 | `ChatService` | `Chat` | Bidirectional streaming: opening the stream joins an order's chat, the server answers with the history, and then every message from customer and courier is relayed to both |
 
-TypeScript on Node with `@grpc/grpc-js`. TypeScript code is generated from the `.proto` files with Buf and ts-proto, and data is stored in PostgreSQL through Prisma.
+TypeScript on Node with `@grpc/grpc-js`. TypeScript code is generated from the `.proto` files with Buf and ts-proto, and data is stored in PostgreSQL through Prisma, spread over three shards. An ETL process copies all three shards into a separate warehouse database ([Sharding](#sharding), [ETL](#etl)).
 
 ## Ports
 
-The ports are set in a `.env` file in this folder. Create it from the example:
+[Docker](#run-it-with-docker) needs no settings. The API listens on `localhost:50051`, and the databases have fixed ports on `localhost`: the three shards on `5440`, `5441` and `5442`, and the warehouse the ETL loads into on `5443`.
+
+Settings go in a `.env` file in this folder, which you create from the example:
 
 ```bash
 cd grpc
@@ -20,10 +22,11 @@ cp .env.example .env
 
 | Variable | Default | Used for |
 |---|---|---|
-| `GRPC_PORT` | `50051` | The gRPC API on `localhost` |
-| `POSTGRES_PORT` | `5432` | PostgreSQL on `localhost` |
+| `GRPC_PORT` | `50051` | The gRPC API on `localhost`, in Docker and locally. Change it if the port is already taken on your machine |
+| `SHARD_0_URL`, `SHARD_1_URL`, `SHARD_2_URL` | `127.0.0.1:5440`, `5441`, `5442` | The three shards, only when you [run it locally](#run-it-locally) |
+| `WAREHOUSE_URL` | `127.0.0.1:5443` | The warehouse, only when you run the ETL locally |
 
-If a port is already taken on your machine, change it in `.env`. Both `docker compose` and `npm run dev` read the same file, and the API finds PostgreSQL on the port you set. Without a `.env` file, the defaults are used.
+With Docker the file is optional: compose reads `GRPC_PORT` from it, and the API container gets its database URLs from [compose.yaml](compose.yaml), because inside Docker it reaches the databases by container name (`shard-0:5432`) and not through `127.0.0.1`. Running locally needs the file, or it stops with an error naming the missing URL.
 
 If you change `GRPC_PORT`, also change `grpcUrl` in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml), so the Postman tests reach the API.
 
@@ -36,22 +39,24 @@ cd grpc
 docker compose up -d --build
 ```
 
-This starts PostgreSQL and the API, which listens on `localhost:50051` (or your `GRPC_PORT`). On every start the API container applies pending migrations and seeds the test data below if the database is empty, so data survives restarts. Stop it with `docker compose down`, or `docker compose down -v` to also delete the data, so the next start seeds it again.
+This starts the three shards, the warehouse and the API, which listens on `localhost:50051` (or your `GRPC_PORT`). On every start the API container applies pending migrations to every shard and seeds the test data below if the shards are empty, so data survives restarts. Stop it with `docker compose down`, or `docker compose down -v` to also delete the data, so the next start seeds it again.
 
-The image generates its own code while it's built: `npm ci` runs `buf generate` (protobuf code into `src/generated/`) and `prisma generate` (Prisma client into `database/generated/`). After changing a `.proto` file or the Prisma schema, keep the `--build` flag so the image is rebuilt; without it, compose reuses the old image.
+The image generates its own code while it's built: `npm ci` runs `buf generate` (protobuf code into `src/generated/`) and `prisma generate` (the shard client into `database/generated/`, the warehouse client into `etl/generated/`). After changing a `.proto` file or the Prisma schema, keep the `--build` flag so the image is rebuilt; without it, compose reuses the old image.
 
 ## Run it locally
 
-For development, run the API on your machine with Node 22 or later, and only PostgreSQL in Docker:
+For development, run the API on your machine with Node 22 or later, and only the databases in Docker:
 
 ```bash
 cd grpc
-npm install            # also generates the protobuf code and the Prisma client
-npm run db:up          # starts only PostgreSQL in Docker
-npx prisma migrate deploy
-npm run db:seed        # empties every table, then inserts the test data below
+npm install            # also generates the protobuf code and the Prisma clients
+npm run db:up          # starts the three shards and the warehouse in Docker
+npm run db:setup       # migrates every shard
+npm run db:seed        # empties every shard, sets up its order ids, then inserts the test data below
 npm run dev            # restarts on changes
 ```
+
+`npm run db:migrate` creates a new migration against shard 0 only. Run `npm run db:setup` afterwards to apply it to all three.
 
 Stop the API container first (`docker compose stop api`) if it's running, because both use `GRPC_PORT`.
 
@@ -87,19 +92,58 @@ Every error uses a standard gRPC status code and carries a `google.rpc.Status` i
 
 The API is protected against SQL injection, XSS and CSRF. The **3 Security** folder in the Postman collection tries each attack. Its attack strings are base64-encoded in the folder's script and decoded into variables when a request runs, because Postman's cloud firewall (Cloudflare) refuses a push that contains them in plain text, with a 403.
 
-**SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter, never as part of the SQL text. A value like `'; DROP TABLE "order"; --` is stored as plain text. The only hand-written SQL is in the seed script; it uses Prisma's tagged-template `$executeRaw`, which also parameterises values, and it takes no input. Ids are typed `int32` fields, and the chat's ids in metadata must be positive integers, so `1 OR 1=1` is rejected with `INVALID_ARGUMENT`.
+**SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter, never as part of the SQL text. A value like `'; DROP TABLE "order"; --` is stored as plain text. The only hand-written SQL is in the seed script. It uses Prisma's tagged-template `$executeRaw`, which also parameterises values, and it takes no input. The one exception is `ALTER SEQUENCE`, which PostgreSQL doesn't let you parameterise; its values are numbers from the script itself. Ids are typed `int32` fields, and the chat's ids in metadata must be positive integers, so `1 OR 1=1` is rejected with `INVALID_ARGUMENT`.
 
 **XSS.** The API returns protobuf over HTTP/2 with the content type `application/grpc`, which a browser never renders as HTML. The risk is stored XSS: an order item, address or chat message that a frontend later shows as HTML. So every free-text field rejects HTML markup (`<script>`, `<img ...>`, `</b>`, `<!--`) and control characters with `INVALID_ARGUMENT` ([src/shared/validation.ts](src/shared/validation.ts)). Plain text such as `Sushi <3` is still allowed. Error messages name the field, never the value that was sent, so input isn't reflected back. A frontend should still render this data as text (`textContent`, or React's default escaping), not as HTML.
 
 **CSRF.** In a CSRF attack, a web page makes the victim's browser send a request that the browser authenticates automatically with cookies. This API has no cookies or sessions to ride on, and a browser can't make a native gRPC call: an HTML form can only post `application/x-www-form-urlencoded`, `multipart/form-data` or `text/plain` over HTTP/1.1, which the server refuses. A `fetch()` with the `application/grpc` content type needs a CORS preflight, which the server never approves. On top of that, an interceptor ([src/shared/browserCallGuard.ts](src/shared/browserCallGuard.ts)) refuses every call that carries the `Origin` or `Sec-Fetch-Site` header, which browsers add and page scripts can't remove, with `PERMISSION_DENIED`. If a browser frontend is added later through gRPC-Web, that check becomes an allowlist of trusted origins.
 
+## Sharding
+
+The API stores its data in three PostgreSQL databases (shards) with the same tables. [database/shards.ts](database/shards.ts) holds the routing, and the repositories ask it which shard to use for each query.
+
+| Data | Shard | Why |
+|---|---|---|
+| Customer | `sha256(customer id) mod 3` | The hash spreads customers evenly, even when ids are sequential |
+| Order, chat message | The customer's shard | A customer's orders and chats are on one shard, so foreign keys and joins never cross shards |
+| Courier | Copied to every shard | A courier delivers for customers on every shard, and every order needs its courier on the same shard |
+
+`Chat` only gets an order id, not a customer id, so the order id itself has to say where the order is. Each shard hands out order ids in its own lane: shard 0 gives 1, 4, 7…, shard 1 gives 2, 5, 8…, shard 2 gives 3, 6, 9…. Routing an order id is `(id − 1) mod 3`, with no lookup table and no query to every shard. The seed sets this up when it empties a shard, by restarting the shard's order id sequence at its lane, so seed a shard before the API uses it.
+
+| Operation | Shards it uses |
+|---|---|
+| `PlaceOrder` | Reads the customer from their shard and counts each courier's orders on all three, then writes the order to the customer's shard |
+| `Chat` | Reads the order and its messages from the shard its id routes to, and writes new messages there |
+
+## ETL
+
+The ETL copies all three shards into the warehouse database. With the API running in Docker, run it inside the API container:
+
+```bash
+docker compose exec api npm run etl
+```
+
+When you [run it locally](#run-it-locally), it's `npm run etl`. Both apply the warehouse's migrations first, so the warehouse needs no setup. The code is in [etl/](etl):
+
+| Step | File | What it does |
+|---|---|---|
+| Extract | [extract.ts](etl/extract.ts) | Reads every table of each shard in one `REPEATABLE READ` transaction, so all reads see the same moment |
+| Transform | [transform.ts](etl/transform.ts) | Gives every row a warehouse key and points the foreign keys at those keys |
+| Load | [load.ts](etl/load.ts) | Upserts every row by its key in one transaction, couriers and customers before orders, orders before chat messages |
+
+Each shard numbers its rows from 1, so customer, order and chat message ids repeat across shards. The warehouse ([etl/schema.prisma](etl/schema.prisma)) keys them as `<shard>-<id>`. For example, chat message 1 on shard 2 is `2-1`, and the order it belongs to is `2-<order id>`. Couriers are the same on every shard, so they keep their id, and the three copies are upserted into one row.
+
+The key is the same on every run, so the load step updates rows it loaded before instead of adding new ones. Running the ETL again adds no duplicates, and changes on the shards are copied over. The ETL prints the row counts it extracted from each shard and the counts now in the warehouse, so you can check that they add up and stay the same on a second run. The ETL never deletes, so a row deleted on a shard stays in the warehouse.
+
 ## Test data
 
-| Id | Seeded as |
-|---|---|
-| Customers 1, 2 | Emma Jensen, Lucas Nielsen |
-| Couriers 1, 2 | Sofie Hansen, Mads Larsen |
-| Order 1 | Customer 1, courier 1, with two chat messages |
+| Id | Seeded as | Shard |
+|---|---|---|
+| Customers 1–6 | Emma Jensen, Lucas Nielsen, Ida Christensen, Noah Andersen, Clara Sørensen, William Rasmussen | 1 and 3 on shard 0, 5 on shard 1, and 2, 4 and 6 on shard 2 |
+| Couriers 1, 2 | Sofie Hansen, Mads Larsen | Every shard |
+| Order 1 | Customer 1, courier 1, with two chat messages | 0 |
+| Order 2 | Customer 5, courier 2, with one chat message | 1 |
+| Order 3 | Customer 2, courier 1, with one chat message | 2 |
 
 ## Postman
 
@@ -163,4 +207,4 @@ grpcurl -plaintext -H 'order-id: 1' -H 'role: customer' -H 'participant-id: 1' -
 
 ## Code layout
 
-Each domain (`order`, `chat`, `customer`, `courier`) has a folder in `src/` with its interfaces in `interface/`, its types, and a Prisma repository. `order` and `chat` also have a service and a controller. `customer` and `courier` only have a repository, because no RPC exposes them directly. Classes depend on interfaces, and [src/server.ts](src/server.ts) is the only file that creates them. `database/` holds the Prisma schema, migration, seed and connection.
+Each domain (`order`, `chat`, `customer`, `courier`) has a folder in `src/` with its interfaces in `interface/`, its types, and a Prisma repository. `order` and `chat` also have a service and a controller. `customer` and `courier` only have a repository, because no RPC exposes them directly. Classes depend on interfaces, and [src/server.ts](src/server.ts) is the only file that creates them. `database/` holds the Prisma schema, migration, seed, connection and shard routing. `etl/` holds the ETL process and the warehouse's Prisma schema and migration.

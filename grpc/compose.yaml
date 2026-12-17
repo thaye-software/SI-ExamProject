@@ -1,20 +1,49 @@
+# Three shards with the same tables, plus the warehouse the ETL loads into.
+# Each is its own PostgreSQL server with its own volume.
+x-postgres: &postgres
+  image: postgres:17-alpine
+  environment:
+    POSTGRES_USER: fooddelivery
+    POSTGRES_PASSWORD: fooddelivery
+    POSTGRES_DB: fooddelivery
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U fooddelivery -d fooddelivery"]
+    interval: 2s
+    timeout: 5s
+    retries: 15
+
 services:
-  postgres:
-    image: postgres:17-alpine
-    container_name: food-delivery-postgres
-    environment:
-      POSTGRES_USER: fooddelivery
-      POSTGRES_PASSWORD: fooddelivery
-      POSTGRES_DB: fooddelivery
+  shard-0:
+    <<: *postgres
+    container_name: food-delivery-shard-0
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "5440:5432"
     volumes:
-      - food-delivery-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fooddelivery -d fooddelivery"]
-      interval: 2s
-      timeout: 5s
-      retries: 15
+      - shard-0-data:/var/lib/postgresql/data
+
+  shard-1:
+    <<: *postgres
+    container_name: food-delivery-shard-1
+    ports:
+      - "5441:5432"
+    volumes:
+      - shard-1-data:/var/lib/postgresql/data
+
+  shard-2:
+    <<: *postgres
+    container_name: food-delivery-shard-2
+    ports:
+      - "5442:5432"
+    volumes:
+      - shard-2-data:/var/lib/postgresql/data
+
+  warehouse:
+    <<: *postgres
+    container_name: food-delivery-warehouse
+    ports:
+      - "5443:5432"
+    volumes:
+      - warehouse-data:/var/lib/postgresql/data
 
   api:
     build: .
@@ -22,14 +51,26 @@ services:
     container_name: food-delivery-grpc
     init: true
     depends_on:
-      postgres:
+      shard-0:
+        condition: service_healthy
+      shard-1:
+        condition: service_healthy
+      shard-2:
+        condition: service_healthy
+      warehouse:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://fooddelivery:fooddelivery@postgres:5432/fooddelivery?schema=public
+      SHARD_0_URL: postgresql://fooddelivery:fooddelivery@shard-0:5432/fooddelivery
+      SHARD_1_URL: postgresql://fooddelivery:fooddelivery@shard-1:5432/fooddelivery
+      SHARD_2_URL: postgresql://fooddelivery:fooddelivery@shard-2:5432/fooddelivery
+      WAREHOUSE_URL: postgresql://fooddelivery:fooddelivery@warehouse:5432/fooddelivery
       GRPC_PORT: ${GRPC_PORT:-50051}
     ports:
       - "${GRPC_PORT:-50051}:${GRPC_PORT:-50051}"
     restart: unless-stopped
 
 volumes:
-  food-delivery-data:
+  shard-0-data:
+  shard-1-data:
+  shard-2-data:
+  warehouse-data:
