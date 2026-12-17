@@ -103,7 +103,7 @@ The **3 Security** folder in the Postman collection tries each attack. Like the 
 
 ## Postman
 
-The collection is in [postman/collections/Festival Planner GraphQL API](postman/collections/Festival%20Planner%20GraphQL%20API), in Postman's v3 format, with the `Festival Planner Local` environment in [postman/environments](postman/environments). Get it into the app by pushing it to a workspace, the same way as the gRPC collection (see [grpc/README.md](../grpc/README.md#push-the-collection-to-your-own-postman-workspace)).
+The collection is in [postman/collections/Festival Planner GraphQL API](postman/collections/Festival%20Planner%20GraphQL%20API), in Postman's v3 format, with the `Festival Planner Local` environment in [postman/environments](postman/environments). Get it into the app by pushing it to a workspace, the same way as the gRPC collection (see [grpc/README.md](../grpc/README.md#test-it)).
 
 The collection sends the token saved by **Login as alice** as a bearer token on every request that doesn't set its own auth.
 
