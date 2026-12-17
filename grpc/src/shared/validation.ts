@@ -9,12 +9,14 @@ const HTML_MARKUP = /<\s*[a-z!/?]/i;
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARACTERS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 
+const MAX_INT32 = 2_147_483_647;
+
 export class RequestValidator {
     private readonly violations: FieldViolation[] = [];
 
     positiveId(field: string, value: number): this {
-        if (!Number.isInteger(value) || value <= 0) {
-            this.add(field, 'must be a positive integer');
+        if (!Number.isInteger(value) || value <= 0 || value > MAX_INT32) {
+            this.add(field, `must be a positive integer of at most ${MAX_INT32}`);
         }
         return this;
     }
