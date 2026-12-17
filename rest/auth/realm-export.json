@@ -1,0 +1,80 @@
+{
+  "realm": "football-league",
+  "enabled": true,
+  "displayName": "Community Football League",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "referee", "description": "May manage own draft match reports" },
+      { "name": "league-admin", "description": "May inspect every match report" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "football-league-api",
+      "name": "Football League Resource Server",
+      "enabled": true,
+      "bearerOnly": true,
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "football-league-postman",
+      "name": "Football League Postman Client",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "https://oauth.pstmn.io/v1/callback",
+        "http://localhost:*"
+      ],
+      "webOrigins": [],
+      "protocolMappers": [
+        {
+          "name": "football-league-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "football-league-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "username": "alice",
+      "enabled": true,
+      "firstName": "Alice",
+      "lastName": "Jensen",
+      "email": "alice@example.test",
+      "emailVerified": true,
+      "requiredActions": [],
+      "realmRoles": ["referee"],
+      "credentials": [
+        { "type": "password", "value": "football-alice", "temporary": false }
+      ]
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "username": "bob",
+      "enabled": true,
+      "firstName": "Bob",
+      "lastName": "Nielsen",
+      "email": "bob@example.test",
+      "emailVerified": true,
+      "requiredActions": [],
+      "realmRoles": ["referee", "league-admin"],
+      "credentials": [
+        { "type": "password", "value": "football-bob", "temporary": false }
+      ]
+    }
+  ]
+}

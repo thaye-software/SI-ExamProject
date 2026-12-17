@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum FixtureStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum ReportStatus {
+  DRAFT
+  SUBMITTED
+}
+
+model Club {
+  id           Int       @id @default(autoincrement())
+  name         String    @unique @db.VarChar(100)
+  city         String    @db.VarChar(80)
+  homeGround   String    @map("home_ground") @db.VarChar(120)
+  homeFixtures Fixture[] @relation("HomeClub")
+  awayFixtures Fixture[] @relation("AwayClub")
+
+  @@index([city])
+  @@map("club")
+}
+
+model Fixture {
+  id           Int           @id @default(autoincrement())
+  homeClubId   Int           @map("home_club_id")
+  awayClubId   Int           @map("away_club_id")
+  kickoffAt    DateTime      @map("kickoff_at")
+  venue        String        @db.VarChar(120)
+  status       FixtureStatus @default(SCHEDULED)
+  homeClub     Club          @relation("HomeClub", fields: [homeClubId], references: [id], onDelete: Restrict)
+  awayClub     Club          @relation("AwayClub", fields: [awayClubId], references: [id], onDelete: Restrict)
+  matchReport  MatchReport?
+
+  @@index([homeClubId])
+  @@index([awayClubId])
+  @@index([kickoffAt])
+  @@index([status])
+  @@map("fixture")
+}
+
+model Referee {
+  id           Int           @id @default(autoincrement())
+  oauthSubject String        @unique @map("oauth_subject") @db.VarChar(80)
+  displayName  String        @map("display_name") @db.VarChar(100)
+  matchReports MatchReport[]
+
+  @@map("referee")
+}
+
+model MatchReport {
+  id        Int          @id @default(autoincrement())
+  fixtureId Int          @unique @map("fixture_id")
+  refereeId Int          @map("referee_id")
+  homeScore Int          @map("home_score")
+  awayScore Int          @map("away_score")
+  summary   String       @db.VarChar(1000)
+  status    ReportStatus @default(DRAFT)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+  fixture   Fixture      @relation(fields: [fixtureId], references: [id], onDelete: Restrict)
+  referee   Referee      @relation(fields: [refereeId], references: [id], onDelete: Restrict)
+
+  @@index([refereeId])
+  @@index([status])
+  @@map("match_report")
+}
+

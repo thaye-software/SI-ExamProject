@@ -3,5 +3,6 @@ Monorepo for the SystemIntegration Exam Project containing 6 different "APIs"; R
 
 | Folder | API | Scenario |
 |---|---|---|
+| [rest](rest) | REST | Community football league: browse clubs and fixtures, write referee match reports |
 | [graphql](graphql) | GraphQL | Festival planner: browse festivals and artists, build a personal schedule |
 | [grpc](grpc) | gRPC | Food delivery: place orders and chat with the courier |
