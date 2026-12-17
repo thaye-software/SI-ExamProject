@@ -1,0 +1,65 @@
+// The warehouse: one database holding the data of all three shards.
+//
+// Each shard numbers its rows from 1, so customer, order and chat message ids
+// repeat across shards. Here they are keyed by "<shard>-<id on that shard>"
+// instead, e.g. "2-1" for chat message 1 on shard 2.
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ChatRole {
+  CUSTOMER
+  COURIER
+}
+
+model Customer {
+  key    String  @id @db.VarChar(24)
+  name   String  @db.VarChar(100)
+  orders Order[]
+
+  @@map("customer")
+}
+
+// Every shard has a copy of every courier under the same id, so couriers keep their id.
+model Courier {
+  id     Int     @id
+  name   String  @db.VarChar(100)
+  orders Order[]
+
+  @@map("courier")
+}
+
+model Order {
+  key             String        @id @db.VarChar(24)
+  customerKey     String        @map("customer_key") @db.VarChar(24)
+  courierId       Int           @map("courier_id")
+  items           String[]
+  deliveryAddress String        @map("delivery_address") @db.VarChar(255)
+  createdAt       DateTime      @map("created_at")
+  customer        Customer      @relation(fields: [customerKey], references: [key])
+  courier         Courier       @relation(fields: [courierId], references: [id])
+  chatMessages    ChatMessage[]
+
+  @@index([customerKey])
+  @@index([courierId])
+  @@map("order")
+}
+
+model ChatMessage {
+  key      String   @id @db.VarChar(24)
+  orderKey String   @map("order_key") @db.VarChar(24)
+  role     ChatRole
+  senderId Int      @map("sender_id")
+  text     String   @db.VarChar(500)
+  sentAt   DateTime @map("sent_at")
+  order    Order    @relation(fields: [orderKey], references: [key], onDelete: Cascade)
+
+  @@index([orderKey, sentAt])
+  @@map("chat_message")
+}
