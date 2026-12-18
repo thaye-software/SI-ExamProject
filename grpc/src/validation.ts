@@ -1,4 +1,4 @@
-import { type FieldViolation, ValidationError } from './errors.js';
+import { type FieldViolation, invalidArgument } from './errors.js';
 
 // XSS protection. A `<` followed by a letter, `/`, `!` or `?` starts an HTML
 // tag, closing tag, comment or processing instruction (`<script>`, `</b>`,
@@ -11,6 +11,7 @@ const CONTROL_CHARACTERS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 
 const MAX_INT32 = 2_147_483_647;
 
+/** Collects every invalid field, so one INVALID_ARGUMENT error can list them all. */
 export class RequestValidator {
     private readonly violations: FieldViolation[] = [];
 
@@ -42,7 +43,7 @@ export class RequestValidator {
 
     throwIfInvalid(): void {
         if (this.violations.length > 0) {
-            throw new ValidationError(this.violations);
+            throw invalidArgument(this.violations);
         }
     }
 }

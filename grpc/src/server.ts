@@ -8,36 +8,42 @@ import * as protoLoader from '@grpc/proto-loader';
 import { ReflectionService } from '@grpc/reflection';
 
 import { connectShards } from '../database/shards.js';
-import { ChatController } from './chat/chatController.js';
-import { ChatServiceImpl } from './chat/chatServiceImpl.js';
-import { InMemoryChatRoom } from './chat/inMemoryChatRoom.js';
-import { PrismaChatRepository } from './chat/prismaChatRepository.js';
-import { PrismaCourierRepository } from './courier/prismaCourierRepository.js';
-import { PrismaCustomerRepository } from './customer/prismaCustomerRepository.js';
+import { permissionDenied } from './errors.js';
 import { ChatServiceService, OrderServiceService } from './generated/fooddelivery/v1/food_delivery.js';
-import { OrderController } from './order/orderController.js';
-import { OrderServiceImpl } from './order/orderServiceImpl.js';
-import { PrismaOrderRepository } from './order/prismaOrderRepository.js';
-import { rejectBrowserCalls } from './shared/browserCallGuard.js';
+import { chatService, orderService } from './services.js';
 
 const PROTO_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'proto');
 const PORT = Number(process.env.GRPC_PORT) || 50051;
 
 const shards = connectShards();
 
-const customerRepository = new PrismaCustomerRepository(shards);
-const courierRepository = new PrismaCourierRepository(shards);
-const orderRepository = new PrismaOrderRepository(shards);
-const chatRepository = new PrismaChatRepository(shards);
-const chatRoom = new InMemoryChatRoom();
+// CSRF protection. This API is called by backend services and tools such as
+// Postman and grpcurl, never by a web page. Browsers add `Origin` to every
+// cross-origin POST and `Sec-Fetch-Site` to every request, and page scripts
+// cannot remove either, so a call carrying them was made by a web page and is
+// refused before it reaches a handler.
+const rejectBrowserCalls: grpc.ServerInterceptor = (_method, call) => {
+    const listener = new grpc.ServerListenerBuilder()
+        .withOnReceiveMetadata((metadata, next) => {
+            const header = ['origin', 'sec-fetch-site'].find((name) => metadata.get(name).length > 0);
+            if (!header) {
+                next(metadata);
+                return;
+            }
+            const error = permissionDenied('BROWSER_CALL_REJECTED', 'Calls from web pages are not accepted', { header });
+            call.sendStatus({ code: error.code, details: error.details, metadata: error.metadata });
+        })
+        .build();
 
-const orderService = new OrderServiceImpl(orderRepository, customerRepository, courierRepository);
-const chatService = new ChatServiceImpl(chatRepository, orderRepository, chatRoom);
+    return new grpc.ServerInterceptingCall(call, new grpc.ResponderBuilder().withStart((next) => next(listener)).build());
+};
 
 const server = new grpc.Server({ interceptors: [rejectBrowserCalls] });
-server.addService(OrderServiceService, new OrderController(orderService).handlers);
-server.addService(ChatServiceService, new ChatController(chatService).handlers);
+server.addService(OrderServiceService, orderService(shards));
+server.addService(ChatServiceService, chatService(shards));
 
+// Server reflection lets Postman and grpcurl list the services and their
+// messages without a copy of the .proto file.
 const reflectedProtos = protoLoader.loadSync(
     ['fooddelivery/v1/food_delivery.proto', 'google/rpc/status.proto', 'google/rpc/error_details.proto'],
     { includeDirs: [PROTO_DIR] },

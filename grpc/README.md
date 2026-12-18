@@ -81,10 +81,10 @@ Where data crosses a boundary between two systems:
 |---|---|---|---|
 | 1 | Client → API | [proto/fooddelivery/v1/food_delivery.proto](proto/fooddelivery/v1/food_delivery.proto) | The `.proto` file is the contract. Buf and ts-proto generate the TypeScript types and service definitions in `src/generated/` when the image is built |
 | 2 | gRPC server | [src/server.ts](src/server.ts) | Registers both services, server reflection and the browser-call interceptor, and listens on HTTP/2 |
-| 3 | RPC → domain | [src/order/orderController.ts](src/order/orderController.ts), [src/chat/chatController.ts](src/chat/chatController.ts) | Validate requests and metadata, call the services, map protobuf to domain types and back |
-| 4 | Streaming between clients | [src/chat/chatServiceImpl.ts](src/chat/chatServiceImpl.ts), [src/chat/inMemoryChatRoom.ts](src/chat/inMemoryChatRoom.ts) | Each open `Chat` stream subscribes to its order's room; a sent message is saved, then published to every stream in the room |
-| 5 | Errors → client | [src/shared/grpcErrors.ts](src/shared/grpcErrors.ts) | Domain errors become gRPC status codes with a `google.rpc.Status` in the `grpc-status-details-bin` trailer |
-| 6 | API → shards | [database/shards.ts](database/shards.ts), `src/*/prisma*Repository.ts` | `ShardRouter` picks the shard for each query; the repositories use Prisma on it |
+| 3 | RPC handlers | [src/services.ts](src/services.ts) | One handler per rpc in the `.proto`: validates the request or metadata, queries the shard and returns the protobuf response |
+| 4 | Streaming between clients | [src/services.ts](src/services.ts), [src/chatRoom.ts](src/chatRoom.ts) | Each open `Chat` stream subscribes to its order's room; a sent message is saved, then published to every stream in the room |
+| 5 | Errors → client | [src/errors.ts](src/errors.ts) | Handlers throw gRPC status codes with a `google.rpc.Status` in the `grpc-status-details-bin` trailer |
+| 6 | API → shards | [database/shards.ts](database/shards.ts), [src/services.ts](src/services.ts) | `ShardRouter` picks the shard for each query; the handlers use Prisma on it |
 | 7 | Schema → shards | [database/setupShards.ts](database/setupShards.ts) | Runs `prisma migrate deploy` once per shard, so all three get the same tables |
 | 8 | ETL extract: shards → ETL | [etl/extract.ts](etl/extract.ts) | Reads all tables of each shard in one `REPEATABLE READ` transaction |
 | 9 | ETL transform | [etl/transform.ts](etl/transform.ts) | Maps shard rows to the warehouse model with `<shard>-<id>` keys |
@@ -130,9 +130,18 @@ Standard gRPC status codes, each with a `google.rpc.Status` in the `grpc-status-
 ## Security
 
 - **SQL injection:** Prisma sends every value as a query parameter. Ids must be positive int32 values, so `1 OR 1=1` and `3000000000` get `INVALID_ARGUMENT`.
-- **XSS:** free-text fields reject HTML markup and control characters ([src/shared/validation.ts](src/shared/validation.ts)), so `<script>` is never stored; `Sushi <3` is still allowed. Errors never echo input.
-- **CSRF:** no cookies or sessions to abuse, and browsers can't make native gRPC calls. [src/shared/browserCallGuard.ts](src/shared/browserCallGuard.ts) also rejects any call with an `Origin` or `Sec-Fetch-Site` header.
+- **XSS:** free-text fields reject HTML markup and control characters ([src/validation.ts](src/validation.ts)), so `<script>` is never stored; `Sushi <3` is still allowed. Errors never echo input.
+- **CSRF:** no cookies or sessions to abuse, and browsers can't make native gRPC calls. An interceptor in [src/server.ts](src/server.ts) also rejects any call with an `Origin` or `Sec-Fetch-Site` header.
 
 ## Code layout
 
-`src/<domain>/` holds each domain's interfaces, types and Prisma repository; `order` and `chat` also have a service and controller. [src/server.ts](src/server.ts) is the only place that creates classes. `database/` holds the shard schema, migrations, seed and routing; `etl/` holds the ETL and the warehouse schema.
+| File | Holds |
+|---|---|
+| [proto/fooddelivery/v1/food_delivery.proto](proto/fooddelivery/v1/food_delivery.proto) | The contract: services, rpcs and messages |
+| [src/server.ts](src/server.ts) | Creates the gRPC server, the browser-call interceptor and reflection, and registers the services |
+| [src/services.ts](src/services.ts) | The service implementations: `placeOrder` (unary) and `chat` (bidirectional stream) |
+| [src/chatRoom.ts](src/chatRoom.ts) | In-memory pub/sub that connects the open `Chat` streams of one order |
+| [src/errors.ts](src/errors.ts) | Builds gRPC errors with rich details (`invalidArgument`, `notFound`, …) |
+| [src/validation.ts](src/validation.ts) | Request validation: ids, text length, HTML and control characters |
+
+`database/` holds the shard schema, migrations, seed and routing; `etl/` holds the ETL and the warehouse schema.
