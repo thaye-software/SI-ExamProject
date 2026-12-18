@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: guldbergteknik-postgres
+    environment:
+      POSTGRES_USER: guldbergteknik
+      POSTGRES_PASSWORD: guldbergteknik
+      POSTGRES_DB: guldbergteknik
+    ports:
+      - "${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - guldbergteknik-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guldbergteknik -d guldbergteknik"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  api:
+    build: .
+    image: guldbergteknik-soap
+    container_name: guldbergteknik-soap
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://guldbergteknik:guldbergteknik@postgres:5432/guldbergteknik?schema=public
+      SOAP_PORT: ${SOAP_PORT:-8000}
+    ports:
+      - "${SOAP_PORT:-8000}:${SOAP_PORT:-8000}"
+    restart: unless-stopped
+
+volumes:
+  guldbergteknik-data:
