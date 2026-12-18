@@ -9,11 +9,16 @@ import type {
     PurchaseOrderFields,
     PurchaseOrderRepository,
 } from '../../../src/purchaseOrder/purchaseOrderTypes.js';
+import type {
+    PurchaseOrderLine,
+    PurchaseOrderLineFields,
+    PurchaseOrderLineRepository,
+} from '../../../src/purchaseOrderLine/purchaseOrderLineTypes.js';
 import type { SoapFault } from '../../../src/shared/faults.js';
 import { text } from '../../../src/shared/validation.js';
 
 test('Create purchase order', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     const created = await service.CreatePurchaseOrder({
         buyerOrderNumber: '  PO-2026-1044  ',
@@ -52,7 +57,7 @@ test('List purchase orders', async () => {
 });
 
 test('Update purchase order', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
     const created = await service.CreatePurchaseOrder(validHeader());
 
     const result = await service.UpdatePurchaseOrder({
@@ -107,28 +112,28 @@ test('Get purchase order without delivery note', async () => {
 });
 
 test('Delete purchase order without lines', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders, lines } = createHarness();
     const created = await service.CreatePurchaseOrder({
         buyerOrderNumber: 'PO-2026-1045',
         shipToSite: 'AAR-01',
     });
 
-    assert.equal(await repository.countLines(created.id), 0);
+    assert.equal(await lines.countByPurchaseOrderId(created.id), 0);
     const result = await service.DeletePurchaseOrder({ id: created.id });
 
-    assert.equal(repository.deleteCalls.includes(created.id), true);
+    assert.equal(orders.deleteCalls.includes(created.id), true);
     assert.equal(result.success, true);
     assert.equal(result.message, `Purchase order ${created.id} deleted`);
 });
 
 test('Delete purchase order', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders, lines } = createHarness();
     const created = await service.CreatePurchaseOrder(validHeader());
-    repository.setLineCount(created.id, 0);
+    lines.setLineCount(created.id, 0);
 
     const result = await service.DeletePurchaseOrder({ id: created.id });
 
-    assert.equal(repository.deleteCalls.includes(created.id), true);
+    assert.equal(orders.deleteCalls.includes(created.id), true);
     assert.equal(result.success, true);
     assert.equal(result.message, `Purchase order ${created.id} deleted`);
 });
@@ -151,7 +156,7 @@ test('Get seeded purchase order', async () => {
 });
 
 test('Create purchase order trims the buyer order number', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     const created = await service.CreatePurchaseOrder({
         buyerOrderNumber: '  PO-2026-1044  ',
@@ -172,14 +177,14 @@ test('Get purchase order that does not exist', async () => {
 });
 
 test('Get purchase order with a non-integer id', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(() => service.GetPurchaseOrderById({ id: null }), isValidationFault);
     assert.equal(repository.findByIdCalls, 0);
 });
 
 test('Create purchase order with a missing buyer order number', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(
         () => service.CreatePurchaseOrder({ shipToSite: 'AAR-01', deliveryNote: 'Gate closes at 15:00' }),
@@ -189,7 +194,7 @@ test('Create purchase order with a missing buyer order number', async () => {
 });
 
 test('Create purchase order with a blank buyer order number', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(
         () => service.CreatePurchaseOrder({ ...validHeader(), buyerOrderNumber: '' }),
@@ -199,14 +204,14 @@ test('Create purchase order with a blank buyer order number', async () => {
 });
 
 test('Create purchase order with a blank ship-to site', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(() => service.CreatePurchaseOrder({ ...validHeader(), shipToSite: '' }), isValidationFault);
     assert.equal(repository.insertCalls, 0);
 });
 
 test('Create purchase order with a whitespace-only buyer order number', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(
         () => service.CreatePurchaseOrder({ ...validHeader(), buyerOrderNumber: '   ' }),
@@ -216,7 +221,7 @@ test('Create purchase order with a whitespace-only buyer order number', async ()
 });
 
 test('Create purchase order with a buyer order number that is too long', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(
         () => service.CreatePurchaseOrder({ ...validHeader(), buyerOrderNumber: 'A'.repeat(31) }),
@@ -226,7 +231,7 @@ test('Create purchase order with a buyer order number that is too long', async (
 });
 
 test('Create purchase order with a ship-to site that is too long', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(
         () => service.CreatePurchaseOrder({ ...validHeader(), shipToSite: 'A'.repeat(21) }),
@@ -236,7 +241,7 @@ test('Create purchase order with a ship-to site that is too long', async () => {
 });
 
 test('Create purchase order with a delivery note that is too long', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(
         () => service.CreatePurchaseOrder({ ...validHeader(), deliveryNote: 'A'.repeat(201) }),
@@ -246,7 +251,7 @@ test('Create purchase order with a delivery note that is too long', async () => 
 });
 
 test('Update purchase order that does not exist', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(
         () => service.UpdatePurchaseOrder({ id: 999999, ...validHeader() }),
@@ -256,7 +261,7 @@ test('Update purchase order that does not exist', async () => {
 });
 
 test('Update purchase order with a blank buyer order number', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(
         () => service.UpdatePurchaseOrder({ id: 1, ...validHeader(), buyerOrderNumber: '' }),
@@ -266,28 +271,28 @@ test('Update purchase order with a blank buyer order number', async () => {
 });
 
 test('Delete purchase order that does not exist', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(() => service.DeletePurchaseOrder({ id: 999999 }), isNotFoundFault);
     assert.equal(repository.deleteCalls.length, 0);
 });
 
 test('Delete purchase order with a non-integer id', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(() => service.DeletePurchaseOrder({ id: null }), isValidationFault);
     assert.equal(repository.deleteCalls.length, 0);
 });
 
 test('Update purchase order with a non-integer id', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(() => service.UpdatePurchaseOrder({ id: null, ...validHeader() }), isValidationFault);
     assert.equal(repository.updateCalls, 0);
 });
 
 test('Delete purchase order that still has lines', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(
         () => service.DeletePurchaseOrder({ id: 1 }),
@@ -307,7 +312,7 @@ test('Get purchase order after a refused withdraw', async () => {
 });
 
 test('Create purchase order with a duplicate buyer order number', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(
         () => service.CreatePurchaseOrder({ ...validHeader(), buyerOrderNumber: 'PO-SEED-1001' }),
@@ -318,7 +323,7 @@ test('Create purchase order with a duplicate buyer order number', async () => {
 });
 
 test('SQL injection in buyer order number', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
     const payload = '\' OR \'1\'=\'1';
 
     const created = await service.CreatePurchaseOrder({
@@ -342,7 +347,7 @@ test('SQL injection in purchase order id', async () => {
 });
 
 test('Script tag in delivery note', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
     const note = '<script>alert(1)</script>';
 
     const created = await service.CreatePurchaseOrder({ ...validHeader(), deliveryNote: note });
@@ -353,7 +358,7 @@ test('Script tag in delivery note', async () => {
 });
 
 test('Img onerror in ship-to site', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
     const site = '<img onerror=x>';
 
     const created = await service.CreatePurchaseOrder({
@@ -385,7 +390,7 @@ test('Update that keeps its own buyer order number is allowed', async () => {
 });
 
 test('Update that takes another order\'s number is ValidationFault', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
 
     await assert.rejects(
         () =>
@@ -400,8 +405,9 @@ test('Update that takes another order\'s number is ValidationFault', async () =>
 });
 
 test('An empty list returns { purchaseOrder: [] }', async () => {
-    const repository = new FakePurchaseOrderRepository();
-    const service = createPurchaseOrderService(repository);
+    const orders = new FakePurchaseOrderRepository();
+    const lines = new FakePurchaseOrderLineRepository();
+    const service = createPurchaseOrderService({ orders, lines });
 
     assert.deepEqual(await service.ListPurchaseOrders({}), { purchaseOrder: [] });
 });
@@ -413,7 +419,7 @@ test('ListPurchaseOrders(null) returns the same list as an empty request', async
 });
 
 test('A blank deliveryNote is stored as null, and toResponse omits it', async () => {
-    const { service, repository } = createHarness();
+    const { service, orders: repository } = createHarness();
     const created = await service.CreatePurchaseOrder({ ...validHeader(), deliveryNote: '   ' });
 
     assert.equal((await repository.findById(created.id))?.deliveryNote, null);
@@ -441,9 +447,11 @@ test('A Prisma row with a null note maps to deliveryNote null', () => {
 });
 
 function createHarness() {
-    const repository = new FakePurchaseOrderRepository();
-    repository.preloadSeed();
-    return { repository, service: createPurchaseOrderService(repository) };
+    const orders = new FakePurchaseOrderRepository();
+    const lines = new FakePurchaseOrderLineRepository();
+    orders.preloadSeed();
+    lines.preloadSeed();
+    return { orders, lines, service: createPurchaseOrderService({ orders, lines }) };
 }
 
 function validHeader() {
@@ -456,7 +464,6 @@ function validHeader() {
 
 class FakePurchaseOrderRepository implements PurchaseOrderRepository {
     private orders: PurchaseOrder[] = [];
-    private lineCounts = new Map<number, number>();
     private nextId = 1;
     findByIdCalls = 0;
     insertCalls = 0;
@@ -465,15 +472,7 @@ class FakePurchaseOrderRepository implements PurchaseOrderRepository {
 
     preloadSeed(): void {
         this.orders = seedRows.orders.map((order) => ({ ...order }));
-        this.lineCounts = new Map(seedRows.orders.map((order) => [order.id, 0]));
-        for (const line of seedRows.lines) {
-            this.lineCounts.set(line.purchaseOrderId, (this.lineCounts.get(line.purchaseOrderId) ?? 0) + 1);
-        }
         this.nextId = Math.max(...this.orders.map((order) => order.id)) + 1;
-    }
-
-    setLineCount(id: number, count: number): void {
-        this.lineCounts.set(id, count);
     }
 
     async findById(id: number): Promise<PurchaseOrder | undefined> {
@@ -498,7 +497,6 @@ class FakePurchaseOrderRepository implements PurchaseOrderRepository {
         const order = { id: this.nextId, ...fields };
         this.nextId += 1;
         this.orders.push(order);
-        this.lineCounts.set(order.id, 0);
         return order;
     }
 
@@ -513,11 +511,65 @@ class FakePurchaseOrderRepository implements PurchaseOrderRepository {
     async deleteById(id: number): Promise<void> {
         this.deleteCalls.push(id);
         this.orders = this.orders.filter((order) => order.id !== id);
-        this.lineCounts.delete(id);
+    }
+}
+
+class FakePurchaseOrderLineRepository implements PurchaseOrderLineRepository {
+    private lines: PurchaseOrderLine[] = [];
+    private lineCounts = new Map<number, number>();
+    private nextId = 1;
+
+    preloadSeed(): void {
+        this.lines = seedRows.lines.map((line) => ({ ...line }));
+        this.lineCounts = new Map(seedRows.orders.map((order) => [order.id, 0]));
+        for (const line of seedRows.lines) {
+            this.lineCounts.set(line.purchaseOrderId, (this.lineCounts.get(line.purchaseOrderId) ?? 0) + 1);
+        }
+        this.nextId = Math.max(...this.lines.map((line) => line.id), 0) + 1;
     }
 
-    async countLines(id: number): Promise<number> {
-        return this.lineCounts.get(id) ?? 0;
+    setLineCount(id: number, count: number): void {
+        this.lineCounts.set(id, count);
+    }
+
+    async findById(id: number): Promise<PurchaseOrderLine | undefined> {
+        return this.lines.find((line) => line.id === id);
+    }
+
+    async exists(id: number): Promise<boolean> {
+        return this.lines.some((line) => line.id === id);
+    }
+
+    async insert(fields: PurchaseOrderLineFields): Promise<PurchaseOrderLine> {
+        const line = { id: this.nextId, ...fields };
+        this.nextId += 1;
+        this.lines.push(line);
+        this.lineCounts.set(fields.purchaseOrderId, (this.lineCounts.get(fields.purchaseOrderId) ?? 0) + 1);
+        return line;
+    }
+
+    async update(id: number, fields: PurchaseOrderLineFields): Promise<PurchaseOrderLine> {
+        const index = this.lines.findIndex((line) => line.id === id);
+        const previous = this.lines[index];
+        if (previous && previous.purchaseOrderId !== fields.purchaseOrderId) {
+            this.lineCounts.set(previous.purchaseOrderId, (this.lineCounts.get(previous.purchaseOrderId) ?? 1) - 1);
+            this.lineCounts.set(fields.purchaseOrderId, (this.lineCounts.get(fields.purchaseOrderId) ?? 0) + 1);
+        }
+        const updated = { id, ...fields };
+        this.lines[index] = updated;
+        return updated;
+    }
+
+    async deleteById(id: number): Promise<void> {
+        const line = this.lines.find((item) => item.id === id);
+        this.lines = this.lines.filter((item) => item.id !== id);
+        if (line) {
+            this.lineCounts.set(line.purchaseOrderId, (this.lineCounts.get(line.purchaseOrderId) ?? 1) - 1);
+        }
+    }
+
+    async countByPurchaseOrderId(purchaseOrderId: number): Promise<number> {
+        return this.lineCounts.get(purchaseOrderId) ?? 0;
     }
 }
 

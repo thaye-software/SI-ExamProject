@@ -23,5 +23,4 @@ export type PurchaseOrderRepository = {
     insert(fields: PurchaseOrderFields): Promise<PurchaseOrder>;
     update(id: number, fields: PurchaseOrderFields): Promise<PurchaseOrder>;
     deleteById(id: number): Promise<void>;
-    countLines(id: number): Promise<number>;
 };

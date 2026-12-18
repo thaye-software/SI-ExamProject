@@ -49,8 +49,4 @@ export class PrismaPurchaseOrderRepository implements PurchaseOrderRepository {
     async deleteById(id: number): Promise<void> {
         await this.db.purchaseOrder.delete({ where: { id } });
     }
-
-    async countLines(id: number): Promise<number> {
-        return this.db.purchaseOrderLine.count({ where: { purchaseOrderId: id } });
-    }
 }

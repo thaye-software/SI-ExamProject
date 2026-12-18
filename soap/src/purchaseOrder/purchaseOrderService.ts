@@ -1,3 +1,4 @@
+import type { PurchaseOrderLineRepository } from '../purchaseOrderLine/purchaseOrderLineTypes.js';
 import { fault } from '../shared/faults.js';
 import { requireId, text } from '../shared/validation.js';
 import type {
@@ -11,11 +12,17 @@ const BUYER_ORDER_NUMBER_MAX = 30;
 const SHIP_TO_SITE_MAX = 20;
 const DELIVERY_NOTE_MAX = 200;
 
-export function createPurchaseOrderService(repository: PurchaseOrderRepository) {
+export function createPurchaseOrderService({
+    orders,
+    lines,
+}: {
+    orders: PurchaseOrderRepository;
+    lines: PurchaseOrderLineRepository;
+}) {
     async function CreatePurchaseOrder(args: unknown): Promise<{ id: number }> {
         const fields = validatePurchaseOrderFields(args);
         await assertBuyerOrderNumberAvailable(fields.buyerOrderNumber);
-        const created = await repository.insert(fields);
+        const created = await orders.insert(fields);
         return { id: created.id };
     }
 
@@ -25,8 +32,8 @@ export function createPurchaseOrderService(repository: PurchaseOrderRepository) 
     }
 
     async function ListPurchaseOrders(_args: unknown): Promise<{ purchaseOrder: PurchaseOrderResponse[] }> {
-        const orders = await repository.findAll();
-        return { purchaseOrder: orders.map(toResponse) };
+        const listed = await orders.findAll();
+        return { purchaseOrder: listed.map(toResponse) };
     }
 
     async function UpdatePurchaseOrder(args: unknown): Promise<{ success: true; message: string }> {
@@ -34,24 +41,24 @@ export function createPurchaseOrderService(repository: PurchaseOrderRepository) 
         await requirePurchaseOrder(id);
         const fields = validatePurchaseOrderFields(args);
         await assertBuyerOrderNumberAvailable(fields.buyerOrderNumber, id);
-        await repository.update(id, fields);
+        await orders.update(id, fields);
         return { success: true, message: `Purchase order ${id} updated` };
     }
 
     async function DeletePurchaseOrder(args: unknown): Promise<{ success: true; message: string }> {
         const id = requireId(readField(args, 'id'), 'id');
         await requirePurchaseOrder(id);
-        const lineCount = await repository.countLines(id);
+        const lineCount = await lines.countByPurchaseOrderId(id);
         if (lineCount > 0) {
             throw fault('ConflictFault', `Purchase order ${id} is referenced by ${lineCount} line(s)`);
         }
 
-        await repository.deleteById(id);
+        await orders.deleteById(id);
         return { success: true, message: `Purchase order ${id} deleted` };
     }
 
     async function requirePurchaseOrder(id: number): Promise<PurchaseOrder> {
-        const order = await repository.findById(id);
+        const order = await orders.findById(id);
         if (!order) {
             throw fault('NotFoundFault', `Purchase order ${id} does not exist`);
         }
@@ -60,7 +67,7 @@ export function createPurchaseOrderService(repository: PurchaseOrderRepository) 
     }
 
     async function assertBuyerOrderNumberAvailable(buyerOrderNumber: string, exceptId?: number): Promise<void> {
-        if (await repository.buyerOrderNumberTaken(buyerOrderNumber, exceptId)) {
+        if (await orders.buyerOrderNumberTaken(buyerOrderNumber, exceptId)) {
             throw fault('ValidationFault', 'buyerOrderNumber is already used');
         }
     }
