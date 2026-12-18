@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
-import { databaseUrl } from './databaseUrl.js';
+import { databaseUrl } from '../../database/databaseUrl.js';
 
 const originalDatabaseUrl = process.env.DATABASE_URL;
 const originalPostgresPort = process.env.POSTGRES_PORT;
