@@ -5,3 +5,4 @@ Monorepo for the SystemIntegration Exam Project containing 6 different "APIs"; R
 |---|---|---|
 | [graphql](graphql) | GraphQL | Festival planner: browse festivals and artists, build a personal schedule |
 | [grpc](grpc) | gRPC | Food delivery: place orders and chat with the courier |
+| [soap](soap) | SOAP | Guldberg Teknik: a factory ERP submits spare-part purchase orders |

@@ -1,165 +1,184 @@
 # Guldberg Teknik SOAP API
 
-This file explains how to run the Postman tests for the SOAP module.
+Guldberg Teknik takes purchase orders from one factory ERP over SOAP 1.2. A line reserves a quantity. The header cannot be withdrawn while a line remains.
 
-The collection is `postman/collections/guldbergTeknikPurchaseOrders`.
-The environment is `postman/environments/Local.environment.yaml`.
-That environment sends requests to `http://localhost:8000/soap`.
+| Operation | Kind | Faults |
+|---|---|---|
+| `CreatePurchaseOrder` | Change: create a purchase-order header | `ValidationFault` |
+| `GetPurchaseOrderById` | Read: one purchase order | `ValidationFault`, `NotFoundFault` |
+| `ListPurchaseOrders` | Read: every purchase order, in id order | none |
+| `UpdatePurchaseOrder` | Change: replace a purchase-order header | `ValidationFault`, `NotFoundFault` |
+| `DeletePurchaseOrder` | Change: withdraw a purchase order | `ValidationFault`, `NotFoundFault`, `ConflictFault` |
+| `CreatePurchaseOrderLine` | Change: reserve a quantity on an existing order | `ValidationFault` |
+| `GetPurchaseOrderLineById` | Read: one purchase-order line | `ValidationFault`, `NotFoundFault` |
+| `UpdatePurchaseOrderLine` | Change: replace a line, including its parent order | `ValidationFault`, `NotFoundFault` |
+| `DeletePurchaseOrderLine` | Change: remove a line | `ValidationFault`, `NotFoundFault` |
 
-The collection has three folders, and they must run in this order:
+TypeScript on Node with [node-soap](https://github.com/vpulim/node-soap). The WSDL is generated from one operations list in [src/wsdl.ts](src/wsdl.ts) by `npm run generate:wsdl`, and the server loads [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl) at startup. Data is stored in PostgreSQL through Prisma. The namespace is `http://guldbergteknik.example/purchase-order/v1`. The service is `PurchaseOrderService` and the port is `PurchaseOrderPort`.
 
-1. `createThroughWithdraw` walks a purchase order from create to delete.
-2. `declaredFaults` checks the error cases. It uses the seed and does not change it.
-3. `injectionAndMarkup` writes short-lived rows and deletes them.
+`node-soap` does not enforce the XSD on input. The service repeats the length and range checks.
 
-Run the whole collection twice. The second run shows that the first run cleaned up after itself.
+## Ports
 
-Every command below is given twice: once for PowerShell, once for bash.
-
-## 1. Start the database and the server
-
-Open a terminal in the `soap` folder.
-
-If `.env` is missing, copy the example first.
+The ports are set in a `.env` file in this folder. Create it from the example.
 
 PowerShell:
 
 ```powershell
+cd soap
 Copy-Item .env.example .env
 ```
 
 bash:
 
 ```bash
+cd soap
 cp .env.example .env
 ```
 
-Check whether something is already using port 8000. If a command prints a
-row, that port is taken and `npm start` will fail with `EADDRINUSE`.
+| Variable | Default | Used for |
+|---|---|---|
+| `SOAP_PORT` | `8000` | The API on `http://localhost:8000/soap` |
+| `POSTGRES_PORT` | `5434` | PostgreSQL on `localhost` (not `5432` or `5433`, so it runs next to the gRPC and GraphQL databases) |
+
+If you change `SOAP_PORT`, also change `soapUrl` in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml) and regenerate the WSDL with `npm run generate:wsdl`. The generated address uses that port.
+
+## Run it with Docker
+
+Only Docker is needed.
 
 PowerShell:
 
 ```powershell
-Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue
-docker ps --filter "publish=8000"
+cd soap
+npm run up
 ```
 
 bash:
 
 ```bash
-lsof -nP -iTCP:8000 -sTCP:LISTEN || ss -ltnp | grep ':8000' || true
-docker ps --filter "publish=8000"
+cd soap
+npm run up
 ```
 
-If Docker shows a container on port 8000, stop that container. 
-For example, if the occupant is the container `microservices-gateway-1` do this:
+This starts PostgreSQL and the API. The image command regenerates the WSDL, migrates, seeds with `--if-empty`, and starts the server. Data therefore survives a restart. The POST URL is `http://localhost:8000/soap`. The WSDL URL is `http://localhost:8000/soap?wsdl`.
+
+Stop it with `npm run down`. To also delete the data, so the next start seeds it again:
 
 PowerShell:
 
 ```powershell
-docker stop microservices-gateway-1
+npm run down
+docker compose down -v
 ```
 
 bash:
 
 ```bash
-docker stop microservices-gateway-1
+npm run down
+docker compose down -v
 ```
 
-If the port is taken by a leftover Node process instead, stop the process
-id from the check above. Do not stop `wslrelay` or `com.docker.backend`.
-Those are Docker itself, not the program that owns the port.
+## Run it locally
+
+For development, run the API on your machine with Node 22 or later, and only PostgreSQL in Docker.
 
 PowerShell:
 
 ```powershell
-Stop-Process -Id <processId>
-```
-
-bash:
-
-```bash
-kill <processId>
-```
-
-Then confirm port 8000 is free. The check should print nothing.
-
-PowerShell:
-
-```powershell
-Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue
-```
-
-bash:
-
-```bash
-lsof -nP -iTCP:8000 -sTCP:LISTEN || ss -ltnp | grep ':8000' || true
-```
-
-Start Postgres, then start the SOAP server.
-
-PowerShell:
-
-```powershell
+cd soap
+Copy-Item .env.example .env
+npm install
 npm run db:up
-npm start
+npm run db:migrate
+npm run generate:wsdl
+npm run db:seed
+npm run dev
 ```
 
 bash:
 
 ```bash
+cd soap
+cp .env.example .env
+npm install
 npm run db:up
-npm start
+npm run db:migrate
+npm run generate:wsdl
+npm run db:seed
+npm run dev
 ```
 
-Leave that terminal open. The server prints:
+`npm install` generates the Prisma client. `npm run generate:wsdl` writes [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl). `npm run db:seed` empties both tables, then inserts the seed rows below. `npm run dev` restarts on changes.
+
+Stop the API container first if it is running, because both use `SOAP_PORT`.
+
+PowerShell:
+
+```powershell
+docker compose stop api
+```
+
+bash:
+
+```bash
+docker compose stop api
+```
+
+The server prints:
 
 ```text
 POST http://localhost:8000/soap
 GET http://localhost:8000/soap?wsdl
 ```
 
-In a browser, open [http://localhost:8000/soap?wsdl](http://localhost:8000/soap?wsdl).
-You should see the WSDL XML.
+Call an operation with `POST /soap` and `Content-Type: application/soap+xml`. A charset parameter and an action parameter still count as that type.
 
-If you would rather keep the other program on port 8000, start SOAP on
-another port and point Postman at it. If you change the port, also change
-`soapUrl` in `postman/environments/Local.environment.yaml`.
+## Faults
 
-The seed must already be in the database: order 1 `PO-SEED-1001`, order 2 `PO-SEED-1002`, and line 1.
-If those rows are missing:
+A declared fault comes back with HTTP 400, `soap:Sender`, and a detail element named after the fault. The message is a plain sentence. It does not echo the request XML.
 
-PowerShell:
+| Fault | When |
+|---|---|
+| `ValidationFault` | A required field is missing or blank, a text field is too long, a quantity is outside 1..9999, an id is not an integer, a buyer order number is already used, or a line names a purchase order that does not exist |
+| `NotFoundFault` | Get, update, or delete names an id that does not exist |
+| `ConflictFault` | Delete of a purchase order that still has lines |
 
-```powershell
-npm run db:migrate
-npm run db:seed
-```
+Get and Delete declare `ValidationFault` because a non-integer id is that fault. A missing id stays `NotFoundFault`. A line whose `purchaseOrderId` does not exist is `ValidationFault`.
 
-bash:
+Any other method or path, including `GET /soap` without `?wsdl`, is HTTP 404 and a one-line hint to `POST /soap` or `GET /soap?wsdl`. `POST /soap` with a media type other than `application/soap+xml` is HTTP 415. Malformed XML and an unknown operation are HTTP 500.
 
-```bash
-npm run db:migrate
-npm run db:seed
-```
+## Security
 
-## 2. Run the tests from the command line
+The **injectionAndMarkup** folder in the Postman collection tries SQL injection and markup. Its attack strings are base64-encoded in the folder's script, because Postman's cloud firewall refuses to save them in plain text.
 
-You need the Postman CLI on your PATH. Check with:
+**SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter. A buyer order number or article number that contains SQL is stored as plain text. An id field is `xsd:int`, so `node-soap` converts `1 OR 1=1` to `1` and Get returns `PO-SEED-1001`.
 
-PowerShell:
+**XSS.** Handlers return plain strings. `node-soap` writes that text into an XML text node and escapes `<`, `>`, and `&`. A delivery note, ship-to site, or article number that contains a script tag or an img onerror string is saved. The response body contains the escaped form.
 
-```powershell
-postman --version
-```
+**CSRF.** The API has no cookie and no session. An operation is accepted only as `POST` with `Content-Type: application/soap+xml`, which a browser form cannot send. The server never sends `Access-Control-Allow-Origin` and never adds CORS middleware. `GET /soap?wsdl` only returns the WSDL. See [src/server.ts](src/server.ts).
 
-bash:
+## Test data
 
-```bash
-postman --version
-```
+| Id | Entity | Seeded as | Used by |
+|---|---|---|---|
+| Order 1 | Purchase order | `PO-SEED-1001`, site `AAR-01`, note `Dock 3, ask for the duty planner` | Get seeded purchase order, list, duplicate buyer order number, delete that still has lines, SQL injection in purchase order id |
+| Order 2 | Purchase order | `PO-SEED-1002`, site `ODE-02`, no delivery note, no lines | Line creates that need an existing empty order, update line moves to another purchase order, SQL injection in article number |
+| Line 1 | Purchase-order line | Order 1, article `6204-2RSH`, quantity `10` | Delete purchase order that still has lines, update line for a purchase order that does not exist |
 
-Then, from the `soap` folder, in a second terminal:
+Order 1 has a line. Order 2 does not.
+
+## Postman
+
+The collection is in [postman/collections/guldbergTeknikPurchaseOrders](postman/collections/guldbergTeknikPurchaseOrders), in Postman's v3 format, with the `guldbergTeknikSoapLocal` environment in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml). That environment sends requests to `http://localhost:8000/soap`.
+
+The collection has three folders, and they must run in this order:
+
+- **createThroughWithdraw** fetches the WSDL, then walks a purchase order from create through withdraw. It creates its own rows and deletes them, so the collection can run again without reseeding.
+- **declaredFaults** checks every declared fault and the protocol failures. It uses the seed and does not change it.
+- **injectionAndMarkup** shows that injection and markup are stored as data. It writes short-lived rows and deletes them.
+
+Run the whole collection twice. The second run shows that the first run cleaned up after itself.
 
 PowerShell:
 
@@ -173,76 +192,18 @@ bash:
 npm run test:postman
 ```
 
-Run the same command a second time. Do not reseed between the two runs.
+The Postman CLI must be on your PATH. A successful run ends with `failed` equal to 0.
 
-A successful run ends with `failed` equal to 0.
+## Code layout
 
-## 3. Run the tests in the Postman app
-
-The collection is stored as YAML files. If the Import dialog does not read that format, push the folder to your Postman workspace, the same way as the gRPC collection.
-
-From the `soap` folder:
-
-PowerShell:
-
-```powershell
-npm install -g postman-cli
-postman login
-postman workspace create --visibility personal --name "SI Exam SOAP"
-postman workspace push -m "Add Guldberg Teknik SOAP collection"
-```
-
-bash:
-
-```bash
-npm install -g postman-cli
-postman login
-postman workspace create --visibility personal --name "SI Exam SOAP"
-postman workspace push -m "Add Guldberg Teknik SOAP collection"
-```
-
-If you already have a workspace, list it and connect it instead of creating a new one.
-
-PowerShell:
-
-```powershell
-postman workspace list
-postman workspace connect-git <workspaceId>
-```
-
-bash:
-
-```bash
-postman workspace list
-postman workspace connect-git <workspaceId>
-```
-
-Then in the Postman app:
-
-1. Open the `guldbergTeknikPurchaseOrders` collection.
-2. Select the `guldbergTeknikSoapLocal` environment.
-3. Run the whole collection.
-4. Run it a second time.
-
-Each request shows its checks under Test results. All of them should pass.
-
-Do not use `--push-strategy force-sync`. That option deletes other collections in the workspace.
-
-## If a run fails
-
-- If **Get WSDL** fails, the server is not running, or `soapUrl` points at the wrong port.
-- If a later request fails because a row already exists, the previous run did not clean up. Restore the seed, then run the collection again.
-
-PowerShell:
-
-```powershell
-npm run db:seed
-```
-
-bash:
-
-```bash
-npm run db:seed
-```
-
-- The CLI may print `Could not read response data` for a nested follow-up call. Trust the Pass/Fail lines and the summary table.
+| File | Contents |
+|---|---|
+| [src/wsdl.ts](src/wsdl.ts) | Operations list and WSDL generator |
+| [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl) | Generated WSDL |
+| [src/shared/faults.ts](src/shared/faults.ts) | SOAP sender faults |
+| [src/shared/validation.ts](src/shared/validation.ts) | Id and text validation |
+| [src/purchaseOrder/](src/purchaseOrder) | Purchase-order types, repository, and service |
+| [src/purchaseOrderLine/](src/purchaseOrderLine) | Line types, repository, and service |
+| [src/purchaseOrderIntakeService.ts](src/purchaseOrderIntakeService.ts) | The nine operations under `PurchaseOrderService.PurchaseOrderPort` |
+| [src/server.ts](src/server.ts) | HTTP server, WSDL, media-type check |
+| [database/](database) | Prisma schema, migration, seed and connection |
