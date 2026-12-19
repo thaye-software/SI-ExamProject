@@ -1,0 +1,90 @@
+$kind: http-request
+name: 'Script tag in article number'
+description: Twin of unit test "Script tag in article number". Create a line returns HTTP 200. Get returns the article. The body contains &lt;script and does not contain a raw <script element. Delete the line at the end so the seed is unchanged.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/CreatePurchaseOrderLine"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:CreatePurchaseOrderLineRequest>
+          <tns:purchaseOrderId>2</tns:purchaseOrderId>
+          <tns:articleNumber>{{scriptTagXml}}</tns:articleNumber>
+          <tns:quantity>40</tns:quantity>
+        </tns:CreatePurchaseOrderLineRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      function xmlEscape(value) {
+          return String(value)
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;');
+      }
+      pm.variables.set('scriptTagXml', xmlEscape(pm.variables.get('scriptTag')));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const created = pm.response.text();
+      pm.test('CreatePurchaseOrderLineResponse is present', () => {
+          pm.expect(created).to.include('CreatePurchaseOrderLineResponse');
+      });
+      const idMatch = created.match(/<id>(\d+)<\/id>/);
+      pm.test('integer id is returned', () => {
+          pm.expect(idMatch).to.not.equal(null);
+      });
+      const createdId = idMatch[1];
+      const soapUrl = pm.variables.get('soapUrl');
+      const ns = pm.variables.get('ns');
+      function envelope(requestXml) {
+          return '<?xml version="1.0" encoding="utf-8"?>'
+              + '<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="' + ns + '">'
+              + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';
+      }
+      function soapRequest(operation, requestXml) {
+          return {
+              url: soapUrl,
+              method: 'POST',
+              header: {
+                  'Content-Type': 'application/soap+xml; charset=utf-8; action="' + ns + '/' + operation + '"',
+                  Accept: 'application/soap+xml',
+              },
+              body: { mode: 'raw', raw: envelope(requestXml) },
+          };
+      }
+      pm.sendRequest(soapRequest(
+          'GetPurchaseOrderLineById',
+          '<tns:GetPurchaseOrderLineByIdRequest><tns:id>' + createdId + '</tns:id></tns:GetPurchaseOrderLineByIdRequest>',
+      ), (getError, getResponse) => {
+          pm.test('Get returns the article in escaped form', () => {
+              pm.expect(getError).to.equal(null);
+              pm.expect(getResponse.code).to.eql(200);
+              pm.expect(getResponse.text()).to.include('&lt;script');
+              pm.expect(getResponse.text()).to.not.include('<script');
+          });
+          pm.sendRequest(soapRequest(
+              'DeletePurchaseOrderLine',
+              '<tns:DeletePurchaseOrderLineRequest><tns:id>' + createdId + '</tns:id></tns:DeletePurchaseOrderLineRequest>',
+          ), (deleteError, deleteResponse) => {
+              pm.test('the created line is deleted so the seed is unchanged', () => {
+                  pm.expect(deleteError).to.equal(null);
+                  pm.expect(deleteResponse.code).to.eql(200);
+                  pm.expect(deleteResponse.text()).to.include('<success>true</success>');
+                  pm.expect(deleteResponse.text()).to.include('Purchase order line ' + createdId + ' deleted');
+              });
+          });
+      });
+order: 6000

@@ -1,0 +1,112 @@
+$kind: http-request
+name: 'SQL injection in buyer order number'
+description: Twin of unit test "SQL injection in buyer order number". Create returns HTTP 200. Get returns that exact text. List still has one element per real order. Delete the created order at the end so the seed is unchanged.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/CreatePurchaseOrder"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:CreatePurchaseOrderRequest>
+          <tns:buyerOrderNumber>{{sqlBuyerOrderNumberXml}}</tns:buyerOrderNumber>
+          <tns:shipToSite>AAR-01</tns:shipToSite>
+          <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>
+        </tns:CreatePurchaseOrderRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      function xmlEscape(value) {
+          return String(value)
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;');
+      }
+      pm.variables.set('sqlBuyerOrderNumberXml', xmlEscape(pm.variables.get('sqlBuyerOrderNumber')));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const created = pm.response.text();
+      pm.test('CreatePurchaseOrderResponse is present', () => {
+          pm.expect(created).to.include('CreatePurchaseOrderResponse');
+      });
+      const idMatch = created.match(/<id>(\d+)<\/id>/);
+      pm.test('integer id is returned', () => {
+          pm.expect(idMatch).to.not.equal(null);
+      });
+      const createdId = idMatch[1];
+      const payload = pm.variables.get('sqlBuyerOrderNumber');
+      const soapUrl = pm.variables.get('soapUrl');
+      const ns = pm.variables.get('ns');
+      function envelope(requestXml) {
+          return '<?xml version="1.0" encoding="utf-8"?>'
+              + '<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="' + ns + '">'
+              + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';
+      }
+      function soapRequest(operation, requestXml) {
+          return {
+              url: soapUrl,
+              method: 'POST',
+              header: {
+                  'Content-Type': 'application/soap+xml; charset=utf-8; action="' + ns + '/' + operation + '"',
+                  Accept: 'application/soap+xml',
+              },
+              body: { mode: 'raw', raw: envelope(requestXml) },
+          };
+      }
+      function xmlUnescape(value) {
+          return String(value)
+              .replace(/&apos;/g, "'")
+              .replace(/&quot;/g, '"')
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+              .replace(/&amp;/g, '&');
+      }
+      pm.sendRequest(soapRequest(
+          'GetPurchaseOrderById',
+          '<tns:GetPurchaseOrderByIdRequest><tns:id>' + createdId + '</tns:id></tns:GetPurchaseOrderByIdRequest>',
+      ), (getError, getResponse) => {
+          pm.test('Get returns that exact text', () => {
+              pm.expect(getError).to.equal(null);
+              pm.expect(getResponse.code).to.eql(200);
+              pm.expect(xmlUnescape(getResponse.text())).to.include(payload);
+          });
+          pm.sendRequest(soapRequest(
+              'ListPurchaseOrders',
+              '<tns:ListPurchaseOrdersRequest/>',
+          ), (listError, listResponse) => {
+              pm.test('List still has one element per real order', () => {
+                  pm.expect(listError).to.equal(null);
+                  pm.expect(listResponse.code).to.eql(200);
+                  const listed = xmlUnescape(listResponse.text());
+                  pm.expect(listed.split(payload).length - 1).to.eql(1);
+                  pm.expect(listed.split('PO-SEED-1001').length - 1).to.eql(1);
+                  pm.expect(listed.split('PO-SEED-1002').length - 1).to.eql(1);
+                  pm.expect(listed.split('<purchaseOrder>').length - 1).to.eql(3);
+              });
+              pm.sendRequest(soapRequest(
+                  'DeletePurchaseOrder',
+                  '<tns:DeletePurchaseOrderRequest><tns:id>' + createdId + '</tns:id></tns:DeletePurchaseOrderRequest>',
+              ), (deleteError, deleteResponse) => {
+                  pm.test('the created order is deleted so the seed is unchanged', () => {
+                      pm.expect(deleteError).to.equal(null);
+                      pm.expect(deleteResponse.code).to.eql(200);
+                      pm.expect(deleteResponse.text()).to.include('<success>true</success>');
+                      pm.expect(deleteResponse.text()).to.include('Purchase order ' + createdId + ' deleted');
+                  });
+              });
+          });
+      });
+order: 1000

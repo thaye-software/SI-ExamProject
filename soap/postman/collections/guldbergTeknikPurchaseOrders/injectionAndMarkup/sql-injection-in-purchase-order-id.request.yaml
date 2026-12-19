@@ -1,0 +1,76 @@
+$kind: http-request
+name: 'SQL injection in purchase order id'
+description: Twin of unit test "SQL injection in purchase order id". Get whose id element is the sqlPurchaseOrderId payload from the folder script. node-soap converts that text to 1. HTTP 200. The body contains PO-SEED-1001 and no SQL error text. A following get still shows PO-SEED-1001.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/GetPurchaseOrderById"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:GetPurchaseOrderByIdRequest>
+          <tns:id>{{sqlPurchaseOrderIdXml}}</tns:id>
+        </tns:GetPurchaseOrderByIdRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      function xmlEscape(value) {
+          return String(value)
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;');
+      }
+      pm.variables.set('sqlPurchaseOrderIdXml', xmlEscape(pm.variables.get('sqlPurchaseOrderId')));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const body = pm.response.text();
+      pm.test('the body contains PO-SEED-1001', () => {
+          pm.expect(body).to.include('PO-SEED-1001');
+      });
+      pm.test('the body contains no SQL error text', () => {
+          pm.expect(body).to.not.include('syntax error');
+          pm.expect(body).to.not.include('SQLSTATE');
+          pm.expect(body).to.not.include('Fault');
+      });
+      const soapUrl = pm.variables.get('soapUrl');
+      const ns = pm.variables.get('ns');
+      function envelope(requestXml) {
+          return '<?xml version="1.0" encoding="utf-8"?>'
+              + '<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="' + ns + '">'
+              + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';
+      }
+      function soapRequest(operation, requestXml) {
+          return {
+              url: soapUrl,
+              method: 'POST',
+              header: {
+                  'Content-Type': 'application/soap+xml; charset=utf-8; action="' + ns + '/' + operation + '"',
+                  Accept: 'application/soap+xml',
+              },
+              body: { mode: 'raw', raw: envelope(requestXml) },
+          };
+      }
+      pm.sendRequest(soapRequest(
+          'GetPurchaseOrderById',
+          '<tns:GetPurchaseOrderByIdRequest><tns:id>1</tns:id></tns:GetPurchaseOrderByIdRequest>',
+      ), (getError, getResponse) => {
+          pm.test('a following get still shows PO-SEED-1001', () => {
+              pm.expect(getError).to.equal(null);
+              pm.expect(getResponse.code).to.eql(200);
+              pm.expect(getResponse.text()).to.include('PO-SEED-1001');
+          });
+      });
+order: 2000
