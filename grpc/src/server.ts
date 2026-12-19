@@ -7,7 +7,7 @@ import * as grpc from '@grpc/grpc-js';
 import * as protoLoader from '@grpc/proto-loader';
 import { ReflectionService } from '@grpc/reflection';
 
-import { connectDatabase } from '../database/connection.js';
+import { connectShards } from '../database/shards.js';
 import { ChatController } from './chat/chatController.js';
 import { ChatServiceImpl } from './chat/chatServiceImpl.js';
 import { InMemoryChatRoom } from './chat/inMemoryChatRoom.js';
@@ -23,12 +23,12 @@ import { rejectBrowserCalls } from './shared/browserCallGuard.js';
 const PROTO_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'proto');
 const PORT = Number(process.env.GRPC_PORT) || 50051;
 
-const db = connectDatabase();
+const shards = connectShards();
 
-const customerRepository = new PrismaCustomerRepository(db);
-const courierRepository = new PrismaCourierRepository(db);
-const orderRepository = new PrismaOrderRepository(db);
-const chatRepository = new PrismaChatRepository(db);
+const customerRepository = new PrismaCustomerRepository(shards);
+const courierRepository = new PrismaCourierRepository(shards);
+const orderRepository = new PrismaOrderRepository(shards);
+const chatRepository = new PrismaChatRepository(shards);
 const chatRoom = new InMemoryChatRoom();
 
 const orderService = new OrderServiceImpl(orderRepository, customerRepository, courierRepository);
@@ -54,7 +54,7 @@ server.bindAsync(`0.0.0.0:${PORT}`, grpc.ServerCredentials.createInsecure(), (er
 
 function shutdown(): void {
     server.tryShutdown(() => {
-        void db.$disconnect().then(() => process.exit(0));
+        void shards.disconnect().then(() => process.exit(0));
     });
 }
 
