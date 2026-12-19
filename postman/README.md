@@ -64,7 +64,7 @@ Start the server for a folder before running that folder.
 | gRPC | `localhost:50051` |
 | SOAP | `http://localhost:8000/soap` |
 
-Import `SI-ExamProject.postman_collection.json` in the Postman app. Collection variables already hold the local URLs and the ids the later requests need.
+Import `SI-ExamProject.postman_collection.json` in the Postman app. Collection variables already hold the local URLs, the ids the later requests need, and the gRPC security payload variables declared by that API's YAML collection.
 
 ## Rebuild the JSON
 

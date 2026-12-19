@@ -13,30 +13,19 @@ const SOURCES = [
     {
         folder: 'GraphQL',
         collectionDir: path.join(REPO_ROOT, 'graphql', 'postman', 'collections', 'Festival Planner GraphQL API'),
+        environmentPath: path.join(REPO_ROOT, 'graphql', 'postman', 'environments', 'Local.environment.yaml'),
     },
     {
         folder: 'gRPC',
         collectionDir: path.join(REPO_ROOT, 'grpc', 'postman', 'collections', 'Food Delivery gRPC API'),
+        environmentPath: path.join(REPO_ROOT, 'grpc', 'postman', 'environments', 'Local.environment.yaml'),
     },
     {
         folder: 'SOAP',
         collectionDir: path.join(REPO_ROOT, 'soap', 'postman', 'collections', 'guldbergTeknikPurchaseOrders'),
+        environmentPath: path.join(REPO_ROOT, 'soap', 'postman', 'environments', 'local.environment.yaml'),
     },
 ] as const;
-
-const COLLECTION_VARIABLES = [
-    { key: 'graphqlUrl', value: 'http://localhost:4000/graphql' },
-    { key: 'token', value: '' },
-    { key: 'grpcUrl', value: 'localhost:50051' },
-    { key: 'orderId', value: '' },
-    { key: 'courierId', value: '' },
-    { key: 'soapUrl', value: 'http://localhost:8000/soap' },
-    { key: 'ns', value: 'http://guldbergteknik.example/purchase-order/v1' },
-    { key: 'missingId', value: '999999' },
-    { key: 'parentId', value: '' },
-    { key: 'childId', value: '' },
-    { key: 'noNoteOrderId', value: '' },
-];
 
 type YamlMap = Record<string, unknown>;
 
@@ -343,6 +332,56 @@ function convertCollection(collectionDir: string, folderName: string): PostmanIt
     return folder;
 }
 
+function namedValues(entries: unknown, filePath: string): Array<{ key: string; value: string }> {
+    if (entries === undefined) {
+        return [];
+    }
+
+    if (!Array.isArray(entries)) {
+        throw new Error(`${filePath} has a variables list that is not an array`);
+    }
+
+    return entries.flatMap((entry) => {
+        if (!entry || typeof entry !== 'object') {
+            return [];
+        }
+
+        const item = entry as YamlMap;
+        const key = asString(item.key);
+        if (!key) {
+            return [];
+        }
+
+        return [{ key, value: asString(item.value) ?? '' }];
+    });
+}
+
+function collectionVariables(): Array<{ key: string; value: string }> {
+    const variables: Array<{ key: string; value: string }> = [];
+    const seen = new Set<string>();
+
+    for (const source of SOURCES) {
+        const environment = readYaml(source.environmentPath);
+        const definitionPath = path.join(source.collectionDir, '.resources', 'definition.yaml');
+        const definition = readYaml(definitionPath);
+        const fromSource = [
+            ...namedValues(environment.values, source.environmentPath),
+            ...namedValues(definition.variables, definitionPath),
+        ];
+
+        for (const variable of fromSource) {
+            if (seen.has(variable.key)) {
+                continue;
+            }
+
+            seen.add(variable.key);
+            variables.push(variable);
+        }
+    }
+
+    return variables;
+}
+
 export function buildCollection(): Record<string, unknown> {
     return {
         info: {
@@ -352,10 +391,7 @@ export function buildCollection(): Record<string, unknown> {
             schema: SCHEMA,
         },
         item: SOURCES.map((source) => convertCollection(source.collectionDir, source.folder)),
-        variable: COLLECTION_VARIABLES.map((variable) => ({
-            key: variable.key,
-            value: variable.value,
-        })),
+        variable: collectionVariables(),
     };
 }
 

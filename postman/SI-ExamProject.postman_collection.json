@@ -5527,6 +5527,38 @@
       "value": ""
     },
     {
+      "key": "sqlAddress",
+      "value": ""
+    },
+    {
+      "key": "sqlAddressJson",
+      "value": ""
+    },
+    {
+      "key": "sqlOrderId",
+      "value": ""
+    },
+    {
+      "key": "sqlOrderIdJson",
+      "value": ""
+    },
+    {
+      "key": "scriptTag",
+      "value": ""
+    },
+    {
+      "key": "scriptTagJson",
+      "value": ""
+    },
+    {
+      "key": "imgOnerror",
+      "value": ""
+    },
+    {
+      "key": "imgOnerrorJson",
+      "value": ""
+    },
+    {
       "key": "soapUrl",
       "value": "http://localhost:8000/soap"
     },
