@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 const SCHEMA = 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT_PATH = path.join(REPO_ROOT, 'postman', 'SI-ExamProject.postman_collection.json');
-const requireFromSoap = createRequire(path.join(REPO_ROOT, 'soap', 'package.json'));
-const { parse } = requireFromSoap('yaml') as { parse: (source: string) => unknown };
+const requireFromPostman = createRequire(path.join(REPO_ROOT, 'postman', 'package.json'));
+const { parse } = requireFromPostman('yaml') as { parse: (source: string) => unknown };
 
 const SOURCES = [
     {
