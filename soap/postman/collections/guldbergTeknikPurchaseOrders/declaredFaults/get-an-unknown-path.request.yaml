@@ -1,0 +1,13 @@
+$kind: http-request
+name: 'GET an unknown path'
+description: Twin of unit test "GET an unknown path". GET /other. HTTP 404.
+method: GET
+url: '{{soapUrl}}/../other'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 404', () => {
+          pm.response.to.have.status(404);
+      });
+order: 36000

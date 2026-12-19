@@ -1,0 +1,65 @@
+$kind: http-request
+name: 'Create purchase order with a duplicate buyer order number'
+description: Twin of unit test "Create purchase order with a duplicate buyer order number". PO-SEED-1001 again. ValidationFault. A list still contains that number once.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/CreatePurchaseOrder"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:CreatePurchaseOrderRequest>
+          <tns:buyerOrderNumber>PO-SEED-1001</tns:buyerOrderNumber>
+          <tns:shipToSite>AAR-01</tns:shipToSite>
+          <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>
+        </tns:CreatePurchaseOrderRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => {
+          pm.response.to.have.status(400);
+      });
+      const body = pm.response.text();
+      pm.test('soap:Sender and tns:ValidationFault', () => {
+          pm.expect(body).to.include('soap:Sender');
+          pm.expect(body).to.include('tns:ValidationFault');
+      });
+      const soapUrl = pm.variables.get('soapUrl');
+      const ns = pm.variables.get('ns');
+      function envelope(requestXml) {
+          return '<?xml version="1.0" encoding="utf-8"?>'
+              + '<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="' + ns + '">'
+              + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';
+      }
+      function soapRequest(operation, requestXml) {
+          return {
+              url: soapUrl,
+              method: 'POST',
+              header: {
+                  'Content-Type': 'application/soap+xml; charset=utf-8; action="' + ns + '/' + operation + '"',
+                  Accept: 'application/soap+xml',
+              },
+              body: { mode: 'raw', raw: envelope(requestXml) },
+          };
+      }
+      pm.sendRequest(soapRequest(
+          'ListPurchaseOrders',
+          '<tns:ListPurchaseOrdersRequest/>',
+      ), (listError, listResponse) => {
+          pm.test('a list still contains PO-SEED-1001 once', () => {
+              pm.expect(listError).to.equal(null);
+              pm.expect(listResponse.code).to.eql(200);
+              const listed = listResponse.text();
+              pm.expect(listed.split('PO-SEED-1001').length - 1).to.eql(1);
+          });
+      });
+order: 17000

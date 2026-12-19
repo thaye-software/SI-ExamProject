@@ -1,0 +1,69 @@
+$kind: http-request
+name: 'Update line for a purchase order that does not exist'
+description: Twin of unit test "Update line for a purchase order that does not exist". Seed line 1 with purchaseOrderId missingId. ValidationFault, and the body does not contain tns:NotFoundFault. A following get still shows article 6204-2RSH and order 1.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/UpdatePurchaseOrderLine"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:UpdatePurchaseOrderLineRequest>
+          <tns:purchaseOrderId>{{missingId}}</tns:purchaseOrderId>
+          <tns:articleNumber>6204-2RSH</tns:articleNumber>
+          <tns:quantity>10</tns:quantity>
+          <tns:id>1</tns:id>
+        </tns:UpdatePurchaseOrderLineRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => {
+          pm.response.to.have.status(400);
+      });
+      const body = pm.response.text();
+      pm.test('soap:Sender and tns:ValidationFault', () => {
+          pm.expect(body).to.include('soap:Sender');
+          pm.expect(body).to.include('tns:ValidationFault');
+      });
+      pm.test('the body does not contain tns:NotFoundFault', () => {
+          pm.expect(body).to.not.include('tns:NotFoundFault');
+      });
+      const soapUrl = pm.variables.get('soapUrl');
+      const ns = pm.variables.get('ns');
+      function envelope(requestXml) {
+          return '<?xml version="1.0" encoding="utf-8"?>'
+              + '<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="' + ns + '">'
+              + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';
+      }
+      function soapRequest(operation, requestXml) {
+          return {
+              url: soapUrl,
+              method: 'POST',
+              header: {
+                  'Content-Type': 'application/soap+xml; charset=utf-8; action="' + ns + '/' + operation + '"',
+                  Accept: 'application/soap+xml',
+              },
+              body: { mode: 'raw', raw: envelope(requestXml) },
+          };
+      }
+      pm.sendRequest(soapRequest(
+          'GetPurchaseOrderLineById',
+          '<tns:GetPurchaseOrderLineByIdRequest><tns:id>1</tns:id></tns:GetPurchaseOrderLineByIdRequest>',
+      ), (getError, getResponse) => {
+          pm.test('a following get still shows article 6204-2RSH and order 1', () => {
+              pm.expect(getError).to.equal(null);
+              pm.expect(getResponse.code).to.eql(200);
+              pm.expect(getResponse.text()).to.include('6204-2RSH');
+              pm.expect(getResponse.text()).to.include('<purchaseOrderId>1</purchaseOrderId>');
+          });
+      });
+order: 28000

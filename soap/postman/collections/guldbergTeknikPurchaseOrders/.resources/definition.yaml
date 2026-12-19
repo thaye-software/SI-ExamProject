@@ -15,10 +15,10 @@ variables:
     description: An id that is not in the database
   - key: parentId
     value: ''
-    description: Set by createPurchaseOrder
+    description: Set by "Create purchase order"
   - key: childId
     value: ''
-    description: Set by createPurchaseOrderLine
+    description: Set by "Create purchase order line"
   - key: noNoteOrderId
     value: ''
-    description: Set by createPurchaseOrderWithoutDeliveryNote
+    description: Set by "Create purchase order without delivery note"

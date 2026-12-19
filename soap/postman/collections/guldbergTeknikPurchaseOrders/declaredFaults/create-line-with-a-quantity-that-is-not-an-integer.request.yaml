@@ -1,0 +1,36 @@
+$kind: http-request
+name: 'Create line with a quantity that is not an integer'
+description: Twin of unit test "Create line with a quantity that is not an integer". The quantity element is ten. ValidationFault.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/CreatePurchaseOrderLine"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:CreatePurchaseOrderLineRequest>
+          <tns:purchaseOrderId>2</tns:purchaseOrderId>
+          <tns:articleNumber>6204-2RSH</tns:articleNumber>
+          <tns:quantity>ten</tns:quantity>
+        </tns:CreatePurchaseOrderLineRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => {
+          pm.response.to.have.status(400);
+      });
+      const body = pm.response.text();
+      pm.test('soap:Sender and tns:ValidationFault', () => {
+          pm.expect(body).to.include('soap:Sender');
+          pm.expect(body).to.include('tns:ValidationFault');
+      });
+order: 22000

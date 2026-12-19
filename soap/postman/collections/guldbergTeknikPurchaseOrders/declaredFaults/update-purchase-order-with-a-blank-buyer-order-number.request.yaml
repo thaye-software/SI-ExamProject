@@ -1,0 +1,65 @@
+$kind: http-request
+name: 'Update purchase order with a blank buyer order number'
+description: Twin of unit test "Update purchase order with a blank buyer order number". Seed id 1, blank buyerOrderNumber. ValidationFault. A following get still shows PO-SEED-1001.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/UpdatePurchaseOrder"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:UpdatePurchaseOrderRequest>
+          <tns:buyerOrderNumber></tns:buyerOrderNumber>
+          <tns:shipToSite>AAR-01</tns:shipToSite>
+          <tns:deliveryNote>Dock 3, ask for the duty planner</tns:deliveryNote>
+          <tns:id>1</tns:id>
+        </tns:UpdatePurchaseOrderRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => {
+          pm.response.to.have.status(400);
+      });
+      const body = pm.response.text();
+      pm.test('soap:Sender and tns:ValidationFault', () => {
+          pm.expect(body).to.include('soap:Sender');
+          pm.expect(body).to.include('tns:ValidationFault');
+      });
+      const soapUrl = pm.variables.get('soapUrl');
+      const ns = pm.variables.get('ns');
+      function envelope(requestXml) {
+          return '<?xml version="1.0" encoding="utf-8"?>'
+              + '<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="' + ns + '">'
+              + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';
+      }
+      function soapRequest(operation, requestXml) {
+          return {
+              url: soapUrl,
+              method: 'POST',
+              header: {
+                  'Content-Type': 'application/soap+xml; charset=utf-8; action="' + ns + '/' + operation + '"',
+                  Accept: 'application/soap+xml',
+              },
+              body: { mode: 'raw', raw: envelope(requestXml) },
+          };
+      }
+      pm.sendRequest(soapRequest(
+          'GetPurchaseOrderById',
+          '<tns:GetPurchaseOrderByIdRequest><tns:id>1</tns:id></tns:GetPurchaseOrderByIdRequest>',
+      ), (getError, getResponse) => {
+          pm.test('a following get still shows PO-SEED-1001', () => {
+              pm.expect(getError).to.equal(null);
+              pm.expect(getResponse.code).to.eql(200);
+              pm.expect(getResponse.text()).to.include('PO-SEED-1001');
+          });
+      });
+order: 11000

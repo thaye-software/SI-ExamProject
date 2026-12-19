@@ -1,0 +1,5 @@
+$kind: collection
+name: 'declaredFaults'
+description: |-
+  Declared faults and protocol failures. Uses the seed and does not change it.
+order: 2000

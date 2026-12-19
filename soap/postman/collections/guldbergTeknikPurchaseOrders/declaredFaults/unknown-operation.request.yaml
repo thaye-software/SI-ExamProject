@@ -1,0 +1,27 @@
+$kind: http-request
+name: 'Unknown operation'
+description: Twin of unit test "Unknown operation". The body names an operation that is not in the WSDL. HTTP 500.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/NotAnOperation"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:NotAnOperationRequest/>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 500', () => {
+          pm.response.to.have.status(500);
+      });
+order: 34000
