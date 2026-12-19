@@ -1,0 +1,29 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model PurchaseOrder {
+  id               Int                 @id @default(autoincrement())
+  buyerOrderNumber String              @unique @map("buyer_order_number") @db.VarChar(30)
+  shipToSite       String              @map("ship_to_site") @db.VarChar(20)
+  deliveryNote     String?             @map("delivery_note") @db.VarChar(200)
+  lines            PurchaseOrderLine[]
+
+  @@map("purchase_order")
+}
+
+model PurchaseOrderLine {
+  id              Int           @id @default(autoincrement())
+  purchaseOrderId Int           @map("purchase_order_id")
+  articleNumber   String        @map("article_number") @db.VarChar(32)
+  quantity        Int
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+
+  @@index([purchaseOrderId])
+  @@map("purchase_order_line")
+}

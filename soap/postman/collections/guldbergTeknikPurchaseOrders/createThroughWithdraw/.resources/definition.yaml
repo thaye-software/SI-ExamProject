@@ -1,0 +1,5 @@
+$kind: collection
+name: 'createThroughWithdraw'
+description: |-
+  Fetch the WSDL, then walk a purchase order from create through withdraw. Every request succeeds.
+order: 1000

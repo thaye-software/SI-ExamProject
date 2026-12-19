@@ -1,0 +1,38 @@
+$kind: http-request
+name: 'Update purchase order line'
+description: Twin of unit test "Update purchase order line". Change childId to quantity 24. The article and parent stay the same.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/UpdatePurchaseOrderLine"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:UpdatePurchaseOrderLineRequest>
+          <tns:purchaseOrderId>{{parentId}}</tns:purchaseOrderId>
+          <tns:articleNumber>6204-2RSH</tns:articleNumber>
+          <tns:quantity>24</tns:quantity>
+          <tns:id>{{childId}}</tns:id>
+        </tns:UpdatePurchaseOrderLineRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const body = pm.response.text();
+      const childId = pm.collectionVariables.get('childId');
+      pm.test('acknowledgement success true and the updated message', () => {
+          pm.expect(body).to.include('<success>true</success>');
+          pm.expect(body).to.include('Purchase order line ' + childId + ' updated');
+      });
+order: 9000

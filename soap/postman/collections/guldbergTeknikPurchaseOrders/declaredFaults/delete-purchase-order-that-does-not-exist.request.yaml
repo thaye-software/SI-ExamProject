@@ -1,0 +1,34 @@
+$kind: http-request
+name: 'Delete purchase order that does not exist'
+description: Twin of unit test "Delete purchase order that does not exist". Delete missingId. NotFoundFault.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/DeletePurchaseOrder"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:DeletePurchaseOrderRequest>
+          <tns:id>{{missingId}}</tns:id>
+        </tns:DeletePurchaseOrderRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => {
+          pm.response.to.have.status(400);
+      });
+      const body = pm.response.text();
+      pm.test('soap:Sender and tns:NotFoundFault', () => {
+          pm.expect(body).to.include('soap:Sender');
+          pm.expect(body).to.include('tns:NotFoundFault');
+      });
+order: 13000

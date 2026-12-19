@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="PurchaseOrderService" targetNamespace="http://guldbergteknik.example/purchase-order/v1" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://guldbergteknik.example/purchase-order/v1">
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://guldbergteknik.example/purchase-order/v1" elementFormDefault="qualified">
+      <xsd:complexType name="PurchaseOrderFields">
+        <xsd:sequence>
+          <xsd:element name="buyerOrderNumber">
+            <xsd:simpleType>
+              <xsd:restriction base="xsd:string">
+                <xsd:maxLength value="30"/>
+              </xsd:restriction>
+            </xsd:simpleType>
+          </xsd:element>
+          <xsd:element name="shipToSite">
+            <xsd:simpleType>
+              <xsd:restriction base="xsd:string">
+                <xsd:maxLength value="20"/>
+              </xsd:restriction>
+            </xsd:simpleType>
+          </xsd:element>
+          <xsd:element name="deliveryNote" minOccurs="0">
+            <xsd:simpleType>
+              <xsd:restriction base="xsd:string">
+                <xsd:maxLength value="200"/>
+              </xsd:restriction>
+            </xsd:simpleType>
+          </xsd:element>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="PurchaseOrder">
+        <xsd:complexContent>
+          <xsd:extension base="tns:PurchaseOrderFields">
+            <xsd:sequence>
+              <xsd:element name="id" type="xsd:int"/>
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="PurchaseOrderLineFields">
+        <xsd:sequence>
+          <xsd:element name="purchaseOrderId" type="xsd:int"/>
+          <xsd:element name="articleNumber">
+            <xsd:simpleType>
+              <xsd:restriction base="xsd:string">
+                <xsd:maxLength value="32"/>
+              </xsd:restriction>
+            </xsd:simpleType>
+          </xsd:element>
+          <xsd:element name="quantity">
+            <xsd:simpleType>
+              <xsd:restriction base="xsd:int">
+                <xsd:minInclusive value="1"/>
+                <xsd:maxInclusive value="9999"/>
+              </xsd:restriction>
+            </xsd:simpleType>
+          </xsd:element>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="PurchaseOrderLine">
+        <xsd:complexContent>
+          <xsd:extension base="tns:PurchaseOrderLineFields">
+            <xsd:sequence>
+              <xsd:element name="id" type="xsd:int"/>
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="PurchaseOrderList">
+        <xsd:sequence>
+          <xsd:element name="purchaseOrder" type="tns:PurchaseOrder" minOccurs="0" maxOccurs="unbounded"/>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="EntityId">
+        <xsd:sequence>
+          <xsd:element name="id" type="xsd:int"/>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="Acknowledgement">
+        <xsd:sequence>
+          <xsd:element name="success" type="xsd:boolean"/>
+          <xsd:element name="message" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="Empty">
+        <xsd:sequence/>
+      </xsd:complexType>
+      <xsd:element name="NotFoundFault">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="message" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="ValidationFault">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="message" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="ConflictFault">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="message" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="CreatePurchaseOrderRequest" type="tns:PurchaseOrderFields"/>
+      <xsd:element name="CreatePurchaseOrderResponse" type="tns:EntityId"/>
+      <xsd:element name="GetPurchaseOrderByIdRequest" type="tns:EntityId"/>
+      <xsd:element name="GetPurchaseOrderByIdResponse" type="tns:PurchaseOrder"/>
+      <xsd:element name="ListPurchaseOrdersRequest" type="tns:Empty"/>
+      <xsd:element name="ListPurchaseOrdersResponse" type="tns:PurchaseOrderList"/>
+      <xsd:element name="UpdatePurchaseOrderRequest" type="tns:PurchaseOrder"/>
+      <xsd:element name="UpdatePurchaseOrderResponse" type="tns:Acknowledgement"/>
+      <xsd:element name="DeletePurchaseOrderRequest" type="tns:EntityId"/>
+      <xsd:element name="DeletePurchaseOrderResponse" type="tns:Acknowledgement"/>
+      <xsd:element name="CreatePurchaseOrderLineRequest" type="tns:PurchaseOrderLineFields"/>
+      <xsd:element name="CreatePurchaseOrderLineResponse" type="tns:EntityId"/>
+      <xsd:element name="GetPurchaseOrderLineByIdRequest" type="tns:EntityId"/>
+      <xsd:element name="GetPurchaseOrderLineByIdResponse" type="tns:PurchaseOrderLine"/>
+      <xsd:element name="UpdatePurchaseOrderLineRequest" type="tns:PurchaseOrderLine"/>
+      <xsd:element name="UpdatePurchaseOrderLineResponse" type="tns:Acknowledgement"/>
+      <xsd:element name="DeletePurchaseOrderLineRequest" type="tns:EntityId"/>
+      <xsd:element name="DeletePurchaseOrderLineResponse" type="tns:Acknowledgement"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="CreatePurchaseOrderRequestMessage">
+    <wsdl:part name="parameters" element="tns:CreatePurchaseOrderRequest"/>
+  </wsdl:message>
+  <wsdl:message name="CreatePurchaseOrderResponseMessage">
+    <wsdl:part name="parameters" element="tns:CreatePurchaseOrderResponse"/>
+  </wsdl:message>
+  <wsdl:message name="GetPurchaseOrderByIdRequestMessage">
+    <wsdl:part name="parameters" element="tns:GetPurchaseOrderByIdRequest"/>
+  </wsdl:message>
+  <wsdl:message name="GetPurchaseOrderByIdResponseMessage">
+    <wsdl:part name="parameters" element="tns:GetPurchaseOrderByIdResponse"/>
+  </wsdl:message>
+  <wsdl:message name="ListPurchaseOrdersRequestMessage">
+    <wsdl:part name="parameters" element="tns:ListPurchaseOrdersRequest"/>
+  </wsdl:message>
+  <wsdl:message name="ListPurchaseOrdersResponseMessage">
+    <wsdl:part name="parameters" element="tns:ListPurchaseOrdersResponse"/>
+  </wsdl:message>
+  <wsdl:message name="UpdatePurchaseOrderRequestMessage">
+    <wsdl:part name="parameters" element="tns:UpdatePurchaseOrderRequest"/>
+  </wsdl:message>
+  <wsdl:message name="UpdatePurchaseOrderResponseMessage">
+    <wsdl:part name="parameters" element="tns:UpdatePurchaseOrderResponse"/>
+  </wsdl:message>
+  <wsdl:message name="DeletePurchaseOrderRequestMessage">
+    <wsdl:part name="parameters" element="tns:DeletePurchaseOrderRequest"/>
+  </wsdl:message>
+  <wsdl:message name="DeletePurchaseOrderResponseMessage">
+    <wsdl:part name="parameters" element="tns:DeletePurchaseOrderResponse"/>
+  </wsdl:message>
+  <wsdl:message name="CreatePurchaseOrderLineRequestMessage">
+    <wsdl:part name="parameters" element="tns:CreatePurchaseOrderLineRequest"/>
+  </wsdl:message>
+  <wsdl:message name="CreatePurchaseOrderLineResponseMessage">
+    <wsdl:part name="parameters" element="tns:CreatePurchaseOrderLineResponse"/>
+  </wsdl:message>
+  <wsdl:message name="GetPurchaseOrderLineByIdRequestMessage">
+    <wsdl:part name="parameters" element="tns:GetPurchaseOrderLineByIdRequest"/>
+  </wsdl:message>
+  <wsdl:message name="GetPurchaseOrderLineByIdResponseMessage">
+    <wsdl:part name="parameters" element="tns:GetPurchaseOrderLineByIdResponse"/>
+  </wsdl:message>
+  <wsdl:message name="UpdatePurchaseOrderLineRequestMessage">
+    <wsdl:part name="parameters" element="tns:UpdatePurchaseOrderLineRequest"/>
+  </wsdl:message>
+  <wsdl:message name="UpdatePurchaseOrderLineResponseMessage">
+    <wsdl:part name="parameters" element="tns:UpdatePurchaseOrderLineResponse"/>
+  </wsdl:message>
+  <wsdl:message name="DeletePurchaseOrderLineRequestMessage">
+    <wsdl:part name="parameters" element="tns:DeletePurchaseOrderLineRequest"/>
+  </wsdl:message>
+  <wsdl:message name="DeletePurchaseOrderLineResponseMessage">
+    <wsdl:part name="parameters" element="tns:DeletePurchaseOrderLineResponse"/>
+  </wsdl:message>
+  <wsdl:message name="NotFoundFaultMessage">
+    <wsdl:part name="detail" element="tns:NotFoundFault"/>
+  </wsdl:message>
+  <wsdl:message name="ValidationFaultMessage">
+    <wsdl:part name="detail" element="tns:ValidationFault"/>
+  </wsdl:message>
+  <wsdl:message name="ConflictFaultMessage">
+    <wsdl:part name="detail" element="tns:ConflictFault"/>
+  </wsdl:message>
+  <wsdl:portType name="PurchaseOrderPortType">
+    <wsdl:operation name="CreatePurchaseOrder">
+      <wsdl:input message="tns:CreatePurchaseOrderRequestMessage"/>
+      <wsdl:output message="tns:CreatePurchaseOrderResponseMessage"/>
+      <wsdl:fault name="ValidationFault" message="tns:ValidationFaultMessage"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetPurchaseOrderById">
+      <wsdl:input message="tns:GetPurchaseOrderByIdRequestMessage"/>
+      <wsdl:output message="tns:GetPurchaseOrderByIdResponseMessage"/>
+      <wsdl:fault name="ValidationFault" message="tns:ValidationFaultMessage"/>
+      <wsdl:fault name="NotFoundFault" message="tns:NotFoundFaultMessage"/>
+    </wsdl:operation>
+    <wsdl:operation name="ListPurchaseOrders">
+      <wsdl:input message="tns:ListPurchaseOrdersRequestMessage"/>
+      <wsdl:output message="tns:ListPurchaseOrdersResponseMessage"/>
+    </wsdl:operation>
+    <wsdl:operation name="UpdatePurchaseOrder">
+      <wsdl:input message="tns:UpdatePurchaseOrderRequestMessage"/>
+      <wsdl:output message="tns:UpdatePurchaseOrderResponseMessage"/>
+      <wsdl:fault name="ValidationFault" message="tns:ValidationFaultMessage"/>
+      <wsdl:fault name="NotFoundFault" message="tns:NotFoundFaultMessage"/>
+    </wsdl:operation>
+    <wsdl:operation name="DeletePurchaseOrder">
+      <wsdl:input message="tns:DeletePurchaseOrderRequestMessage"/>
+      <wsdl:output message="tns:DeletePurchaseOrderResponseMessage"/>
+      <wsdl:fault name="ValidationFault" message="tns:ValidationFaultMessage"/>
+      <wsdl:fault name="NotFoundFault" message="tns:NotFoundFaultMessage"/>
+      <wsdl:fault name="ConflictFault" message="tns:ConflictFaultMessage"/>
+    </wsdl:operation>
+    <wsdl:operation name="CreatePurchaseOrderLine">
+      <wsdl:input message="tns:CreatePurchaseOrderLineRequestMessage"/>
+      <wsdl:output message="tns:CreatePurchaseOrderLineResponseMessage"/>
+      <wsdl:fault name="ValidationFault" message="tns:ValidationFaultMessage"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetPurchaseOrderLineById">
+      <wsdl:input message="tns:GetPurchaseOrderLineByIdRequestMessage"/>
+      <wsdl:output message="tns:GetPurchaseOrderLineByIdResponseMessage"/>
+      <wsdl:fault name="ValidationFault" message="tns:ValidationFaultMessage"/>
+      <wsdl:fault name="NotFoundFault" message="tns:NotFoundFaultMessage"/>
+    </wsdl:operation>
+    <wsdl:operation name="UpdatePurchaseOrderLine">
+      <wsdl:input message="tns:UpdatePurchaseOrderLineRequestMessage"/>
+      <wsdl:output message="tns:UpdatePurchaseOrderLineResponseMessage"/>
+      <wsdl:fault name="ValidationFault" message="tns:ValidationFaultMessage"/>
+      <wsdl:fault name="NotFoundFault" message="tns:NotFoundFaultMessage"/>
+    </wsdl:operation>
+    <wsdl:operation name="DeletePurchaseOrderLine">
+      <wsdl:input message="tns:DeletePurchaseOrderLineRequestMessage"/>
+      <wsdl:output message="tns:DeletePurchaseOrderLineResponseMessage"/>
+      <wsdl:fault name="ValidationFault" message="tns:ValidationFaultMessage"/>
+      <wsdl:fault name="NotFoundFault" message="tns:NotFoundFaultMessage"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="PurchaseOrderBinding" type="tns:PurchaseOrderPortType">
+    <soap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="CreatePurchaseOrder">
+      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/CreatePurchaseOrder"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="ValidationFault">
+        <soap12:fault name="ValidationFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetPurchaseOrderById">
+      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/GetPurchaseOrderById"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="ValidationFault">
+        <soap12:fault name="ValidationFault" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NotFoundFault">
+        <soap12:fault name="NotFoundFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="ListPurchaseOrders">
+      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/ListPurchaseOrders"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdatePurchaseOrder">
+      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/UpdatePurchaseOrder"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="ValidationFault">
+        <soap12:fault name="ValidationFault" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NotFoundFault">
+        <soap12:fault name="NotFoundFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="DeletePurchaseOrder">
+      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/DeletePurchaseOrder"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="ValidationFault">
+        <soap12:fault name="ValidationFault" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NotFoundFault">
+        <soap12:fault name="NotFoundFault" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="ConflictFault">
+        <soap12:fault name="ConflictFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="CreatePurchaseOrderLine">
+      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/CreatePurchaseOrderLine"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="ValidationFault">
+        <soap12:fault name="ValidationFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetPurchaseOrderLineById">
+      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/GetPurchaseOrderLineById"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="ValidationFault">
+        <soap12:fault name="ValidationFault" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NotFoundFault">
+        <soap12:fault name="NotFoundFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="UpdatePurchaseOrderLine">
+      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/UpdatePurchaseOrderLine"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="ValidationFault">
+        <soap12:fault name="ValidationFault" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NotFoundFault">
+        <soap12:fault name="NotFoundFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="DeletePurchaseOrderLine">
+      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/DeletePurchaseOrderLine"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="ValidationFault">
+        <soap12:fault name="ValidationFault" use="literal"/>
+      </wsdl:fault>
+      <wsdl:fault name="NotFoundFault">
+        <soap12:fault name="NotFoundFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="PurchaseOrderService">
+    <wsdl:port name="PurchaseOrderPort" binding="tns:PurchaseOrderBinding">
+      <soap12:address location="http://localhost:8000/soap"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

@@ -1,0 +1,12 @@
+name: guldbergTeknikSoapLocal
+values:
+  - key: soapUrl
+    value: 'http://localhost:8000/soap'
+    enabled: true
+    type: default
+    description: SOAP endpoint of the server started with npm start
+  - key: ns
+    value: 'http://guldbergteknik.example/purchase-order/v1'
+    enabled: true
+    type: default
+    description: Target namespace of PurchaseOrderService

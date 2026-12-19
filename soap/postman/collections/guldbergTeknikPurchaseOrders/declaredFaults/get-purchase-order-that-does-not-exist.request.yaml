@@ -1,0 +1,37 @@
+$kind: http-request
+name: 'Get purchase order that does not exist'
+description: Twin of unit test "Get purchase order that does not exist". Get missingId. HTTP 400, soap:Sender, tns:NotFoundFault, message contains "does not exist".
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/GetPurchaseOrderById"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:GetPurchaseOrderByIdRequest>
+          <tns:id>{{missingId}}</tns:id>
+        </tns:GetPurchaseOrderByIdRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => {
+          pm.response.to.have.status(400);
+      });
+      const body = pm.response.text();
+      pm.test('soap:Sender and tns:NotFoundFault', () => {
+          pm.expect(body).to.include('soap:Sender');
+          pm.expect(body).to.include('tns:NotFoundFault');
+      });
+      pm.test('message contains does not exist', () => {
+          pm.expect(body).to.include('does not exist');
+      });
+order: 1000

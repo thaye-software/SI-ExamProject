@@ -1,0 +1,22 @@
+$kind: http-request
+name: 'Malformed XML'
+description: Twin of unit test "Malformed XML". POST a body that is not XML. HTTP 500.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/ListPurchaseOrders"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    this is not xml
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 500', () => {
+          pm.response.to.have.status(500);
+      });
+order: 33000

@@ -1,0 +1,22 @@
+$kind: collection
+name: 'injectionAndMarkup'
+description: |-
+  SQL injection and markup are stored as data. Writes short-lived rows and deletes them, so the seed is unchanged at the end. The attack strings are base64-encoded in this folder's script, because Postman's cloud firewall refuses to save them in plain text.
+order: 3000
+scripts:
+  - type: http:beforeRequest
+    language: text/javascript
+    code: |-
+      // The attack strings are base64-encoded, because Postman's cloud firewall
+      // refuses to save a collection that contains them in plain text. Each one is
+      // decoded into a variable named after it for the request body and the tests.
+      const payloads = {
+          sqlBuyerOrderNumber: 'JyBPUiAnMSc9JzE=', // a quote, OR, and an always-true comparison
+          sqlPurchaseOrderId: 'MSBPUiAxPTE=', // an always-true SQL condition
+          sqlArticleNumber: 'JyBPUiAnMSc9JzE=', // a quote, OR, and an always-true comparison
+          scriptTag: 'PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==', // a script tag that calls alert
+          imgOnerror: 'PGltZyBvbmVycm9yPXg+', // an img tag whose onerror handler is set
+      };
+      for (const [name, encoded] of Object.entries(payloads)) {
+          pm.variables.set(name, atob(encoded));
+      }

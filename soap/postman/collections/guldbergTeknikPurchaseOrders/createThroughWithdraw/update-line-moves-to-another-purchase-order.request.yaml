@@ -1,0 +1,83 @@
+$kind: http-request
+name: 'Update line moves to another purchase order'
+description: Twin of unit test "Update line moves to another purchase order". Point childId at seed order 2, get it, then point it back at parentId. A line may move to an order that exists.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/UpdatePurchaseOrderLine"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:UpdatePurchaseOrderLineRequest>
+          <tns:purchaseOrderId>2</tns:purchaseOrderId>
+          <tns:articleNumber>6204-2RSH</tns:articleNumber>
+          <tns:quantity>24</tns:quantity>
+          <tns:id>{{childId}}</tns:id>
+        </tns:UpdatePurchaseOrderLineRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const moved = pm.response.text();
+      const childId = pm.collectionVariables.get('childId');
+      const parentId = pm.collectionVariables.get('parentId');
+      pm.test('move acknowledgement is success', () => {
+          pm.expect(moved).to.include('<success>true</success>');
+          pm.expect(moved).to.include('Purchase order line ' + childId + ' updated');
+      });
+      const soapUrl = pm.variables.get('soapUrl');
+      const ns = pm.variables.get('ns');
+      function envelope(requestXml) {
+          return '<?xml version="1.0" encoding="utf-8"?>'
+              + '<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="' + ns + '">'
+              + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';
+      }
+      function soapRequest(operation, requestXml) {
+          return {
+              url: soapUrl,
+              method: 'POST',
+              header: {
+                  'Content-Type': 'application/soap+xml; charset=utf-8; action="' + ns + '/' + operation + '"',
+                  Accept: 'application/soap+xml',
+              },
+              body: { mode: 'raw', raw: envelope(requestXml) },
+          };
+      }
+      pm.sendRequest(soapRequest(
+          'GetPurchaseOrderLineById',
+          '<tns:GetPurchaseOrderLineByIdRequest><tns:id>' + childId + '</tns:id></tns:GetPurchaseOrderLineByIdRequest>',
+      ), (getError, getResponse) => {
+          pm.test('the get between the moves shows purchase order 2', () => {
+              pm.expect(getError).to.equal(null);
+              pm.expect(getResponse.code).to.eql(200);
+              pm.expect(getResponse.text()).to.include('<purchaseOrderId>2</purchaseOrderId>');
+          });
+          pm.sendRequest(soapRequest(
+              'UpdatePurchaseOrderLine',
+              '<tns:UpdatePurchaseOrderLineRequest>'
+                  + '<tns:purchaseOrderId>' + parentId + '</tns:purchaseOrderId>'
+                  + '<tns:articleNumber>6204-2RSH</tns:articleNumber>'
+                  + '<tns:quantity>24</tns:quantity>'
+                  + '<tns:id>' + childId + '</tns:id>'
+                  + '</tns:UpdatePurchaseOrderLineRequest>',
+          ), (restoreError, restoreResponse) => {
+              pm.test('move back acknowledgement is success', () => {
+                  pm.expect(restoreError).to.equal(null);
+                  pm.expect(restoreResponse.code).to.eql(200);
+                  pm.expect(restoreResponse.text()).to.include('<success>true</success>');
+                  pm.expect(restoreResponse.text()).to.include('Purchase order line ' + childId + ' updated');
+              });
+          });
+      });
+order: 11000

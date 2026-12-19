@@ -1,0 +1,43 @@
+{
+  "name": "guldberg-teknik-soap-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate:wsdl": "tsx src/wsdl.ts",
+    "generate:prisma": "prisma generate",
+    "generate": "npm run generate:prisma && npm run generate:wsdl",
+    "postinstall": "npm run generate:prisma",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:migrate": "prisma migrate dev",
+    "db:reset": "prisma migrate reset --force",
+    "db:seed": "prisma db seed",
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --input-type=module -e \"import { globSync } from 'node:fs'; import { spawnSync } from 'node:child_process'; const files = globSync('tests/**/*.test.ts').filter((file) => !file.endsWith('.integration.test.ts')); if (files.length === 0) { console.error('No unit tests found'); process.exit(1); } const result = spawnSync(process.execPath, ['--import', 'tsx', '--test', '--test-reporter', 'spec', ...files], { stdio: 'inherit' }); process.exit(result.status ?? 1);\"",
+    "test:integration": "node --input-type=module -e \"import { globSync } from 'node:fs'; import { spawnSync } from 'node:child_process'; const files = globSync('tests/**/*.integration.test.ts'); if (files.length === 0) { console.error('No integration tests found'); process.exit(1); } const result = spawnSync(process.execPath, ['--import', 'tsx', '--test', '--test-reporter', 'spec', ...files], { stdio: 'inherit' }); process.exit(result.status ?? 1);\"",
+    "test:postman": "postman collection run \"postman/collections/guldbergTeknikPurchaseOrders\" -e \"postman/environments/local.environment.yaml\"",
+    "up": "docker compose up -d --build --wait",
+    "down": "docker compose down",
+    "logs": "docker compose logs -f api"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10",
+    "soap": "^1.6.2",
+    "xmlbuilder2": "^3.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true
+  }
+}

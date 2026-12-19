@@ -1,0 +1,42 @@
+$kind: http-request
+name: 'Create line for a purchase order that does not exist'
+description: Twin of unit test "Create line for a purchase order that does not exist". purchaseOrderId missingId. ValidationFault. The message says the purchase order does not exist. The body does not contain tns:NotFoundFault.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/CreatePurchaseOrderLine"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:CreatePurchaseOrderLineRequest>
+          <tns:purchaseOrderId>{{missingId}}</tns:purchaseOrderId>
+          <tns:articleNumber>6204-2RSH</tns:articleNumber>
+          <tns:quantity>40</tns:quantity>
+        </tns:CreatePurchaseOrderLineRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => {
+          pm.response.to.have.status(400);
+      });
+      const body = pm.response.text();
+      pm.test('soap:Sender and tns:ValidationFault', () => {
+          pm.expect(body).to.include('soap:Sender');
+          pm.expect(body).to.include('tns:ValidationFault');
+      });
+      pm.test('the message says the purchase order does not exist', () => {
+          pm.expect(body).to.include('does not exist');
+      });
+      pm.test('the body does not contain tns:NotFoundFault', () => {
+          pm.expect(body).to.not.include('tns:NotFoundFault');
+      });
+order: 23000

@@ -1,0 +1,35 @@
+$kind: http-request
+name: 'List purchase orders'
+description: Twin of unit test "List purchase orders". Empty ListPurchaseOrdersRequest. PO-2026-1044 and PO-SEED-1001 are both present, once each.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/ListPurchaseOrders"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:ListPurchaseOrdersRequest/>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const body = pm.response.text();
+      function count(text, value) {
+          return text.split(value).length - 1;
+      }
+      pm.test('PO-2026-1044 and PO-SEED-1001 are both present, once each', () => {
+          pm.expect(count(body, 'PO-2026-1044')).to.eql(1);
+          pm.expect(count(body, 'PO-SEED-1001')).to.eql(1);
+      });
+order: 4000
