@@ -1,0 +1,24 @@
+$kind: collection
+name: guldbergTeknikPurchaseOrders
+description: |-
+  Tests for the Guldberg Teknik purchase-order SOAP API (soap/ in this repository).
+
+  Start Postgres, migrate, generate the WSDL, seed, and start the server first.
+
+  createThroughWithdraw creates its own rows and deletes them, so the collection
+  can run again without reseeding. The later fault folder declaredFaults uses the
+  seed and does not change it. The later injection/markup folder injectionAndMarkup
+  writes short-lived rows and deletes them, so the seed is unchanged at the end.
+variables:
+  - key: missingId
+    value: '999999'
+    description: An id that is not in the database
+  - key: parentId
+    value: ''
+    description: Set by "Create purchase order"
+  - key: childId
+    value: ''
+    description: Set by "Create purchase order line"
+  - key: noNoteOrderId
+    value: ''
+    description: Set by "Create purchase order without delivery note"
