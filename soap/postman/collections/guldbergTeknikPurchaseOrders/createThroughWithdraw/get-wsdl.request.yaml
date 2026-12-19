@@ -1,6 +1,6 @@
 $kind: http-request
-name: getWsdl
-description: GET the generated WSDL. The body names the service, the header operations, and the three faults.
+name: 'Get WSDL'
+description: Twin of unit test "Get WSDL". GET the generated WSDL. The body names the service, the header operations, and the three faults.
 method: GET
 url: '{{soapUrl}}?wsdl'
 scripts:

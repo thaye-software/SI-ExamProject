@@ -1,0 +1,79 @@
+$kind: http-request
+name: 'Create purchase order trims the buyer order number'
+description: Twin of unit test "Create purchase order trims the buyer order number". Send "  PO-2026-1046  ". The following get shows PO-2026-1046 without the spaces. Delete it before the request ends.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/CreatePurchaseOrder"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:CreatePurchaseOrderRequest>
+          <tns:buyerOrderNumber>  PO-2026-1046  </tns:buyerOrderNumber>
+          <tns:shipToSite>AAR-01</tns:shipToSite>
+        </tns:CreatePurchaseOrderRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const created = pm.response.text();
+      pm.test('CreatePurchaseOrderResponse is present', () => {
+          pm.expect(created).to.include('CreatePurchaseOrderResponse');
+      });
+      const idMatch = created.match(/<id>(\d+)<\/id>/);
+      pm.test('integer id is returned', () => {
+          pm.expect(idMatch).to.not.equal(null);
+      });
+      const trimId = idMatch[1];
+      const soapUrl = pm.variables.get('soapUrl');
+      const ns = pm.variables.get('ns');
+      function envelope(requestXml) {
+          return '<?xml version="1.0" encoding="utf-8"?>'
+              + '<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="' + ns + '">'
+              + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';
+      }
+      function soapRequest(operation, requestXml) {
+          return {
+              url: soapUrl,
+              method: 'POST',
+              header: {
+                  'Content-Type': 'application/soap+xml; charset=utf-8; action="' + ns + '/' + operation + '"',
+                  Accept: 'application/soap+xml',
+              },
+              body: { mode: 'raw', raw: envelope(requestXml) },
+          };
+      }
+      pm.sendRequest(soapRequest(
+          'GetPurchaseOrderById',
+          '<tns:GetPurchaseOrderByIdRequest><tns:id>' + trimId + '</tns:id></tns:GetPurchaseOrderByIdRequest>',
+      ), (getError, getResponse) => {
+          pm.test('the following get shows PO-2026-1046 without the spaces', () => {
+              pm.expect(getError).to.equal(null);
+              pm.expect(getResponse.code).to.eql(200);
+              pm.expect(getResponse.text()).to.include('PO-2026-1046');
+              pm.expect(getResponse.text()).to.not.include('  PO-2026-1046  ');
+          });
+          pm.sendRequest(soapRequest(
+              'DeletePurchaseOrder',
+              '<tns:DeletePurchaseOrderRequest><tns:id>' + trimId + '</tns:id></tns:DeletePurchaseOrderRequest>',
+          ), (deleteError, deleteResponse) => {
+              pm.test('the trimmed order is deleted before the request ends', () => {
+                  pm.expect(deleteError).to.equal(null);
+                  pm.expect(deleteResponse.code).to.eql(200);
+                  pm.expect(deleteResponse.text()).to.include('<success>true</success>');
+                  pm.expect(deleteResponse.text()).to.include('Purchase order ' + trimId + ' deleted');
+              });
+          });
+      });
+order: 19000

@@ -1,0 +1,41 @@
+$kind: http-request
+name: 'Create purchase order line'
+description: Twin of unit test "Create purchase order line". Reserve article 6204-2RSH, quantity 40, against parentId. Saves the new id to childId.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/CreatePurchaseOrderLine"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:CreatePurchaseOrderLineRequest>
+          <tns:purchaseOrderId>{{parentId}}</tns:purchaseOrderId>
+          <tns:articleNumber>6204-2RSH</tns:articleNumber>
+          <tns:quantity>40</tns:quantity>
+        </tns:CreatePurchaseOrderLineRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const body = pm.response.text();
+      pm.test('CreatePurchaseOrderLineResponse is present', () => {
+          pm.expect(body).to.include('CreatePurchaseOrderLineResponse');
+      });
+      const idMatch = body.match(/<id>(\d+)<\/id>/);
+      pm.test('integer id is returned', () => {
+          pm.expect(idMatch).to.not.equal(null);
+          pm.expect(Number(idMatch[1])).to.be.above(0);
+      });
+      pm.collectionVariables.set('childId', idMatch[1]);
+order: 7000

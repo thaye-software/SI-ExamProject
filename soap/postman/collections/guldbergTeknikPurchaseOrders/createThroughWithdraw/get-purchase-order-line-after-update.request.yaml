@@ -1,0 +1,33 @@
+$kind: http-request
+name: 'Get purchase order line after update'
+description: Twin of unit test "Get purchase order line after update". Get childId after the quantity change. Quantity is 24.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/GetPurchaseOrderLineById"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:GetPurchaseOrderLineByIdRequest>
+          <tns:id>{{childId}}</tns:id>
+        </tns:GetPurchaseOrderLineByIdRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const body = pm.response.text();
+      pm.test('quantity is 24', () => {
+          pm.expect(body).to.include('<quantity>24</quantity>');
+      });
+order: 10000

@@ -1,0 +1,34 @@
+$kind: http-request
+name: 'Get purchase order without delivery note'
+description: Twin of unit test "Get purchase order without delivery note". Get noNoteOrderId. The body has no deliveryNote element.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/GetPurchaseOrderById"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:GetPurchaseOrderByIdRequest>
+          <tns:id>{{noNoteOrderId}}</tns:id>
+        </tns:GetPurchaseOrderByIdRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const body = pm.response.text();
+      pm.test('the body has no deliveryNote element', () => {
+          pm.expect(body).to.include('PO-2026-1045');
+          pm.expect(body).to.not.include('deliveryNote');
+      });
+order: 13000

@@ -1,0 +1,33 @@
+$kind: http-request
+name: 'Get purchase order after delete'
+description: Twin of unit test "Get purchase order after delete". Get parentId after delete. HTTP 400, tns:NotFoundFault.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/GetPurchaseOrderById"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:GetPurchaseOrderByIdRequest>
+          <tns:id>{{parentId}}</tns:id>
+        </tns:GetPurchaseOrderByIdRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => {
+          pm.response.to.have.status(400);
+      });
+      const body = pm.response.text();
+      pm.test('tns:NotFoundFault', () => {
+          pm.expect(body).to.include('tns:NotFoundFault');
+      });
+order: 18000

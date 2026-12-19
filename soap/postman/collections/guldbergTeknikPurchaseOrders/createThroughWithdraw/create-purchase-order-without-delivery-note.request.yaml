@@ -1,0 +1,40 @@
+$kind: http-request
+name: 'Create purchase order without delivery note'
+description: Twin of unit test "Create purchase order without delivery note". Create PO-2026-1045 for AAR-01 with no deliveryNote. Saves the new id to noNoteOrderId.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/CreatePurchaseOrder"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:CreatePurchaseOrderRequest>
+          <tns:buyerOrderNumber>PO-2026-1045</tns:buyerOrderNumber>
+          <tns:shipToSite>AAR-01</tns:shipToSite>
+        </tns:CreatePurchaseOrderRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const body = pm.response.text();
+      pm.test('CreatePurchaseOrderResponse is present', () => {
+          pm.expect(body).to.include('CreatePurchaseOrderResponse');
+      });
+      const idMatch = body.match(/<id>(\d+)<\/id>/);
+      pm.test('integer id is returned', () => {
+          pm.expect(idMatch).to.not.equal(null);
+          pm.expect(Number(idMatch[1])).to.be.above(0);
+      });
+      pm.collectionVariables.set('noNoteOrderId', idMatch[1]);
+order: 12000

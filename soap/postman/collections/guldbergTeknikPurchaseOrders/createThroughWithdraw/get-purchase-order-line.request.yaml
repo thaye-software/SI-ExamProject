@@ -1,0 +1,36 @@
+$kind: http-request
+name: 'Get purchase order line'
+description: Twin of unit test "Get purchase order line". Get childId. The article, quantity 40, and the parent id are in the body.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/GetPurchaseOrderLineById"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:GetPurchaseOrderLineByIdRequest>
+          <tns:id>{{childId}}</tns:id>
+        </tns:GetPurchaseOrderLineByIdRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const body = pm.response.text();
+      const parentId = pm.collectionVariables.get('parentId');
+      pm.test('article, quantity 40, and the parent id', () => {
+          pm.expect(body).to.include('6204-2RSH');
+          pm.expect(body).to.include('<quantity>40</quantity>');
+          pm.expect(body).to.include('<purchaseOrderId>' + parentId + '</purchaseOrderId>');
+      });
+order: 8000
