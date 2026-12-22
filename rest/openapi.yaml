@@ -1,0 +1,526 @@
+openapi: 3.1.0
+info:
+  title: Community Football League REST API
+  version: "1.0.0"
+  summary: Browse clubs and fixtures, and manage referee match reports.
+  description: >-
+    A URI-versioned REST API for an amateur football league. Collection
+    responses implement search, pagination metadata and navigational links.
+    Resource responses expose contextual HATEOAS links. Keycloak is the OAuth2
+    authorization server and issues signed JWT access tokens. Logout stores the
+    JWT ID in an independent Redis blacklist until the token expires.
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local Docker environment
+tags:
+  - name: Authentication
+  - name: Clubs
+  - name: Fixtures
+  - name: Match reports
+
+paths:
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Log in through the OAuth2 authorization server
+      description: >-
+        Proxies the OAuth2 Resource Owner Password grant for the exported
+        Postman test client. Browser clients should use Authorization Code
+        with PKCE directly against Keycloak instead.
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginInput" }
+            example: { username: alice, password: football-alice }
+      responses:
+        "200":
+          description: OAuth2 JWT access and refresh tokens.
+          headers:
+            Cache-Control:
+              description: Prevents token responses from being cached.
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OAuthTokenResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Revoke the current JWT and log out
+      operationId: logout
+      security:
+        - oauth2: [openid]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                refreshToken:
+                  type: string
+                  description: Optional Keycloak refresh token; the access JWT is always blacklisted.
+      responses:
+        "204": { description: The JWT ID is blacklisted in Redis; no response body. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /clubs:
+    get:
+      tags: [Clubs]
+      summary: Search and paginate clubs
+      operationId: listClubs
+      parameters:
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+      responses:
+        "200":
+          description: A page of matching clubs.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClubCollection" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /clubs/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Clubs]
+      summary: Retrieve one club by ID
+      operationId: getClub
+      responses:
+        "200":
+          description: Club representation with links to the club and its fixtures.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Club" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /fixtures:
+    get:
+      tags: [Fixtures]
+      summary: Search, filter and paginate fixtures
+      operationId: listFixtures
+      parameters:
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+        - name: clubId
+          in: query
+          description: Fixtures in which this club is the home or away club.
+          schema: { type: integer, format: int32, minimum: 1 }
+        - name: status
+          in: query
+          schema: { $ref: "#/components/schemas/FixtureStatus" }
+      responses:
+        "200":
+          description: A page of matching fixtures.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FixtureCollection" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /fixtures/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Fixtures]
+      summary: Retrieve one fixture by ID
+      operationId: getFixture
+      responses:
+        "200":
+          description: Fixture with club and contextual match-report links.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Fixture" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /match-reports:
+    get:
+      tags: [Match reports]
+      summary: Search and paginate visible match reports
+      description: Referees see their own reports; league admins can see every report.
+      operationId: listMatchReports
+      security:
+        - oauth2: [openid]
+      parameters:
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+        - name: status
+          in: query
+          schema: { $ref: "#/components/schemas/ReportStatus" }
+      responses:
+        "200":
+          description: A private, non-cacheable page of match reports.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchReportCollection" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      tags: [Match reports]
+      summary: Create a draft report for a completed fixture
+      operationId: createMatchReport
+      security:
+        - oauth2: [openid]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MatchReportCreation" }
+            example:
+              fixtureId: 5
+              homeScore: 3
+              awayScore: 2
+              summary: Open match decided by a goal in added time.
+      responses:
+        "201":
+          description: Draft match report created.
+          headers:
+            Location:
+              description: URI of the created match report.
+              required: true
+              schema: { type: string, example: /api/v1/match-reports/3 }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchReport" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+
+  /match-reports/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Match reports]
+      summary: Retrieve one visible match report by ID
+      operationId: getMatchReport
+      security:
+        - oauth2: [openid]
+      responses:
+        "200":
+          description: Match report with lifecycle-dependent action links.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchReport" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Match reports]
+      summary: Completely replace a draft match report
+      description: PUT is idempotent. Setting status to submitted makes the report immutable.
+      operationId: replaceMatchReport
+      security:
+        - oauth2: [openid]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MatchReportReplacement" }
+      responses:
+        "200":
+          description: The replaced match report.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchReport" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+    delete:
+      tags: [Match reports]
+      summary: Delete a draft match report
+      operationId: deleteMatchReport
+      security:
+        - oauth2: [openid]
+      responses:
+        "204": { description: Draft match report deleted; no response body. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      description: >-
+        Keycloak OAuth2. Access tokens are signed JWTs with the
+        football-league-api audience. The password flow supports the
+        assignment's Postman login endpoint; apps should use Authorization
+        Code with PKCE.
+      flows:
+        authorizationCode:
+          authorizationUrl: http://localhost:8080/realms/football-league/protocol/openid-connect/auth
+          tokenUrl: http://localhost:8080/realms/football-league/protocol/openid-connect/token
+          scopes:
+            openid: Identify the resource owner.
+            profile: Read the resource owner's basic profile.
+        password:
+          tokenUrl: http://localhost:8080/realms/football-league/protocol/openid-connect/token
+          scopes:
+            openid: Identify the resource owner.
+            profile: Read the resource owner's basic profile.
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Positive 32-bit resource identifier.
+      schema: { type: integer, format: int32, minimum: 1 }
+    Search:
+      name: q
+      in: query
+      required: false
+      description: Case-insensitive free-text search, maximum 100 characters.
+      schema: { type: string, maxLength: 100 }
+    Page:
+      name: page
+      in: query
+      required: false
+      description: One-based page number.
+      schema: { type: integer, minimum: 1, default: 1 }
+    Size:
+      name: size
+      in: query
+      required: false
+      description: Items per page.
+      schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+
+  responses:
+    BadRequest:
+      description: A parameter or body field is invalid.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Unauthorized:
+      description: The credentials or bearer token are missing, invalid, expired or revoked.
+      headers:
+        WWW-Authenticate:
+          schema: { type: string, example: 'Bearer realm="football-league"' }
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Forbidden:
+      description: The authenticated subject is not allowed to perform this operation.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    NotFound:
+      description: The resource does not exist or is not visible to this referee.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Conflict:
+      description: The operation conflicts with the report or fixture lifecycle.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    UnsupportedMediaType:
+      description: Mutation requests must use application/json.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    TooManyRequests:
+      description: Login rate limit exceeded.
+      content:
+        application/json:
+          schema: { type: object }
+    ServiceUnavailable:
+      description: The OAuth2 authorization server is unavailable.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+
+  schemas:
+    Link:
+      type: object
+      required: [href]
+      properties:
+        href: { type: string }
+        method: { type: string, enum: [GET, POST, PUT, DELETE] }
+      additionalProperties: false
+    Links:
+      type: object
+      additionalProperties: { $ref: "#/components/schemas/Link" }
+    PageMetadata:
+      type: object
+      required: [number, size, totalItems, totalPages]
+      properties:
+        number: { type: integer, minimum: 1 }
+        size: { type: integer, minimum: 1, maximum: 50 }
+        totalItems: { type: integer, minimum: 0 }
+        totalPages: { type: integer, minimum: 0 }
+    CollectionBase:
+      type: object
+      required: [_links, page]
+      properties:
+        _links: { $ref: "#/components/schemas/Links" }
+        page: { $ref: "#/components/schemas/PageMetadata" }
+    LoginInput:
+      type: object
+      required: [username, password]
+      additionalProperties: false
+      properties:
+        username: { type: string, minLength: 1, maxLength: 50 }
+        password: { type: string, minLength: 1, maxLength: 200, writeOnly: true }
+    OAuthTokenResponse:
+      type: object
+      required: [access_token, expires_in, refresh_token, token_type, scope]
+      properties:
+        access_token: { type: string, description: Signed JWT access token }
+        expires_in: { type: integer }
+        refresh_expires_in: { type: integer }
+        refresh_token: { type: string }
+        token_type: { type: string, const: Bearer }
+        not-before-policy: { type: integer }
+        session_state: { type: string }
+        scope: { type: string }
+    Club:
+      type: object
+      required: [id, name, city, homeGround, _links]
+      properties:
+        id: { type: integer, format: int32 }
+        name: { type: string }
+        city: { type: string }
+        homeGround: { type: string }
+        _links: { $ref: "#/components/schemas/Links" }
+    FixtureStatus:
+      type: string
+      enum: [scheduled, completed, cancelled]
+    Fixture:
+      type: object
+      required: [id, kickoffAt, venue, status, homeClub, awayClub, _links]
+      properties:
+        id: { type: integer, format: int32 }
+        kickoffAt: { type: string, format: date-time }
+        venue: { type: string }
+        status: { $ref: "#/components/schemas/FixtureStatus" }
+        homeClub: { $ref: "#/components/schemas/ClubSummary" }
+        awayClub: { $ref: "#/components/schemas/ClubSummary" }
+        _links: { $ref: "#/components/schemas/Links" }
+    ClubSummary:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int32 }
+        name: { type: string }
+    ReportStatus:
+      type: string
+      enum: [draft, submitted]
+    MatchReportCreation:
+      type: object
+      required: [fixtureId, homeScore, awayScore, summary]
+      additionalProperties: false
+      properties:
+        fixtureId: { type: integer, format: int32, minimum: 1 }
+        homeScore: { type: integer, minimum: 0, maximum: 99 }
+        awayScore: { type: integer, minimum: 0, maximum: 99 }
+        summary: { type: string, minLength: 1, maxLength: 1000 }
+    MatchReportReplacement:
+      type: object
+      required: [fixtureId, homeScore, awayScore, summary, status]
+      additionalProperties: false
+      properties:
+        fixtureId: { type: integer, format: int32, minimum: 1 }
+        homeScore: { type: integer, minimum: 0, maximum: 99 }
+        awayScore: { type: integer, minimum: 0, maximum: 99 }
+        summary: { type: string, minLength: 1, maxLength: 1000 }
+        status: { $ref: "#/components/schemas/ReportStatus" }
+    MatchReport:
+      type: object
+      required: [id, homeScore, awayScore, summary, status, createdAt, updatedAt, referee, fixture, _links]
+      properties:
+        id: { type: integer, format: int32 }
+        homeScore: { type: integer, minimum: 0 }
+        awayScore: { type: integer, minimum: 0 }
+        summary: { type: string }
+        status: { $ref: "#/components/schemas/ReportStatus" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        referee:
+          type: object
+          required: [id, displayName]
+          properties:
+            id: { type: integer, format: int32 }
+            displayName: { type: string }
+        fixture:
+          type: object
+          required: [id, kickoffAt, homeClub, awayClub]
+          properties:
+            id: { type: integer, format: int32 }
+            kickoffAt: { type: string, format: date-time }
+            homeClub: { $ref: "#/components/schemas/ClubSummary" }
+            awayClub: { $ref: "#/components/schemas/ClubSummary" }
+        _links: { $ref: "#/components/schemas/Links" }
+    ClubCollection:
+      allOf:
+        - $ref: "#/components/schemas/CollectionBase"
+        - type: object
+          required: [_embedded]
+          properties:
+            _embedded:
+              type: object
+              required: [clubs]
+              properties:
+                clubs:
+                  type: array
+                  items: { $ref: "#/components/schemas/Club" }
+    FixtureCollection:
+      allOf:
+        - $ref: "#/components/schemas/CollectionBase"
+        - type: object
+          required: [_embedded]
+          properties:
+            _embedded:
+              type: object
+              required: [fixtures]
+              properties:
+                fixtures:
+                  type: array
+                  items: { $ref: "#/components/schemas/Fixture" }
+    MatchReportCollection:
+      allOf:
+        - $ref: "#/components/schemas/CollectionBase"
+        - type: object
+          required: [_embedded]
+          properties:
+            _embedded:
+              type: object
+              required: [matchReports]
+              properties:
+                matchReports:
+                  type: array
+                  items: { $ref: "#/components/schemas/MatchReport" }
+    Problem:
+      type: object
+      required: [type, title, status, detail, instance, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code: { type: string }
+        field: { type: string }

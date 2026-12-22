@@ -1,0 +1,98 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
+import Fastify, { type FastifyInstance } from 'fastify';
+
+import type { Database } from '../database/connection.js';
+import type { AuthService } from './auth/authService.js';
+import type { TokenVerifier } from './auth/tokenVerifier.js';
+import { ApiError, sendProblem } from './shared/errors.js';
+import { registerAuthRoutes } from './routes/authRoutes.js';
+import { registerClubRoutes } from './routes/clubRoutes.js';
+import { registerFixtureRoutes } from './routes/fixtureRoutes.js';
+import { registerMatchReportRoutes } from './routes/matchReportRoutes.js';
+
+export type AppDependencies = { db: Database; authService: AuthService; tokenVerifier: TokenVerifier };
+
+export async function buildApp({ db, authService, tokenVerifier }: AppDependencies): Promise<FastifyInstance> {
+    const app = Fastify({ logger: true, bodyLimit: 32 * 1024 });
+    app.decorateRequest('auth', null);
+
+    await app.register(helmet, { contentSecurityPolicy: false });
+    await app.register(rateLimit, { global: false });
+    await app.register(swagger, {
+        mode: 'static',
+        specification: { path: 'openapi.yaml', baseDir: process.cwd() },
+    });
+    await app.register(swaggerUi, { routePrefix: '/documentation' });
+
+    app.addHook('onRequest', async (request) => {
+        if (!request.url.startsWith('/api/v1/')) return;
+        const browserHeader = ['origin', 'sec-fetch-site'].find((name) => request.headers[name] != null);
+        if (browserHeader) {
+            throw new ApiError(
+                403,
+                'BROWSER_CALL_REJECTED',
+                'Browser request rejected',
+                `Calls from web pages are not accepted (${browserHeader} header present)`,
+            );
+        }
+    });
+
+    app.addHook('preValidation', async (request) => {
+        if (!request.url.startsWith('/api/v1/') || !['POST', 'PUT', 'PATCH'].includes(request.method)) return;
+        const contentType = request.headers['content-type']?.split(';', 1)[0]?.trim().toLowerCase();
+        if (contentType !== 'application/json') {
+            throw new ApiError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Unsupported media type', 'Content-Type must be application/json');
+        }
+    });
+
+    app.addHook('onSend', async (request, reply, payload) => {
+        if (request.url.startsWith('/api/v1/')) {
+            reply.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+            reply.header('X-Content-Type-Options', 'nosniff');
+        }
+        return payload;
+    });
+
+    app.get('/health', async () => ({ status: 'ok' }));
+    app.get('/openapi.yaml', async (_request, reply) =>
+        reply.type('application/yaml').send(readFileSync(join(process.cwd(), 'openapi.yaml'), 'utf8')),
+    );
+    app.get('/api/v1', async () => ({
+        name: 'Community Football League REST API',
+        version: '1.0.0',
+        _links: {
+            clubs: { href: '/api/v1/clubs?page=1&size=10' },
+            fixtures: { href: '/api/v1/fixtures?page=1&size=10' },
+            matchReports: { href: '/api/v1/match-reports?page=1&size=10' },
+            login: { href: '/api/v1/auth/login', method: 'POST' },
+            documentation: { href: '/documentation/' },
+        },
+    }));
+
+    registerAuthRoutes(app, authService, tokenVerifier);
+    registerClubRoutes(app, db);
+    registerFixtureRoutes(app, db);
+    registerMatchReportRoutes(app, db, tokenVerifier);
+
+    app.setNotFoundHandler((request, reply) =>
+        sendProblem(new ApiError(404, 'ROUTE_NOT_FOUND', 'Route not found', 'The requested route does not exist'), request, reply),
+    );
+
+    app.setErrorHandler((error, request, reply) => {
+        if (error instanceof ApiError) return sendProblem(error, request, reply);
+        if (typeof error === 'object' && error !== null && 'validation' in error && error.validation) {
+            return sendProblem(new ApiError(400, 'BAD_REQUEST', 'Invalid request', 'The request does not match the expected schema'), request, reply);
+        }
+        request.log.error(error);
+        return sendProblem(new ApiError(500, 'INTERNAL_ERROR', 'Internal server error', 'An unexpected error occurred'), request, reply);
+    });
+
+    return app;
+}
+
