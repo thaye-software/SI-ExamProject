@@ -9,7 +9,7 @@ const OUTPUT_PATH = path.join(REPO_ROOT, 'postman', 'SI-ExamProject.postman_coll
 const requireFromPostman = createRequire(path.join(REPO_ROOT, 'postman', 'package.json'));
 const { parse } = requireFromPostman('yaml') as { parse: (source: string) => unknown };
 
-const SOURCES = [
+const YAML_SOURCES = [
     {
         folder: 'GraphQL',
         collectionDir: path.join(REPO_ROOT, 'graphql', 'postman', 'collections', 'Festival Planner GraphQL API'),
@@ -23,9 +23,15 @@ const SOURCES = [
     {
         folder: 'SOAP',
         collectionDir: path.join(REPO_ROOT, 'soap', 'postman', 'collections', 'guldbergTeknikPurchaseOrders'),
-        environmentPath: path.join(REPO_ROOT, 'soap', 'postman', 'environments', 'local.environment.yaml'),
+        environmentPath: path.join(REPO_ROOT, 'soap', 'postman', 'environments', 'Local.environment.yaml'),
     },
 ] as const;
+
+const REST_SOURCE = {
+    folder: 'REST',
+    collectionPath: path.join(REPO_ROOT, 'rest', 'postman', 'Community-Football-League.postman_collection.json'),
+    environmentPath: path.join(REPO_ROOT, 'rest', 'postman', 'Local.postman_environment.json'),
+} as const;
 
 type YamlMap = Record<string, unknown>;
 
@@ -56,7 +62,7 @@ type PostmanItem = {
 
 function asMap(value: unknown, filePath: string): YamlMap {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-        throw new Error(`${filePath} is not a YAML mapping`);
+        throw new Error(`${filePath} is not an object`);
     }
 
     return value as YamlMap;
@@ -72,6 +78,10 @@ function asNumber(value: unknown): number {
 
 function readYaml(filePath: string): YamlMap {
     return asMap(parse(readFileSync(filePath, 'utf8')), filePath);
+}
+
+function readJson(filePath: string): YamlMap {
+    return asMap(JSON.parse(readFileSync(filePath, 'utf8')) as unknown, filePath);
 }
 
 function scriptEvents(scripts: unknown): PostmanEvent[] {
@@ -332,6 +342,38 @@ function convertCollection(collectionDir: string, folderName: string): PostmanIt
     return folder;
 }
 
+function useCollectionVariableScope(value: unknown): unknown {
+    if (typeof value === 'string') {
+        return value.replaceAll('pm.environment.', 'pm.collectionVariables.');
+    }
+    if (Array.isArray(value)) {
+        return value.map(useCollectionVariableScope);
+    }
+    if (value && typeof value === 'object') {
+        return Object.fromEntries(
+            Object.entries(value as Record<string, unknown>).map(([key, entry]) => [key, useCollectionVariableScope(entry)]),
+        );
+    }
+    return value;
+}
+
+function convertJsonCollection(collectionPath: string, folderName: string): PostmanItem {
+    const collection = readJson(collectionPath);
+    if (!Array.isArray(collection.item)) {
+        throw new Error(`${collectionPath} has an item list that is not an array`);
+    }
+
+    const info = collection.info && typeof collection.info === 'object' ? (collection.info as YamlMap) : undefined;
+    return {
+        name: folderName,
+        description: asString(info?.description),
+        // The standalone REST suite writes runtime values to its selected
+        // environment. The shared collection has no required environment, so
+        // its copy writes the same values to collection scope instead.
+        item: useCollectionVariableScope(collection.item) as PostmanItem[],
+    };
+}
+
 function namedValues(entries: unknown, filePath: string): Array<{ key: string; value: string }> {
     if (entries === undefined) {
         return [];
@@ -360,23 +402,29 @@ function collectionVariables(): Array<{ key: string; value: string }> {
     const variables: Array<{ key: string; value: string }> = [];
     const seen = new Set<string>();
 
-    for (const source of SOURCES) {
-        const environment = readYaml(source.environmentPath);
-        const definitionPath = path.join(source.collectionDir, '.resources', 'definition.yaml');
-        const definition = readYaml(definitionPath);
-        const fromSource = [
-            ...namedValues(environment.values, source.environmentPath),
-            ...namedValues(definition.variables, definitionPath),
-        ];
-
-        for (const variable of fromSource) {
-            if (seen.has(variable.key)) {
-                continue;
-            }
-
+    const addVariables = (entries: Array<{ key: string; value: string }>): void => {
+        for (const variable of entries) {
+            if (seen.has(variable.key)) continue;
             seen.add(variable.key);
             variables.push(variable);
         }
+    };
+
+    const restEnvironment = readJson(REST_SOURCE.environmentPath);
+    const restCollection = readJson(REST_SOURCE.collectionPath);
+    addVariables([
+        ...namedValues(restEnvironment.values, REST_SOURCE.environmentPath),
+        ...namedValues(restCollection.variable, REST_SOURCE.collectionPath),
+    ]);
+
+    for (const source of YAML_SOURCES) {
+        const environment = readYaml(source.environmentPath);
+        const definitionPath = path.join(source.collectionDir, '.resources', 'definition.yaml');
+        const definition = readYaml(definitionPath);
+        addVariables([
+            ...namedValues(environment.values, source.environmentPath),
+            ...namedValues(definition.variables, definitionPath),
+        ]);
     }
 
     return variables;
@@ -387,10 +435,13 @@ export function buildCollection(): Record<string, unknown> {
         info: {
             name: 'SI-ExamProject',
             description:
-                'GraphQL, gRPC, and SOAP tests in one collection. Start the server for a folder before running that folder. npm run test:postman in graphql/, grpc/, and soap/ still runs that project\'s YAML collection.',
+                'REST, GraphQL, gRPC, and SOAP tests in one collection. Start the server for a folder before running that folder. Each API folder still contains its own working test collection.',
             schema: SCHEMA,
         },
-        item: SOURCES.map((source) => convertCollection(source.collectionDir, source.folder)),
+        item: [
+            convertJsonCollection(REST_SOURCE.collectionPath, REST_SOURCE.folder),
+            ...YAML_SOURCES.map((source) => convertCollection(source.collectionDir, source.folder)),
+        ],
         variable: collectionVariables(),
     };
 }

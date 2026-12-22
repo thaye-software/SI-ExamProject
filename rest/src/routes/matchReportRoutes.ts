@@ -14,6 +14,8 @@ const STATUSES = new Set<ReportStatus>(['DRAFT', 'SUBMITTED']);
 
 async function refereeFor(request: FastifyRequest, db: Database) {
     const auth = requireAuth(request);
+    // The OAuth subject is the stable link between Keycloak and the local
+    // referee row; user-controlled names are never used for authorization.
     const referee = await db.referee.findUnique({ where: { oauthSubject: auth.subject } });
     if (!referee) throw forbidden('The authenticated OAuth2 subject is not registered as a referee');
     return { referee, isAdmin: auth.roles.includes('league-admin') };
@@ -71,6 +73,8 @@ export function registerMatchReportRoutes(app: FastifyInstance, db: Database, ve
         const page = pagination(query);
         const { referee, isAdmin } = await refereeFor(request, db);
         const status = reportStatus(query.status);
+        // Non-admin referees can only query their own reports. Applying this in
+        // the database predicate avoids fetching another user's private data.
         const where: Prisma.MatchReportWhereInput = {
             ...(!isAdmin ? { refereeId: referee.id } : {}),
             ...(status ? { status } : {}),

@@ -21,6 +21,8 @@ export class RedisRevocationStore implements RevocationStore {
     }
 
     async revoke(jwtId: string, secondsUntilExpiry: number): Promise<void> {
+        // Redis keeps short-lived token revocations separate from the
+        // relational database that stores football-league data.
         await this.client.set(`revoked:${jwtId}`, '1', { EX: Math.max(1, secondsUntilExpiry) });
     }
 

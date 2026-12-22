@@ -34,6 +34,8 @@ export function fixtureRepresentation(fixture: FixtureWithClubsAndReport): Recor
             self: link(`${API}/fixtures/${fixture.id}`),
             homeClub: link(`${API}/clubs/${fixture.homeClubId}`),
             awayClub: link(`${API}/clubs/${fixture.awayClubId}`),
+            // These links are contextual: the client sees the next legal
+            // transition instead of having to reproduce the business rules.
             ...(fixture.matchReport
                 ? { matchReport: link(`${API}/match-reports/${fixture.matchReport.id}`) }
                 : fixture.status === 'COMPLETED'
@@ -49,6 +51,7 @@ export type MatchReportWithRelations = MatchReport & {
 };
 
 export function matchReportRepresentation(report: MatchReportWithRelations): Record<string, unknown> {
+    // Submitted reports are immutable, so only drafts advertise PUT and DELETE.
     const mutable = report.status === 'DRAFT';
     return {
         id: report.id,

@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsx buildCollection.ts"
+    "build": "node --import tsx buildCollection.ts"
   },
   "devDependencies": {
     "tsx": "^4.23.15",

@@ -30,6 +30,9 @@ export async function buildApp({ db, authService, tokenVerifier }: AppDependenci
     });
     await app.register(swaggerUi, { routePrefix: '/documentation' });
 
+    // CSRF protection: this API is designed for non-browser clients such as
+    // Postman. Browser scripts automatically add these headers and cannot
+    // remove them, so their presence identifies a browser-originated call.
     app.addHook('onRequest', async (request) => {
         if (!request.url.startsWith('/api/v1/')) return;
         const browserHeader = ['origin', 'sec-fetch-site'].find((name) => request.headers[name] != null);
@@ -43,6 +46,8 @@ export async function buildApp({ db, authService, tokenVerifier }: AppDependenci
         }
     });
 
+    // Requiring JSON prevents form submissions from being used to invoke a
+    // state-changing endpoint, and ensures Fastify parses one expected format.
     app.addHook('preValidation', async (request) => {
         if (!request.url.startsWith('/api/v1/') || !['POST', 'PUT', 'PATCH'].includes(request.method)) return;
         const contentType = request.headers['content-type']?.split(';', 1)[0]?.trim().toLowerCase();
@@ -63,6 +68,8 @@ export async function buildApp({ db, authService, tokenVerifier }: AppDependenci
     app.get('/openapi.yaml', async (_request, reply) =>
         reply.type('application/yaml').send(readFileSync(join(process.cwd(), 'openapi.yaml'), 'utf8')),
     );
+    // The version root is the entry point for API discovery. Its links let a
+    // client navigate without constructing resource URLs itself (HATEOAS).
     app.get('/api/v1', async () => ({
         name: 'Community Football League REST API',
         version: '1.0.0',

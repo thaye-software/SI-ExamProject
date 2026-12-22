@@ -19,6 +19,8 @@ export class TokenVerifier {
         private readonly config: AppConfig,
         private readonly revocations: RevocationStore,
     ) {
+        // JOSE downloads and caches Keycloak's public signing keys. The API
+        // therefore verifies JWTs locally without sharing Keycloak's secrets.
         this.jwks = createRemoteJWKSet(new URL(config.keycloakJwksUrl));
     }
 
@@ -28,6 +30,8 @@ export class TokenVerifier {
 
         try {
             const { payload } = await jwtVerify(match[1], this.jwks, {
+                // Checking issuer, audience and algorithm prevents a valid JWT
+                // created for another service from being accepted here.
                 issuer: this.config.keycloakIssuer,
                 audience: this.config.oauthAudience,
                 algorithms: ['RS256'],
@@ -52,6 +56,7 @@ export class TokenVerifier {
     }
 
     async revoke(auth: AuthContext): Promise<void> {
+        // A blacklist entry only needs to live until the signed JWT expires.
         const seconds = auth.expiresAt - Math.floor(Date.now() / 1000);
         await this.revocations.revoke(auth.jwtId, seconds);
     }
