@@ -4,23 +4,6 @@ An amateur football league publishes clubs and fixtures. OAuth2-authenticated re
 
 The API is TypeScript on Node with Fastify, PostgreSQL through Prisma, Keycloak as the OAuth2/OIDC authorization server, and Redis as an independent JWT-revocation store.
 
-## Assignment coverage
-
-| Requirement | Implementation |
-|---|---|
-| 3 collection GETs with search and pagination | `GET /clubs`, `/fixtures`, `/match-reports`; all accept `q`, `page`, and `size` |
-| 3 item GETs | `GET /clubs/{id}`, `/fixtures/{id}`, `/match-reports/{id}` |
-| POST, PUT, DELETE | Create, fully replace, and delete match reports |
-| Login and logout | `POST /auth/login` and `/auth/logout` |
-| REST constraints | Client/server separation, stateless bearer requests, explicit cache headers, layered deployment, self-descriptive JSON/problem messages, uniform interface, HATEOAS |
-| Naming | Plural noun resources, IDs in path segments, search/filter/pagination in query parameters, hyphens in `match-reports` |
-| Versioning | URI versioning under `/api/v1` |
-| OAuth2 with JWT | Keycloak issues RS256 JWT access tokens with the `football-league-api` audience |
-| Independent revocation store | Logout blacklists the JWT `jti` in Redis with a TTL equal to the token's remaining lifetime |
-| SQL injection, XSS, CSRF | Parameterised Prisma queries; strict ID/text validation and CSP; no cookies plus browser-origin rejection |
-| OpenAPI | Specification-first OpenAPI 3.1 file and local Swagger UI |
-| Positive and negative tests | Importable Postman collection with positive, negative, security, and logout folders |
-
 ## Run it
 
 Only Docker is required:
@@ -41,7 +24,7 @@ Services:
 | PostgreSQL | `127.0.0.1:5434` |
 | Redis | `127.0.0.1:6380` |
 
-Keycloak's local admin is `admin` / `admin`. It is only for the Docker exam environment.
+Keycloak's local admin is `admin` / `admin`. These credentials are only for the local Docker environment.
 
 Reset all seeded state, including Keycloak and revoked tokens:
 
@@ -68,7 +51,7 @@ All API routes start with `/api/v1`.
 | `POST` | `/auth/login` | Public | Obtain OAuth2 access and refresh tokens |
 | `POST` | `/auth/logout` | Bearer | Revoke refresh token and blacklist access JWT |
 
-The collection response shape follows the lecture examples:
+Collection endpoints return a paged representation with navigation links:
 
 ```json
 {
@@ -87,18 +70,18 @@ HATEOAS is contextual. A draft report has `update` and `delete` links. A submitt
 
 ## OAuth2, JWT and logout
 
-The four OAuth2 roles from the lecture are concrete here:
+The OAuth2 participants are:
 
 - Resource owner: Alice or Bob, the referee.
 - Client: Postman (client ID `football-league-postman`).
 - Authorization server: Keycloak on port 8080.
 - Resource server: this REST API on port 3000.
 
-For the assignment's explicit login endpoint, the API proxies Keycloak's OAuth2 password grant. This is convenient for a non-browser Postman collection but is a legacy grant. The exported Keycloak client also enables Authorization Code, and a production browser or mobile client should use Authorization Code with PKCE.
+The login endpoint proxies Keycloak's OAuth2 password grant. This is convenient for a non-browser Postman collection but is a legacy grant. The exported Keycloak client also enables Authorization Code, and a production browser or mobile client should use Authorization Code with PKCE.
 
 Keycloak signs the JWT with RS256. The resource server retrieves Keycloak's public keys from its JWKS endpoint and verifies signature, issuer, audience, expiry, subject, and JWT ID. The API does not store client state between calls, so resource requests remain stateless.
 
-Logout uses the blacklist strategy from the lecture. The API stores `revoked:<jti>` in Redis, not PostgreSQL, and sets its TTL to the JWT's remaining lifetime. Every authenticated request checks Redis after cryptographic validation. Supplying the refresh token on logout also ends the Keycloak session.
+Logout stores `revoked:<jti>` in Redis, not PostgreSQL, and sets its TTL to the JWT's remaining lifetime. Every authenticated request checks Redis after cryptographic validation. Supplying the refresh token on logout also ends the Keycloak session.
 
 Local users:
 
@@ -126,7 +109,7 @@ Import both files from [`postman`](postman):
 
 Select **Football League Local** and run folders in order:
 
-1. **Positive** logs in, tests all six mandatory GET forms, creates/replaces/deletes a draft, and leaves the database reusable.
+1. **Positive** logs in, exercises collection and item retrieval, creates/replaces/deletes a draft, and leaves the database reusable.
 2. **Negative** checks wrong credentials, invalid pagination, unknown IDs, missing auth, ownership, and lifecycle conflicts.
 3. **Security** checks SQL injection, stored XSS, and CSRF.
 4. **Logout** blacklists the JWT and proves that the same signed token immediately receives 401.
@@ -161,5 +144,15 @@ npm run test:postman
 | `postman/` | Exportable positive and negative request suite |
 | `tests/` | Fast unit tests for input validation, HATEOAS and revocation |
 
-The integration boundaries to point out at the exam are: client to HTTP routes, route to Prisma/PostgreSQL, resource server to Keycloak/JWKS, logout/auth middleware to Redis, OpenAPI to Swagger UI, and Docker Compose networking between the four services.
+## Integrations
+
+| Integration | Where | How |
+|---|---|---|
+| Client → REST API | `openapi.yaml`, `src/routes/` | HTTP and JSON under the versioned `/api/v1` path |
+| Routes → PostgreSQL | `database/`, `src/routes/` | Prisma validates the data model and sends parameterised queries |
+| Login/logout → Keycloak | `src/auth/authService.ts` | OAuth2 token and end-session endpoints |
+| JWT → Keycloak keys | `src/auth/tokenVerifier.ts` | JOSE verifies RS256 tokens with Keycloak's JWKS |
+| Authentication → Redis | `src/auth/revocationStore.ts` | Revoked JWT IDs are stored with an expiry-based TTL |
+| OpenAPI → Swagger UI | `openapi.yaml`, `src/app.ts` | Fastify serves the static contract and documentation interface |
+| Containers | `compose.yaml`, `Dockerfile` | Docker Compose connects the API, PostgreSQL, Redis and Keycloak by service name |
 
