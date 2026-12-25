@@ -1,0 +1,18 @@
+$kind: http-request
+name: 'Events with a non-integer id'
+method: GET
+url: '{{sseUrl}}/orders/abc/events'
+headers:
+  - key: Accept
+    value: text/event-stream
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => {
+          pm.response.to.have.status(400);
+      });
+      pm.test('code is INVALID_REQUEST', () => {
+          pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');
+      });
+order: 13000

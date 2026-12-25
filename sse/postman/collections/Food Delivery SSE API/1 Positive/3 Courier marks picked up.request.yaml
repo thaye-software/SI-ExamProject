@@ -1,0 +1,27 @@
+$kind: http-request
+name: 'Courier marks picked up'
+description: 'POST /orders/{{orderId}}/status with the assigned courier and PICKED_UP. HTTP 200.'
+method: POST
+url: '{{sseUrl}}/orders/{{orderId}}/status'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "courierId": {{courierId}},
+      "status": "PICKED_UP"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const body = pm.response.json();
+      pm.test('order status is PICKED_UP', () => {
+          pm.expect(body.order.status).to.eql('PICKED_UP');
+      });
+order: 3000

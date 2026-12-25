@@ -1,0 +1,18 @@
+$kind: http-request
+name: 'Events for unknown order'
+method: GET
+url: '{{sseUrl}}/orders/{{missingId}}/events'
+headers:
+  - key: Accept
+    value: text/event-stream
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 404', () => {
+          pm.response.to.have.status(404);
+      });
+      pm.test('code is ORDER_NOT_FOUND', () => {
+          pm.expect(pm.response.json().code).to.eql('ORDER_NOT_FOUND');
+      });
+order: 12000

@@ -1,0 +1,6 @@
+$kind: collection
+name: '2 Negative'
+description: |-
+  Invalid input, missing rows, wrong participants and illegal status transitions.
+  Chat and status tests use seed order 1 (customer 1, courier 1, PICKED_UP).
+order: 2000

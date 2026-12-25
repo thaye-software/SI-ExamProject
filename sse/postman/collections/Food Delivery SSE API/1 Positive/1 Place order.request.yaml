@@ -1,0 +1,35 @@
+$kind: http-request
+name: 'Place order'
+description: 'POST /orders for customer 2. HTTP 201, status PREPARING. Saves orderId and courierId.'
+method: POST
+url: '{{sseUrl}}/orders'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "customerId": 2,
+      "items": ["Salmon nigiri", "Miso soup"],
+      "deliveryAddress": "Istedgade 18, 1650 København V"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 201', () => {
+          pm.response.to.have.status(201);
+      });
+      const body = pm.response.json();
+      pm.test('order belongs to customer 2 and has both items', () => {
+          pm.expect(body.order.customerId).to.eql(2);
+          pm.expect(body.order.items).to.eql(['Salmon nigiri', 'Miso soup']);
+      });
+      pm.test('a courier is assigned and status is PREPARING', () => {
+          pm.expect(body.order.courierId).to.be.above(0);
+          pm.expect(body.order.status).to.eql('PREPARING');
+      });
+      pm.collectionVariables.set('orderId', String(body.order.id));
+      pm.collectionVariables.set('courierId', String(body.order.courierId));
+order: 1000

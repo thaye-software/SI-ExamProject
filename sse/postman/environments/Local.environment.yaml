@@ -1,0 +1,7 @@
+name: Food Delivery SSE Local
+values:
+  - key: sseUrl
+    value: 'http://localhost:8090'
+    enabled: true
+    type: default
+    description: HTTP origin of the server started with npm start. Change this if SSE_PORT in .env changes.

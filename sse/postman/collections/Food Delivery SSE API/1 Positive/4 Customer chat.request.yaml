@@ -1,0 +1,29 @@
+$kind: http-request
+name: 'Customer chat'
+description: 'POST /orders/{{orderId}}/messages as customer 2. HTTP 201.'
+method: POST
+url: '{{sseUrl}}/orders/{{orderId}}/messages'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "role": "customer",
+      "participantId": 2,
+      "text": "Hi! Is my order on its way?"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 201', () => {
+          pm.response.to.have.status(201);
+      });
+      const body = pm.response.json();
+      pm.test('senderId is 2 and the text is stored', () => {
+          pm.expect(body.message.senderId).to.eql(2);
+          pm.expect(body.message.text).to.eql('Hi! Is my order on its way?');
+      });
+order: 4000
