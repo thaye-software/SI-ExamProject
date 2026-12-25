@@ -1,0 +1,26 @@
+$kind: websocket-request
+name: 'Script tag in order item'
+description: 'Expects INVALID_REQUEST. The item is a script tag that calls alert (scriptTag in the folder script). Free-text fields must not contain HTML markup, so stored XSS is refused. No order is written.'
+url: '{{websocketsUrl}}'
+messages:
+  - name: placeOrder
+    type: json
+    payload: |-
+      {
+        "type": "placeOrder",
+        "requestId": "s3",
+        "customerId": 2,
+        "items": ["{{scriptTagJson}}"],
+        "deliveryAddress": "Istedgade 18"
+      }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const frames = (pm.response && pm.response.messages ? pm.response.messages.all() : []).map((entry) => typeof entry.data === 'string' ? JSON.parse(entry.data) : entry.data);
+      const reply = frames[0] || {};
+      pm.test('type is error and code is INVALID_REQUEST', () => {
+          pm.expect(reply.type).to.eql('error');
+          pm.expect(reply.code).to.eql('INVALID_REQUEST');
+      });
+order: 3000

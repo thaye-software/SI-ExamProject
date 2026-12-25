@@ -1,0 +1,39 @@
+$kind: websocket-request
+name: 'SQL injection in delivery address'
+description: 'Expects placeOrderResult. The address is followed by a statement that drops the order table (sqlAddress in the folder script). Prisma sends every value as a query parameter, so it is stored as plain text. A later PlaceOrder still succeeds. Creates an order.'
+url: '{{websocketsUrl}}'
+messages:
+  - name: placeOrder
+    type: json
+    payload: |-
+      {
+        "type": "placeOrder",
+        "requestId": "s1",
+        "customerId": 2,
+        "items": ["Salmon nigiri"],
+        "deliveryAddress": "{{sqlAddressJson}}"
+      }
+  - name: placeOrderAgain
+    type: json
+    payload: |-
+      {
+        "type": "placeOrder",
+        "requestId": "s1b",
+        "customerId": 2,
+        "items": ["Miso soup"],
+        "deliveryAddress": "Istedgade 18, 1650 København V"
+      }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const frames = (pm.response && pm.response.messages ? pm.response.messages.all() : []).map((entry) => typeof entry.data === 'string' ? JSON.parse(entry.data) : entry.data);
+      const first = frames.find((frame) => frame && frame.requestId === 's1') || frames[0] || {};
+      pm.test('the SQL is stored as plain text', () => {
+          pm.expect(first.type).to.eql('placeOrderResult');
+          pm.expect(first.order.deliveryAddress).to.eql(pm.variables.get('sqlAddress'));
+      });
+      pm.test('a later PlaceOrder still succeeds', () => {
+          pm.expect(frames.some((frame) => frame && frame.type === 'placeOrderResult' && frame.requestId === 's1b')).to.eql(true);
+      });
+order: 1000

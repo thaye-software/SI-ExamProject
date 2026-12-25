@@ -1,0 +1,16 @@
+$kind: http-request
+name: 'GET /ws without upgrade'
+description: 'HTTP request, not a WebSocket request. Expects HTTP 426 and the hint Connect with WebSocket to /ws.'
+method: GET
+url: '{{websocketsHttpUrl}}/ws'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 426', () => {
+          pm.response.to.have.status(426);
+      });
+      pm.test('body is the WebSocket hint', () => {
+          pm.expect(pm.response.text()).to.include('Connect with WebSocket to /ws');
+      });
+order: 13000

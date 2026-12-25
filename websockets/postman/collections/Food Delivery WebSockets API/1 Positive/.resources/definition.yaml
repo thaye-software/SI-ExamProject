@@ -1,0 +1,4 @@
+$kind: collection
+name: '1 Positive'
+description: 'Place an order, then chat about it as the customer and as the courier. Open Customer chat and Courier chat together to see a message cross from one socket to the other.'
+order: 1000

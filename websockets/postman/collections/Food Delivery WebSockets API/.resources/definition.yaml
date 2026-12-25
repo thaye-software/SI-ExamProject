@@ -1,0 +1,48 @@
+$kind: collection
+name: Food Delivery WebSockets API
+description: |-
+  Positive and negative tests for the food delivery WebSockets API (websockets/ in this repository):
+  PlaceOrder (unary-style) and Chat (bidirectional) as JSON frames on ws://localhost:8081/ws.
+
+  Start Postgres, migrate, seed and start the server first (see websockets/README.md).
+
+  "1 Positive" places a new order, then chats on that order, so it can run again without reseeding.
+  "2 Negative" uses seed order 1 (customer 1, courier 1) and does not change it, except that a refused call writes nothing.
+  "3 Security" writes one short-lived order for the SQL-address case. The other security calls write nothing.
+
+  A WebSocket collection cannot be exported from Postman. Open this folder in the Postman app.
+  postman/screenshots.pdf is the exported suite. The Postman CLI cannot drive WebSocket requests.
+variables:
+  - key: orderId
+    value: ''
+    description: Set by "Place order"
+  - key: courierId
+    value: ''
+    description: Set by "Place order"; the courier the server assigned
+  - key: missingId
+    value: '999999'
+    description: An id that is not in the seed
+  - key: sqlAddress
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs
+  - key: sqlAddressJson
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs
+  - key: sqlOrderId
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs
+  - key: sqlOrderIdJson
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs
+  - key: scriptTag
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs
+  - key: scriptTagJson
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs
+  - key: imgOnerror
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs
+  - key: imgOnerrorJson
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs

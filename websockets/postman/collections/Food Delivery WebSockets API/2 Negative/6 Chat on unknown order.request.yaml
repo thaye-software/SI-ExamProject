@@ -1,0 +1,25 @@
+$kind: websocket-request
+name: 'Chat on unknown order'
+description: 'Expects ORDER_NOT_FOUND. joinChat with orderId missingId.'
+url: '{{websocketsUrl}}'
+messages:
+  - name: joinChat
+    type: json
+    payload: |-
+      {
+        "type": "joinChat",
+        "orderId": {{missingId}},
+        "role": "customer",
+        "participantId": 1
+      }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const frames = (pm.response && pm.response.messages ? pm.response.messages.all() : []).map((entry) => typeof entry.data === 'string' ? JSON.parse(entry.data) : entry.data);
+      const reply = frames[0] || {};
+      pm.test('type is error and code is ORDER_NOT_FOUND', () => {
+          pm.expect(reply.type).to.eql('error');
+          pm.expect(reply.code).to.eql('ORDER_NOT_FOUND');
+      });
+order: 6000

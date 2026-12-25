@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+src/generated
+database/generated
+postman
+tests
+Dockerfile
+compose.yaml
+README.md

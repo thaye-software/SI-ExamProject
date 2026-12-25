@@ -1,0 +1,30 @@
+$kind: http-request
+name: 'Call from a web page'
+description: 'Expects HTTP 403 with BROWSER_CALL_REJECTED. Sends the Origin and Sec-Fetch-Site headers a browser adds. The handshake does not happen, so there is no 101 Switching Protocols.'
+method: GET
+url: '{{websocketsHttpUrl}}/ws'
+headers:
+  - key: Origin
+    value: 'https://evil.example'
+  - key: Sec-Fetch-Site
+    value: 'cross-site'
+  - key: Upgrade
+    value: websocket
+  - key: Connection
+    value: Upgrade
+  - key: Sec-WebSocket-Key
+    value: dGhlIHNhbXBsZSBub25jZQ==
+  - key: Sec-WebSocket-Version
+    value: '13'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 403', () => {
+          pm.response.to.have.status(403);
+      });
+      const body = pm.response.json();
+      pm.test('fails with BROWSER_CALL_REJECTED', () => {
+          pm.expect(body.code).to.eql('BROWSER_CALL_REJECTED');
+      });
+order: 5000

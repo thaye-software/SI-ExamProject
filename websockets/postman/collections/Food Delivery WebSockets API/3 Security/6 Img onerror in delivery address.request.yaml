@@ -1,0 +1,26 @@
+$kind: websocket-request
+name: 'Img onerror in delivery address'
+description: 'Expects INVALID_REQUEST. The address is an img tag whose onerror handler calls alert (imgOnerror in the folder script). No order is written.'
+url: '{{websocketsUrl}}'
+messages:
+  - name: placeOrder
+    type: json
+    payload: |-
+      {
+        "type": "placeOrder",
+        "requestId": "s6",
+        "customerId": 2,
+        "items": ["Salmon nigiri"],
+        "deliveryAddress": "{{imgOnerrorJson}}"
+      }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const frames = (pm.response && pm.response.messages ? pm.response.messages.all() : []).map((entry) => typeof entry.data === 'string' ? JSON.parse(entry.data) : entry.data);
+      const reply = frames[0] || {};
+      pm.test('type is error and code is INVALID_REQUEST', () => {
+          pm.expect(reply.type).to.eql('error');
+          pm.expect(reply.code).to.eql('INVALID_REQUEST');
+      });
+order: 6000
