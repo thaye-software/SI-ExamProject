@@ -23,21 +23,29 @@ test('live REST API satisfies the positive, negative and security flows', async 
     assert.equal((await fetch('http://localhost:3000/documentation/')).status, 200);
     assert.equal((await fetch('http://localhost:3000/openapi.yaml')).status, 200);
 
-    const login = await call('/auth/login', {
+    const login = await call('/auth/tokens', {
         method: 'POST',
         ...json({ username: 'alice', password: 'football-alice' }),
     });
     assert.equal(login.response.status, 200);
     assert.equal(login.body.token_type, 'Bearer');
+    assert.equal(typeof login.body.tokenId, 'string');
+    assert.equal(login.body._links.self.href, `/api/v1/auth/tokens/${login.body.tokenId}`);
+    assert.equal(login.body._links.delete.method, 'DELETE');
     const accessToken = login.body.access_token;
     const refreshToken = login.body.refresh_token;
+    const tokenId = login.body.tokenId;
     const auth = { authorization: `Bearer ${accessToken}` };
 
     // Remove a stale fixture-5 draft if a previous interrupted run created one.
     const currentReports = await call('/match-reports?page=1&size=50', { headers: auth });
     assert.equal(currentReports.response.status, 200);
     const stale = currentReports.body._embedded.matchReports.find((report) => report.fixture.id === 5 && report.status === 'draft');
-    if (stale) assert.equal((await call(`/match-reports/${stale.id}`, { method: 'DELETE', headers: auth })).response.status, 204);
+    if (stale) {
+        const staleDelete = await call(`/match-reports/${stale.id}`, { method: 'DELETE', headers: auth });
+        assert.equal(staleDelete.response.status, 200);
+        assert.equal(staleDelete.body._links.fixture.href, '/api/v1/fixtures/5');
+    }
 
     const clubs = await call('/clubs?q=K%C3%B8benhavn&page=1&size=1');
     assert.equal(clubs.response.status, 200);
@@ -70,7 +78,10 @@ test('live REST API satisfies the positive, negative and security flows', async 
     });
     assert.equal(replaced.response.status, 200);
     assert.equal(replaced.body.awayScore, 1);
-    assert.equal((await call(`/match-reports/${created.body.id}`, { method: 'DELETE', headers: auth })).response.status, 204);
+    const deleted = await call(`/match-reports/${created.body.id}`, { method: 'DELETE', headers: auth });
+    assert.equal(deleted.response.status, 200);
+    assert.equal(deleted.body._links.collection.href, '/api/v1/match-reports?page=1&size=10');
+    assert.equal(deleted.body._links.fixture.href, '/api/v1/fixtures/5');
 
     assert.equal((await call('/clubs?page=0&size=51')).response.status, 400);
     assert.equal((await call('/fixtures/99999')).response.status, 404);
@@ -97,11 +108,13 @@ test('live REST API satisfies the positive, negative and security flows', async 
     );
     assert.equal((await call('/clubs?page=1&size=10', { headers: { origin: 'https://evil.example' } })).response.status, 403);
 
-    const logout = await call('/auth/logout', {
-        method: 'POST',
+    const logout = await call(`/auth/tokens/${encodeURIComponent(tokenId)}`, {
+        method: 'DELETE',
         ...json({ refreshToken }, accessToken),
     });
-    assert.equal(logout.response.status, 204);
+    assert.equal(logout.response.status, 200);
+    assert.equal(logout.body._links.tokens.href, '/api/v1/auth/tokens');
+    assert.equal(logout.body._links.tokens.method, 'POST');
     const revoked = await call('/match-reports?page=1&size=10', { headers: auth });
     assert.equal(revoked.response.status, 401);
     assert.match(revoked.body.detail, /revoked/i);

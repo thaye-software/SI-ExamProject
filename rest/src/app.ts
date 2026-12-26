@@ -48,8 +48,16 @@ export async function buildApp({ db, authService, tokenVerifier }: AppDependenci
 
     // Requiring JSON prevents form submissions from being used to invoke a
     // state-changing endpoint, and ensures Fastify parses one expected format.
+    // Match-report DELETE has no body; token DELETE requires JSON only when a
+    // refresh token is supplied.
     app.addHook('preValidation', async (request) => {
-        if (!request.url.startsWith('/api/v1/') || !['POST', 'PUT', 'PATCH'].includes(request.method)) return;
+        if (!request.url.startsWith('/api/v1/')) return;
+        const mutatingWithBody = ['POST', 'PUT', 'PATCH'].includes(request.method);
+        const deleteWithBody =
+            request.method === 'DELETE' &&
+            ((typeof request.headers['content-length'] === 'string' && request.headers['content-length'] !== '0') ||
+                request.headers['transfer-encoding'] != null);
+        if (!mutatingWithBody && !deleteWithBody) return;
         const contentType = request.headers['content-type']?.split(';', 1)[0]?.trim().toLowerCase();
         if (contentType !== 'application/json') {
             throw new ApiError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Unsupported media type', 'Content-Type must be application/json');
@@ -77,7 +85,7 @@ export async function buildApp({ db, authService, tokenVerifier }: AppDependenci
             clubs: { href: '/api/v1/clubs?page=1&size=10' },
             fixtures: { href: '/api/v1/fixtures?page=1&size=10' },
             matchReports: { href: '/api/v1/match-reports?page=1&size=10' },
-            login: { href: '/api/v1/auth/login', method: 'POST' },
+            tokens: { href: '/api/v1/auth/tokens', method: 'POST' },
             documentation: { href: '/documentation/' },
         },
     }));

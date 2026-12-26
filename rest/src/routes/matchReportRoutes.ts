@@ -3,7 +3,7 @@ import type { Prisma, ReportStatus } from '../../database/generated/prisma/clien
 import type { Database } from '../../database/connection.js';
 import { authenticationHook, requireAuth } from '../auth/authPlugin.js';
 import type { TokenVerifier } from '../auth/tokenVerifier.js';
-import { matchReportRepresentation } from '../representations.js';
+import { deletedMatchReportRepresentation, matchReportRepresentation } from '../representations.js';
 import { badRequest, conflict, forbidden, notFound } from '../shared/errors.js';
 import { pagedCollection } from '../shared/hateoas.js';
 import { objectBody, pagination, parseId, text } from '../shared/validation.js';
@@ -146,6 +146,7 @@ export function registerMatchReportRoutes(app: FastifyInstance, db: Database, ve
         const { report } = await existingVisibleReport(id, request, db);
         if (report.status !== 'DRAFT') throw conflict('A submitted match report cannot be deleted');
         await db.matchReport.delete({ where: { id } });
-        return reply.code(204).send();
+        reply.header('Cache-Control', 'no-store');
+        return deletedMatchReportRepresentation(report.fixtureId);
     });
 }

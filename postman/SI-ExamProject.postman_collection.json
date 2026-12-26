@@ -26,14 +26,14 @@
                   "mode": "raw",
                   "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"football-alice\"\n}"
                 },
-                "url": "{{baseUrl}}/auth/login"
+                "url": "{{baseUrl}}/auth/tokens"
               },
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test('200 and OAuth2 tokens returned', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.token_type).to.eql('Bearer'); pm.expect(json.access_token).to.be.a('string'); pm.expect(json.refresh_token).to.be.a('string'); pm.collectionVariables.set('accessToken', json.access_token); pm.collectionVariables.set('refreshToken', json.refresh_token); });",
+                      "pm.test('200 and OAuth2 tokens returned', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.token_type).to.eql('Bearer'); pm.expect(json.access_token).to.be.a('string'); pm.expect(json.refresh_token).to.be.a('string'); pm.expect(json.tokenId).to.be.a('string'); pm.expect(json._links.self.href).to.eql('/api/v1/auth/tokens/' + json.tokenId); pm.expect(json._links.delete.method).to.eql('DELETE'); pm.expect(json._links.matchReports.href).to.include('/api/v1/match-reports'); pm.collectionVariables.set('accessToken', json.access_token); pm.collectionVariables.set('refreshToken', json.refresh_token); pm.collectionVariables.set('tokenId', json.tokenId); });",
                       "pm.test('Token response is not cacheable', function () { pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'); });"
                     ]
                   }
@@ -233,7 +233,7 @@
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test('204 with no body', function () { pm.response.to.have.status(204); pm.expect(pm.response.text()).to.eql(''); });"
+                      "pm.test('200 with collection and fixture links', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json._links.collection.href).to.include('/api/v1/match-reports'); pm.expect(json._links.fixture.href).to.eql('/api/v1/fixtures/5'); });"
                     ]
                   }
                 }
@@ -258,7 +258,7 @@
                   "mode": "raw",
                   "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"wrong-password\"\n}"
                 },
-                "url": "{{baseUrl}}/auth/login"
+                "url": "{{baseUrl}}/auth/tokens"
               },
               "event": [
                 {
@@ -460,7 +460,7 @@
             {
               "name": "1 Logout and blacklist JWT",
               "request": {
-                "method": "POST",
+                "method": "DELETE",
                 "header": [
                   {
                     "key": "Authorization",
@@ -475,14 +475,14 @@
                   "mode": "raw",
                   "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
                 },
-                "url": "{{baseUrl}}/auth/logout"
+                "url": "{{baseUrl}}/auth/tokens/{{tokenId}}"
               },
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test('204 logout', function () { pm.response.to.have.status(204); });"
+                      "pm.test('200 logout with next links', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json._links.tokens.href).to.eql('/api/v1/auth/tokens'); pm.expect(json._links.tokens.method).to.eql('POST'); pm.expect(json._links.clubs.href).to.include('/api/v1/clubs'); });"
                     ]
                   }
                 }
@@ -7136,6 +7136,10 @@
     },
     {
       "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "tokenId",
       "value": ""
     },
     {

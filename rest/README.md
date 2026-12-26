@@ -47,9 +47,9 @@ All API routes start with `/api/v1`.
 | `GET` | `/match-reports/{id}` | Bearer | Retrieve one visible report |
 | `POST` | `/match-reports` | Bearer | Create a draft for a completed fixture |
 | `PUT` | `/match-reports/{id}` | Bearer | Completely replace a draft; may submit it |
-| `DELETE` | `/match-reports/{id}` | Bearer | Delete a draft |
-| `POST` | `/auth/login` | Public | Obtain OAuth2 access and refresh tokens |
-| `POST` | `/auth/logout` | Bearer | Revoke refresh token and blacklist access JWT |
+| `DELETE` | `/match-reports/{id}` | Bearer | Delete a draft and return collection/fixture links |
+| `POST` | `/auth/tokens` | Public | Create an OAuth2 token resource |
+| `DELETE` | `/auth/tokens/{tokenId}` | Bearer | Delete the token resource, revoke the refresh token, and blacklist the access JWT |
 
 Collection endpoints return a paged representation with navigation links:
 
@@ -66,7 +66,7 @@ Collection endpoints return a paged representation with navigation links:
 }
 ```
 
-HATEOAS is contextual. A draft report has `update` and `delete` links. A submitted report omits them because those transitions are no longer legal. A completed fixture without a report links to the collection with `createMatchReport`; a fixture with a report links to that report.
+HATEOAS is contextual. A draft report has `update` and `delete` links. A submitted report omits them because those transitions are no longer legal. A completed fixture without a report links to the collection with `createMatchReport`; a fixture with a report links to that report. Creating a token returns `self`, `delete`, and `matchReports` links. Deleting a token or a draft report returns the next public or collection links.
 
 ## OAuth2, JWT and logout
 
@@ -77,11 +77,11 @@ The OAuth2 participants are:
 - Authorization server: Keycloak on port 8080.
 - Resource server: this REST API on port 3000.
 
-The login endpoint proxies Keycloak's OAuth2 password grant. This is convenient for a non-browser Postman collection but is a legacy grant. The exported Keycloak client also enables Authorization Code, and a production browser or mobile client should use Authorization Code with PKCE.
+`POST /auth/tokens` proxies Keycloak's OAuth2 password grant and returns the issued tokens plus `tokenId`, the access JWT `jti`. This is convenient for a non-browser Postman collection but is a legacy grant. The exported Keycloak client also enables Authorization Code, and a production browser or mobile client should use Authorization Code with PKCE.
 
 Keycloak signs the JWT with RS256. The resource server retrieves Keycloak's public keys from its JWKS endpoint and verifies signature, issuer, audience, expiry, subject, and JWT ID. The API does not store client state between calls, so resource requests remain stateless.
 
-Logout stores `revoked:<jti>` in Redis, not PostgreSQL, and sets its TTL to the JWT's remaining lifetime. Every authenticated request checks Redis after cryptographic validation. Supplying the refresh token on logout also ends the Keycloak session.
+`DELETE /auth/tokens/{tokenId}` stores `revoked:<jti>` in Redis, not PostgreSQL, and sets its TTL to the JWT's remaining lifetime. The path `tokenId` must match the bearer token's `jti`. Every authenticated request checks Redis after cryptographic validation. Supplying the refresh token on logout also ends the Keycloak session.
 
 Local users:
 
@@ -109,7 +109,7 @@ Import both files from [`postman`](postman):
 
 Select **Football League Local** and run folders in order:
 
-1. **Positive** logs in, exercises collection and item retrieval, creates/replaces/deletes a draft, and leaves the database reusable.
+1. **Positive** creates a token, exercises collection and item retrieval, creates/replaces/deletes a draft, and leaves the database reusable.
 2. **Negative** checks wrong credentials, invalid pagination, unknown IDs, missing auth, ownership, and lifecycle conflicts.
 3. **Security** checks SQL injection, stored XSS, and CSRF.
 4. **Logout** blacklists the JWT and proves that the same signed token immediately receives 401.
@@ -150,7 +150,7 @@ npm run test:postman
 |---|---|---|
 | Client → REST API | `openapi.yaml`, `src/routes/` | HTTP and JSON under the versioned `/api/v1` path |
 | Routes → PostgreSQL | `database/`, `src/routes/` | Prisma validates the data model and sends parameterised queries |
-| Login/logout → Keycloak | `src/auth/authService.ts` | OAuth2 token and end-session endpoints |
+| Token create/delete → Keycloak | `src/auth/authService.ts` | OAuth2 token and end-session endpoints |
 | JWT → Keycloak keys | `src/auth/tokenVerifier.ts` | JOSE verifies RS256 tokens with Keycloak's JWKS |
 | Authentication → Redis | `src/auth/revocationStore.ts` | Revoked JWT IDs are stored with an expiry-based TTL |
 | OpenAPI → Swagger UI | `openapi.yaml`, `src/app.ts` | Fastify serves the static contract and documentation interface |
