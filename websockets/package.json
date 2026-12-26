@@ -1,0 +1,41 @@
+{
+  "name": "food-delivery-websockets-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "prisma generate",
+    "postinstall": "npm run generate",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:migrate": "prisma migrate dev",
+    "db:reset": "prisma migrate reset --force",
+    "db:seed": "prisma db seed",
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/validation.test.ts tests/browserCallGuard.test.ts tests/messages.test.ts tests/orderService.test.ts tests/chatService.test.ts tests/inMemoryChatRoom.test.ts tests/protocol.test.ts",
+    "test:integration": "node --import tsx --test tests/prismaRepositories.integration.test.ts tests/liveApi.integration.test.ts",
+    "build:postman": "tsx ../postman/buildCollection.ts",
+    "up": "docker compose up -d --build --wait",
+    "down": "docker compose down",
+    "logs": "docker compose logs -f api"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/ws": "^8.18.1",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true
+  }
+}

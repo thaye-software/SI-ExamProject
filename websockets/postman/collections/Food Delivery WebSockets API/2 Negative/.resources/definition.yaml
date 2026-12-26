@@ -1,0 +1,4 @@
+$kind: collection
+name: '2 Negative'
+description: 'Every request fails with a JSON error frame. Seed order 1 is unchanged.'
+order: 2000

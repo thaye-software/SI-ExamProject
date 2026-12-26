@@ -1,0 +1,23 @@
+$kind: websocket-request
+name: 'Chat without join'
+description: 'Expects INVALID_REQUEST. chatMessage on a fresh socket, before joinChat.'
+url: '{{websocketsUrl}}'
+messages:
+  - name: chatMessage
+    type: json
+    payload: |-
+      {
+        "type": "chatMessage",
+        "text": "Hello?"
+      }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const frames = (pm.response && pm.response.messages ? pm.response.messages.all() : []).map((entry) => typeof entry.data === 'string' ? JSON.parse(entry.data) : entry.data);
+      const reply = frames[0] || {};
+      pm.test('type is error and code is INVALID_REQUEST', () => {
+          pm.expect(reply.type).to.eql('error');
+          pm.expect(reply.code).to.eql('INVALID_REQUEST');
+      });
+order: 5000

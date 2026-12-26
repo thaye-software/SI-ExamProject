@@ -1,0 +1,15 @@
+$kind: http-request
+name: 'GET an unknown path'
+method: GET
+url: '{{sseUrl}}/'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 404', () => {
+          pm.response.to.have.status(404);
+      });
+      pm.test('code is NOT_FOUND', () => {
+          pm.expect(pm.response.json().code).to.eql('NOT_FOUND');
+      });
+order: 16000

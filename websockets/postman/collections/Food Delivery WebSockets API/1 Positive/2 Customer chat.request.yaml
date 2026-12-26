@@ -1,0 +1,33 @@
+$kind: websocket-request
+name: 'Customer chat'
+description: 'Connect, send joinChat for the order placed above as customer 2, expect chatHistory, then send "Hi! Is my order on its way?" and expect a chatMessage whose senderId is 2. Open Courier chat at the same time to see the message on the other socket.'
+url: '{{websocketsUrl}}'
+messages:
+  - name: joinChat
+    type: json
+    payload: |-
+      {
+        "type": "joinChat",
+        "orderId": {{orderId}},
+        "role": "customer",
+        "participantId": 2
+      }
+  - name: chatMessage
+    type: json
+    payload: |-
+      {
+        "type": "chatMessage",
+        "text": "Hi! Is my order on its way?"
+      }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const frames = (pm.response && pm.response.messages ? pm.response.messages.all() : []).map((entry) => typeof entry.data === 'string' ? JSON.parse(entry.data) : entry.data);
+      pm.test('the chat history is received', () => {
+          pm.expect(frames.some((frame) => frame && frame.type === 'chatHistory')).to.eql(true);
+      });
+      pm.test('the customer message is echoed', () => {
+          pm.expect(frames.some((frame) => frame && frame.type === 'chatMessage' && frame.message && frame.message.text === 'Hi! Is my order on its way?' && frame.message.senderId === 2)).to.eql(true);
+      });
+order: 2000

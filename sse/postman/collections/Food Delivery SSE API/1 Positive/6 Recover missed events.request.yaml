@@ -1,0 +1,24 @@
+$kind: http-request
+name: 'Recover missed events'
+description: 'GET /orders/{{orderId}}/events with Last-Event-ID from the snapshot. Body contains event: status and event: chat. Cancel the stream after those events.'
+method: GET
+url: '{{sseUrl}}/orders/{{orderId}}/events'
+headers:
+  - key: Accept
+    value: text/event-stream
+  - key: Last-Event-ID
+    value: '{{lastEventId}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const body = pm.response.text();
+      pm.test('replay contains status and chat and skips the snapshot', () => {
+          pm.expect(body).to.include('event: status');
+          pm.expect(body).to.include('event: chat');
+          pm.expect(body).to.not.include('event: snapshot');
+      });
+order: 6000

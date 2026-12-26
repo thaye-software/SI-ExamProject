@@ -1,0 +1,31 @@
+$kind: websocket-request
+name: 'Chat with blank message'
+description: 'Expects INVALID_REQUEST. Join seed order 1 as customer 1, then send blank text. History is unchanged.'
+url: '{{websocketsUrl}}'
+messages:
+  - name: joinChat
+    type: json
+    payload: |-
+      {
+        "type": "joinChat",
+        "orderId": 1,
+        "role": "customer",
+        "participantId": 1
+      }
+  - name: chatMessage
+    type: json
+    payload: |-
+      {
+        "type": "chatMessage",
+        "text": " "
+      }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const frames = (pm.response && pm.response.messages ? pm.response.messages.all() : []).map((entry) => typeof entry.data === 'string' ? JSON.parse(entry.data) : entry.data);
+      pm.test('history arrives, then INVALID_REQUEST', () => {
+          pm.expect(frames.some((frame) => frame && frame.type === 'chatHistory')).to.eql(true);
+          pm.expect(frames.some((frame) => frame && frame.type === 'error' && frame.code === 'INVALID_REQUEST')).to.eql(true);
+      });
+order: 10000

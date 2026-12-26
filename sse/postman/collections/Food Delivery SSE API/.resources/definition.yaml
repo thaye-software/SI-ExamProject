@@ -1,0 +1,53 @@
+$kind: collection
+name: Food Delivery SSE API
+description: |-
+  Positive and negative tests for the food delivery SSE API (sse/ in this repository).
+  Writes are ordinary HTTP. The feed is GET /orders/{id}/events as text/event-stream.
+
+  Start Postgres, migrate, seed and start the server first (see sse/README.md).
+
+  "1 Positive" places a new order, opens its stream, records status and stores chat,
+  so it can run again without reseeding.
+  "2 Negative" uses seed order 1 (customer 1, courier 1, PICKED_UP) and leaves it unchanged,
+  except that a refused call writes nothing.
+  "3 Security" writes one short-lived order for the SQL-address case. The other security calls write nothing.
+
+  Stream requests stay open. Cancel them after the asserted events arrive.
+  postman/screenshots.pdf records the live stream demo.
+variables:
+  - key: orderId
+    value: ''
+    description: Set by "Place order"
+  - key: courierId
+    value: ''
+    description: Set by "Place order"; the courier the server assigned
+  - key: lastEventId
+    value: ''
+    description: Set by "Open event stream" from the snapshot id
+  - key: missingId
+    value: '999999'
+    description: An id that is not in the seed
+  - key: sqlAddress
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs
+  - key: sqlAddressJson
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs
+  - key: sqlOrderId
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs
+  - key: sqlOrderIdJson
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs
+  - key: scriptTag
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs
+  - key: scriptTagJson
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs
+  - key: imgOnerror
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs
+  - key: imgOnerrorJson
+    value: ''
+    description: Set by the "3 Security" folder script when a request runs

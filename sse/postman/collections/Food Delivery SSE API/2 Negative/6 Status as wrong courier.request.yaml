@@ -1,0 +1,26 @@
+$kind: http-request
+name: 'Status as wrong courier'
+description: 'Seed order 1 is assigned to courier 1. Courier 2 is refused.'
+method: POST
+url: '{{sseUrl}}/orders/1/status'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "courierId": 2,
+      "status": "DELIVERED"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 403', () => {
+          pm.response.to.have.status(403);
+      });
+      pm.test('code is NOT_THE_ASSIGNED_COURIER', () => {
+          pm.expect(pm.response.json().code).to.eql('NOT_THE_ASSIGNED_COURIER');
+      });
+order: 6000

@@ -1,0 +1,26 @@
+$kind: http-request
+name: 'Chat as wrong customer'
+method: POST
+url: '{{sseUrl}}/orders/1/messages'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "role": "customer",
+      "participantId": 2,
+      "text": "Hi"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 403', () => {
+          pm.response.to.have.status(403);
+      });
+      pm.test('code is NOT_A_CHAT_PARTICIPANT', () => {
+          pm.expect(pm.response.json().code).to.eql('NOT_A_CHAT_PARTICIPANT');
+      });
+order: 8000

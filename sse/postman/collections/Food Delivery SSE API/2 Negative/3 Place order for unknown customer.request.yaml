@@ -1,0 +1,26 @@
+$kind: http-request
+name: 'Place order for unknown customer'
+method: POST
+url: '{{sseUrl}}/orders'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "customerId": {{missingId}},
+      "items": ["Miso soup"],
+      "deliveryAddress": "Istedgade 18"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 404', () => {
+          pm.response.to.have.status(404);
+      });
+      pm.test('code is CUSTOMER_NOT_FOUND', () => {
+          pm.expect(pm.response.json().code).to.eql('CUSTOMER_NOT_FOUND');
+      });
+order: 3000

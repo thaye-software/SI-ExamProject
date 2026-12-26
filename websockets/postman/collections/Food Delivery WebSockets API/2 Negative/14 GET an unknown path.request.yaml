@@ -1,0 +1,13 @@
+$kind: http-request
+name: 'GET an unknown path'
+description: 'HTTP GET /. Expects HTTP 404.'
+method: GET
+url: '{{websocketsHttpUrl}}/'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 404', () => {
+          pm.response.to.have.status(404);
+      });
+order: 14000

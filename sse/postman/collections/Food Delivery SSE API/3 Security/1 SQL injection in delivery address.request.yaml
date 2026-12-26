@@ -1,0 +1,39 @@
+$kind: http-request
+name: 'SQL injection in delivery address'
+description: 'The address contains SQL. HTTP 201. The address comes back as that exact text. A later PlaceOrder still succeeds.'
+method: POST
+url: '{{sseUrl}}/orders'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "customerId": 2,
+      "items": ["Miso soup"],
+      "deliveryAddress": "{{sqlAddressJson}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 201', () => {
+          pm.response.to.have.status(201);
+      });
+      const body = pm.response.json();
+      pm.test('the address is stored as that exact text', () => {
+          pm.expect(body.order.deliveryAddress).to.eql(pm.variables.get('sqlAddress'));
+      });
+      pm.sendRequest({
+          url: pm.variables.get('sseUrl') + '/orders',
+          method: 'POST',
+          header: { 'Content-Type': 'application/json' },
+          body: { mode: 'raw', raw: JSON.stringify({ customerId: 2, items: ['Miso soup'], deliveryAddress: 'Istedgade 18' }) },
+      }, (error, response) => {
+          pm.test('a later PlaceOrder still succeeds', () => {
+              pm.expect(error).to.eql(null);
+              pm.expect(response.code).to.eql(201);
+          });
+      });
+order: 1000

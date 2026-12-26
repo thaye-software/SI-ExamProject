@@ -1,7 +1,42 @@
 import type { Club, Fixture, MatchReport, Referee } from '../database/generated/prisma/client.js';
+import type { OAuthTokenResponse } from './auth/authService.js';
 import { link } from './shared/hateoas.js';
 
 const API = '/api/v1';
+
+export function tokenRepresentation(tokens: OAuthTokenResponse, tokenId: string): Record<string, unknown> {
+    // Keycloak JWT IDs include a colon, which is valid in a path segment.
+    // Tests and Postman compare the href to the raw tokenId.
+    const tokenPath = `${API}/auth/tokens/${tokenId}`;
+    return {
+        ...tokens,
+        tokenId,
+        _links: {
+            self: link(tokenPath),
+            delete: link(tokenPath, 'DELETE'),
+            matchReports: link(`${API}/match-reports?page=1&size=10`),
+        },
+    };
+}
+
+export function logoutRepresentation(): Record<string, unknown> {
+    return {
+        _links: {
+            tokens: link(`${API}/auth/tokens`, 'POST'),
+            clubs: link(`${API}/clubs?page=1&size=10`),
+            fixtures: link(`${API}/fixtures?page=1&size=10`),
+        },
+    };
+}
+
+export function deletedMatchReportRepresentation(fixtureId: number): Record<string, unknown> {
+    return {
+        _links: {
+            collection: link(`${API}/match-reports?page=1&size=10`),
+            fixture: link(`${API}/fixtures/${fixtureId}`),
+        },
+    };
+}
 
 export function clubRepresentation(club: Club): Record<string, unknown> {
     return {

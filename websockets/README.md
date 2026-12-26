@@ -1,0 +1,198 @@
+# Food delivery WebSockets API
+
+A customer places an order, the server assigns a courier, and customer and courier chat about the delivery. This is the same PlaceOrder and Chat business as the gRPC API, carried as JSON text frames on one WebSocket connection. TypeScript on Node with the `ws` library. Data is stored in PostgreSQL through Prisma, in this API's own database.
+
+| Operation | JSON types | Kind |
+|---|---|---|
+| PlaceOrder | `placeOrder` → `placeOrderResult` or `error` | Unary-style: one request message, one reply, matched by `requestId` |
+| Chat | `joinChat` → `chatHistory`, then `chatMessage` in both directions | Bidirectional: join, history, then messages for the life of the socket |
+
+WebSockets have no IDL. The JSON contract in this README is the contract.
+
+## Handshake
+
+The client opens `GET /ws` with `Upgrade: websocket`. The server answers `HTTP/1.1 101 Switching Protocols`. After that, either side can send a JSON text frame at any time. No cookie is read or set.
+
+Every 15 seconds the server sends an RFC 6455 ping on each open socket. The `ws` library answers a client ping with a pong. Application chat lines stay JSON text frames. A binary frame is refused with `INVALID_REQUEST` and close code 1003. The protocol itself can carry images and video as binary; this API's contract is JSON.
+
+`ws://` on port 8081 is this API. The lecture default ports are 80 for `ws://` and 443 for `wss://`.
+
+## Ports
+
+The ports are set in a `.env` file in this folder. Create it from the example:
+
+```bash
+cd websockets
+cp .env.example .env
+```
+
+| Variable | Default | Used for |
+|---|---|---|
+| `WEBSOCKETS_PORT` | `8081` | The API on `ws://localhost:8081/ws` |
+| `POSTGRES_PORT` | `5435` | PostgreSQL on `localhost` |
+
+If you change `WEBSOCKETS_PORT`, also change `websocketsUrl` and `websocketsHttpUrl` in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml).
+
+This database is not the gRPC shards on 5440–5443. Port 8080 stays with Keycloak. Port 8090 stays with SSE. Other APIs in this repo:
+
+| API | Listen | Postgres |
+|---|---|---|
+| REST | 3000 | 5434 (Redis 6380, Keycloak 8080) |
+| GraphQL | 4000 | 5433 |
+| gRPC | 50051 | 5440, 5441, 5442, warehouse 5443 |
+| SOAP | 8000 | 5434 |
+| WebSockets | 8081 | 5435 |
+| SSE | 8090 | 5436 |
+
+## Run it with Docker
+
+```bash
+cd websockets
+npm run up
+```
+
+This starts PostgreSQL and the API on `ws://localhost:8081/ws`. On every start the API applies pending migrations and seeds the test data below if the database is empty. Stop it with `npm run down`, or `docker compose down -v` to also delete the data.
+
+## Run it locally
+
+With Node 22 or later, and only PostgreSQL in Docker:
+
+```bash
+cd websockets
+copy .env.example .env
+npm install
+npm run db:up
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+On bash, use `cp .env.example .env` instead of `copy`.
+
+`order` is a reserved word, so query it as `"order"`. Database, user and password are all `fooddelivery`.
+
+## Automated tests
+
+```bash
+npm test
+```
+
+`npm test` runs unit and protocol tests with fake repositories. It needs no Docker and no Postgres. Protocol tests listen on port 0 and open sockets with the `ws` client, which sends no Origin header.
+
+```bash
+npm run db:up
+npm run db:migrate
+npm run db:seed
+npm run test:integration
+```
+
+`npm run test:integration` talks to this API's PostgreSQL through the Prisma repositories and the real composition root.
+
+## Postman
+
+The collection is in [postman/collections/Food Delivery WebSockets API](postman/collections/Food%20Delivery%20WebSockets%20API), with the `Food Delivery WebSockets Local` environment in [postman/environments](postman/environments). Open the collection in the Postman app. A WebSocket collection cannot be exported from Postman, and the Postman CLI cannot drive WebSocket requests, so [postman/screenshots.pdf](postman/screenshots.pdf) is the exported suite.
+
+- **1 Positive:** Place order saves `orderId` and `courierId`. Then Customer chat and Courier chat join that order. The collection can run again without reseeding.
+- **2 Negative:** 14 requests. Chat tests use seed order 1 (customer 1, courier 1).
+- **3 Security:** SQL injection, XSS and CSRF. Attack strings are base64-encoded in the folder script, because Postman's cloud firewall refuses them in plain text.
+
+### How to demo Chat
+
+1. Run **Place order**.
+2. Open **Customer chat** and **Courier chat** as two connections.
+3. Send from one. The `chatMessage` frame appears on both sockets.
+
+A single Postman request owns one socket, so the automated request asserts the sender's own echo. The oral demo keeps both sockets open.
+
+## Test data
+
+| Id | Seeded as |
+|---|---|
+| Customers 1–6 | Emma Jensen, Lucas Nielsen, Ida Christensen, Noah Andersen, Clara Sørensen, William Rasmussen |
+| Couriers 1–2 | Sofie Hansen, Mads Larsen |
+| Order 1 | Customer 1, courier 1, Margherita pizza and Tiramisu, Jagtvej 69, with two chat messages. Negative chat tests use this order |
+| Order 2 | Customer 5, courier 2, Pad thai, Nørrebrogade 120 |
+| Order 3 | Customer 2, courier 1, Falafel wrap and Lemonade, Istedgade 18 |
+
+Positive Place order creates a new order and does not delete it.
+
+## Errors
+
+Every failure after the handshake is a JSON text frame. The socket stays open unless the failure is a refused handshake or a binary frame. Error messages name the field. They never echo the raw input.
+
+| Code | When | gRPC counterpart |
+|---|---|---|
+| `INVALID_REQUEST` | Missing, blank, wrong type, too long, HTML markup, control characters, unknown type, invalid JSON, chatMessage before join | `INVALID_ARGUMENT` |
+| `CUSTOMER_NOT_FOUND` | PlaceOrder customerId does not exist | `NOT_FOUND` |
+| `ORDER_NOT_FOUND` | joinChat orderId does not exist | `NOT_FOUND` |
+| `NOT_A_CHAT_PARTICIPANT` | Join as a customer or courier who is not on that order | `PERMISSION_DENIED` |
+| `NO_COURIER_AVAILABLE` | PlaceOrder and the courier table is empty | `FAILED_PRECONDITION` |
+| `INTERNAL` | Anything unexpected. Logged, not described to the client | `INTERNAL` |
+| `BROWSER_CALL_REJECTED` | Handshake carried Origin or Sec-Fetch-Site (HTTP 403) | CSRF refusal |
+
+`GET /ws` without Upgrade is HTTP 426. Any other path is HTTP 404. Both reply `Connect with WebSocket to /ws.`
+
+## Security
+
+**SQL injection.** Repositories use the Prisma client. Request values are query parameters. A delivery address that contains SQL is stored and returned as data. An id must be a positive integer, so `1 OR 1=1` is `INVALID_REQUEST` and never becomes a query. See [src/order/prismaOrderRepository.ts](src/order/prismaOrderRepository.ts) and [src/chat/prismaChatRepository.ts](src/chat/prismaChatRepository.ts).
+
+**XSS.** Free-text fields reject HTML markup and control characters in [src/shared/validation.ts](src/shared/validation.ts), the same rule as GraphQL and gRPC. `<script>` is never stored. `Sushi <3` is stored. Error messages name the field, never the value.
+
+**CSRF.** No cookie and no session, so a browser has no credential to attach. [src/server.ts](src/server.ts) and [src/shared/browserCallGuard.ts](src/shared/browserCallGuard.ts) refuse a handshake that carries Origin or Sec-Fetch-Site with HTTP 403 and `BROWSER_CALL_REJECTED`, before 101 Switching Protocols. The server sends no Access-Control-Allow-Origin. The lecture client is a browser page; this exam API keeps the same CSRF rule as GraphQL and gRPC, so the live demo uses Postman.
+
+## Code layout
+
+| Path | Contents |
+|---|---|
+| `src/<domain>/` | Types, repository interfaces, Prisma repositories; order and chat also have a service and handler |
+| [src/server.ts](src/server.ts) | Composition root, HTTP upgrade, CSRF guard, ping timer |
+| [src/shared/](src/shared) | Validation, errors, JSON messages, browser-call guard |
+| [database/](database) | Prisma schema, migration, seed and connection |
+| [tests/](tests) | `node:test` unit, protocol and integration tests |
+
+## Comparison with gRPC
+
+**Unary PlaceOrder.** gRPC has `food_delivery.proto`, a generated stub, one request message, one response message, protobuf and status codes. Show `grpc/src/order/orderController.ts` and `orderServiceImpl.ts`. WebSockets send one JSON `placeOrder` frame and one `placeOrderResult` or `error` frame, with `requestId` to match them, and the same `OrderServiceImpl` rules. Show [src/order/orderHandler.ts](src/order/orderHandler.ts) and [src/order/orderServiceImpl.ts](src/order/orderServiceImpl.ts). gRPC has an IDL and a typed unary RPC. WebSockets invent the JSON shape. gRPC is the better service-to-service call. WebSockets keep one connection open.
+
+**Bidirectional Chat.** gRPC Chat is a stream with metadata `order-id` / `role` / `participant-id`, history then messages, `ChatConnection` queue, `InMemoryChatRoom`. Show `grpc/src/chat/chatController.ts` and `chatServiceImpl.ts`. WebSockets send `joinChat`, receive `chatHistory`, then `chatMessage` in both directions on the same socket, with the same `ChatServiceImpl` and the same room. Show [src/chat/chatHandler.ts](src/chat/chatHandler.ts) and [src/chat/chatServiceImpl.ts](src/chat/chatServiceImpl.ts). A WebSocket is already full duplex, so one connection carries join, history and later messages. gRPC adds a schema, status codes, HTTP/2 multiplexing and easier load balancing. WebSockets have no IDL, keep a stateful TCP socket per client, and leave reconnection to the application.
+
+## Polling, long polling, and WebSockets
+
+Show the handshake in [src/server.ts](src/server.ts), then:
+
+| | Constant polling | Long polling | WebSockets |
+|---|---|---|---|
+| Transport | Repeated HTTP requests | Held HTTP request, then a new one | Persistent full-duplex TCP |
+| Direction | Client asks, server answers | Client asks, server answers when ready | Either side can send anytime |
+| Lifetime | Short request/response | Open until data or timeout | Open until closed |
+| Latency | Medium to high | Lower than constant polling | Very low |
+| Fallback | Ordinary HTTP | Ordinary HTTP | May be blocked by proxies |
+
+Constant polling: the client repeatedly sends a new HTTP request. Each transmission can open a new TCP connection, which starts with a 3-way handshake. Most replies say nothing has changed.
+
+Long polling: an architectural pattern, not a protocol. The client opens an HTTP request and leaves it open until the server has something to send, or until a timeout. Then the connection ends and the client opens a new one. Long polling remains the fallback when WebSockets cannot be used.
+
+WebSockets: HTTP Upgrade, 101 Switching Protocols, then one full-duplex TCP connection. Either side can send at any time.
+
+## Browser WebSocket API
+
+The lecture client is a page. This API refuses that browser call, the same way the other exam APIs refuse web pages. The snippet is still the interface the conceptual question asks for. The exam demo uses Postman against the same URL. Ping and pong stay on the protocol layer; the browser API does not expose them as chat messages.
+
+`readyState` is 0 CONNECTING, 1 OPEN, 2 CLOSING, 3 CLOSED. Events are `onopen`, `onmessage`, `onerror` and `onclose`.
+
+```js
+const socket = new WebSocket('ws://localhost:8081/ws');
+socket.addEventListener('open', () => {
+    socket.send(JSON.stringify({
+        type: 'joinChat',
+        orderId: 1,
+        role: 'customer',
+        participantId: 1
+    }));
+});
+socket.addEventListener('message', (event) => {
+    const payload = JSON.parse(event.data);
+});
+socket.addEventListener('close', () => {});
+socket.addEventListener('error', () => {});
+```

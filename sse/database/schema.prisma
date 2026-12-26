@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ChatRole {
+  CUSTOMER
+  COURIER
+}
+
+enum OrderStatus {
+  PREPARING
+  PICKED_UP
+  DELIVERED
+}
+
+enum OrderEventType {
+  ORDER
+  STATUS
+  CHAT
+}
+
+model Customer {
+  id     Int     @id @default(autoincrement())
+  name   String  @db.VarChar(100)
+  orders Order[]
+
+  @@map("customer")
+}
+
+model Courier {
+  id     Int     @id @default(autoincrement())
+  name   String  @db.VarChar(100)
+  orders Order[]
+
+  @@map("courier")
+}
+
+model Order {
+  id              Int           @id @default(autoincrement())
+  customerId      Int           @map("customer_id")
+  courierId       Int           @map("courier_id")
+  items           String[]
+  deliveryAddress String        @map("delivery_address") @db.VarChar(255)
+  status          OrderStatus   @default(PREPARING)
+  createdAt       DateTime      @default(now()) @map("created_at")
+  customer        Customer      @relation(fields: [customerId], references: [id])
+  courier         Courier       @relation(fields: [courierId], references: [id])
+  chatMessages    ChatMessage[]
+  events          OrderEvent[]
+
+  @@index([customerId])
+  @@index([courierId])
+  @@map("order")
+}
+
+model ChatMessage {
+  id       Int      @id @default(autoincrement())
+  orderId  Int      @map("order_id")
+  role     ChatRole
+  senderId Int      @map("sender_id")
+  text     String   @db.VarChar(500)
+  sentAt   DateTime @default(now()) @map("sent_at")
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, sentAt])
+  @@map("chat_message")
+}
+
+model OrderEvent {
+  id        Int            @id @default(autoincrement())
+  orderId   Int            @map("order_id")
+  eventType OrderEventType @map("event_type")
+  payload   Json
+  createdAt DateTime       @default(now()) @map("created_at")
+  order     Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, id])
+  @@map("order_event")
+}

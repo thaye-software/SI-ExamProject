@@ -1,0 +1,26 @@
+$kind: websocket-request
+name: 'Place order for unknown customer'
+description: 'Expects CUSTOMER_NOT_FOUND. customerId is missingId.'
+url: '{{websocketsUrl}}'
+messages:
+  - name: placeOrder
+    type: json
+    payload: |-
+      {
+        "type": "placeOrder",
+        "requestId": "n3",
+        "customerId": {{missingId}},
+        "items": ["Margherita pizza"],
+        "deliveryAddress": "Jagtvej 69, 2200 København N"
+      }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const frames = (pm.response && pm.response.messages ? pm.response.messages.all() : []).map((entry) => typeof entry.data === 'string' ? JSON.parse(entry.data) : entry.data);
+      const reply = frames[0] || {};
+      pm.test('type is error and code is CUSTOMER_NOT_FOUND', () => {
+          pm.expect(reply.type).to.eql('error');
+          pm.expect(reply.code).to.eql('CUSTOMER_NOT_FOUND');
+      });
+order: 3000

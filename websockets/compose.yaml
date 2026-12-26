@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: food-delivery-websockets-postgres
+    environment:
+      POSTGRES_USER: fooddelivery
+      POSTGRES_PASSWORD: fooddelivery
+      POSTGRES_DB: fooddelivery
+    ports:
+      - "${POSTGRES_PORT:-5435}:5432"
+    volumes:
+      - food-delivery-websockets-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fooddelivery -d fooddelivery"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  api:
+    build: .
+    image: food-delivery-websockets
+    container_name: food-delivery-websockets
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://fooddelivery:fooddelivery@postgres:5432/fooddelivery?schema=public
+      WEBSOCKETS_PORT: ${WEBSOCKETS_PORT:-8081}
+    ports:
+      - "${WEBSOCKETS_PORT:-8081}:${WEBSOCKETS_PORT:-8081}"
+    restart: unless-stopped
+
+volumes:
+  food-delivery-websockets-data:

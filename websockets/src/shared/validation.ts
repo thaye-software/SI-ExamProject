@@ -1,0 +1,69 @@
+import { type FieldViolation, ValidationError } from './errors.js';
+
+// XSS protection. A `<` followed by a letter, `/`, `!` or `?` starts an HTML
+// tag, closing tag, comment or processing instruction (`<script>`, `</b>`,
+// `<!--`). Plain uses such as `<3` are still allowed.
+const HTML_MARKUP = /<\s*[a-z!/?]/i;
+
+// Control characters other than tab, line feed and carriage return.
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARACTERS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
+
+const MAX_INT32 = 2_147_483_647;
+const MAX_REQUEST_ID = 64;
+
+export class RequestValidator {
+    private readonly violations: FieldViolation[] = [];
+
+    positiveId(field: string, value: unknown): this {
+        if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0 || value > MAX_INT32) {
+            this.add(field, `must be a positive integer of at most ${MAX_INT32}`);
+        }
+        return this;
+    }
+
+    text(field: string, value: unknown, maxLength: number): this {
+        if (typeof value !== 'string') {
+            this.add(field, 'is required');
+            return this;
+        }
+
+        const trimmed = value.trim();
+        if (trimmed.length === 0) {
+            this.add(field, 'is required');
+        } else if (trimmed.length > maxLength) {
+            this.add(field, `must be at most ${maxLength} characters`);
+        } else if (HTML_MARKUP.test(trimmed)) {
+            this.add(field, 'must not contain HTML markup');
+        } else if (CONTROL_CHARACTERS.test(trimmed)) {
+            this.add(field, 'must not contain control characters');
+        }
+        return this;
+    }
+
+    requestId(value: unknown): this {
+        if (typeof value !== 'string' || value.trim().length === 0) {
+            this.add('requestId', 'is required');
+            return this;
+        }
+        if (value.length > MAX_REQUEST_ID) {
+            this.add('requestId', `must be at most ${MAX_REQUEST_ID} characters`);
+        } else if (HTML_MARKUP.test(value)) {
+            this.add('requestId', 'must not contain HTML markup');
+        } else if (CONTROL_CHARACTERS.test(value)) {
+            this.add('requestId', 'must not contain control characters');
+        }
+        return this;
+    }
+
+    add(field: string, description: string): this {
+        this.violations.push({ field, description });
+        return this;
+    }
+
+    throwIfInvalid(): void {
+        if (this.violations.length > 0) {
+            throw new ValidationError(this.violations);
+        }
+    }
+}

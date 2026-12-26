@@ -1,0 +1,12 @@
+name: Food Delivery WebSockets Local
+values:
+  - key: websocketsUrl
+    value: 'ws://localhost:8081/ws'
+    enabled: true
+    type: default
+    description: WebSocket URL of the server started with npm start. Change this if WEBSOCKETS_PORT in .env changes.
+  - key: websocketsHttpUrl
+    value: 'http://localhost:8081'
+    enabled: true
+    type: default
+    description: HTTP origin of the same server, used by the handshake and path checks.

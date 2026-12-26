@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "SI-ExamProject",
-    "description": "REST, GraphQL, gRPC, and SOAP tests in one collection. Start the server for a folder before running that folder. Each API folder still contains its own working test collection.",
+    "description": "REST, GraphQL, gRPC, SOAP, and SSE tests in one collection. Start the server for a folder before running that folder. Each API folder still contains its own working test collection.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -26,14 +26,14 @@
                   "mode": "raw",
                   "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"football-alice\"\n}"
                 },
-                "url": "{{baseUrl}}/auth/login"
+                "url": "{{baseUrl}}/auth/tokens"
               },
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test('200 and OAuth2 tokens returned', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.token_type).to.eql('Bearer'); pm.expect(json.access_token).to.be.a('string'); pm.expect(json.refresh_token).to.be.a('string'); pm.collectionVariables.set('accessToken', json.access_token); pm.collectionVariables.set('refreshToken', json.refresh_token); });",
+                      "pm.test('200 and OAuth2 tokens returned', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.token_type).to.eql('Bearer'); pm.expect(json.access_token).to.be.a('string'); pm.expect(json.refresh_token).to.be.a('string'); pm.expect(json.tokenId).to.be.a('string'); pm.expect(json._links.self.href).to.eql('/api/v1/auth/tokens/' + json.tokenId); pm.expect(json._links.delete.method).to.eql('DELETE'); pm.expect(json._links.matchReports.href).to.include('/api/v1/match-reports'); pm.collectionVariables.set('accessToken', json.access_token); pm.collectionVariables.set('refreshToken', json.refresh_token); pm.collectionVariables.set('tokenId', json.tokenId); });",
                       "pm.test('Token response is not cacheable', function () { pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'); });"
                     ]
                   }
@@ -233,7 +233,7 @@
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test('204 with no body', function () { pm.response.to.have.status(204); pm.expect(pm.response.text()).to.eql(''); });"
+                      "pm.test('200 with collection and fixture links', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json._links.collection.href).to.include('/api/v1/match-reports'); pm.expect(json._links.fixture.href).to.eql('/api/v1/fixtures/5'); });"
                     ]
                   }
                 }
@@ -258,7 +258,7 @@
                   "mode": "raw",
                   "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"wrong-password\"\n}"
                 },
-                "url": "{{baseUrl}}/auth/login"
+                "url": "{{baseUrl}}/auth/tokens"
               },
               "event": [
                 {
@@ -460,7 +460,7 @@
             {
               "name": "1 Logout and blacklist JWT",
               "request": {
-                "method": "POST",
+                "method": "DELETE",
                 "header": [
                   {
                     "key": "Authorization",
@@ -475,14 +475,14 @@
                   "mode": "raw",
                   "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
                 },
-                "url": "{{baseUrl}}/auth/logout"
+                "url": "{{baseUrl}}/auth/tokens/{{tokenId}}"
               },
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test('204 logout', function () { pm.response.to.have.status(204); });"
+                      "pm.test('200 logout with next links', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json._links.tokens.href).to.eql('/api/v1/auth/tokens'); pm.expect(json._links.tokens.method).to.eql('POST'); pm.expect(json._links.clubs.href).to.include('/api/v1/clubs'); });"
                     ]
                   }
                 }
@@ -6013,6 +6013,1116 @@
         }
       ],
       "description": "Tests for the Guldberg Teknik purchase-order SOAP API (soap/ in this repository).\n\nStart Postgres, migrate, generate the WSDL, seed, and start the server first.\n\ncreateThroughWithdraw creates its own rows and deletes them, so the collection\ncan run again without reseeding. The later fault folder declaredFaults uses the\nseed and does not change it. The later injection/markup folder injectionAndMarkup\nwrites short-lived rows and deletes them, so the seed is unchanged at the end."
+    },
+    {
+      "name": "SSE",
+      "item": [
+        {
+          "name": "1 Positive",
+          "item": [
+            {
+              "name": "Place order",
+              "description": "POST /orders for customer 2. HTTP 201, status PREPARING. Saves orderId and courierId.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 201', () => {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test('order belongs to customer 2 and has both items', () => {",
+                      "    pm.expect(body.order.customerId).to.eql(2);",
+                      "    pm.expect(body.order.items).to.eql(['Salmon nigiri', 'Miso soup']);",
+                      "});",
+                      "pm.test('a courier is assigned and status is PREPARING', () => {",
+                      "    pm.expect(body.order.courierId).to.be.above(0);",
+                      "    pm.expect(body.order.status).to.eql('PREPARING');",
+                      "});",
+                      "pm.collectionVariables.set('orderId', String(body.order.id));",
+                      "pm.collectionVariables.set('courierId', String(body.order.courierId));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\"Salmon nigiri\", \"Miso soup\"],\n  \"deliveryAddress\": \"Istedgade 18, 1650 København V\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "description": "POST /orders for customer 2. HTTP 201, status PREPARING. Saves orderId and courierId."
+              }
+            },
+            {
+              "name": "Open event stream",
+              "description": "GET /orders/{{orderId}}/events. HTTP 200, text/event-stream, event: snapshot. Saves lastEventId. Cancel the stream after the snapshot.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test('Content-Type is text/event-stream', () => {",
+                      "    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/event-stream');",
+                      "});",
+                      "const body = pm.response.text();",
+                      "pm.test('body contains event: snapshot and the new order id', () => {",
+                      "    pm.expect(body).to.include('event: snapshot');",
+                      "    pm.expect(body).to.include('\"id\":' + pm.collectionVariables.get('orderId'));",
+                      "});",
+                      "const match = body.match(/id: (\\d+)\\nevent: snapshot/);",
+                      "pm.test('snapshot has an id', () => {",
+                      "    pm.expect(match).to.not.eql(null);",
+                      "});",
+                      "if (match) {",
+                      "    pm.collectionVariables.set('lastEventId', match[1]);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "text/event-stream"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/{{orderId}}/events",
+                "description": "GET /orders/{{orderId}}/events. HTTP 200, text/event-stream, event: snapshot. Saves lastEventId. Cancel the stream after the snapshot."
+              }
+            },
+            {
+              "name": "Courier marks picked up",
+              "description": "POST /orders/{{orderId}}/status with the assigned courier and PICKED_UP. HTTP 200.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test('order status is PICKED_UP', () => {",
+                      "    pm.expect(body.order.status).to.eql('PICKED_UP');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/{{orderId}}/status",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courierId\": {{courierId}},\n  \"status\": \"PICKED_UP\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "description": "POST /orders/{{orderId}}/status with the assigned courier and PICKED_UP. HTTP 200."
+              }
+            },
+            {
+              "name": "Customer chat",
+              "description": "POST /orders/{{orderId}}/messages as customer 2. HTTP 201.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 201', () => {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test('senderId is 2 and the text is stored', () => {",
+                      "    pm.expect(body.message.senderId).to.eql(2);",
+                      "    pm.expect(body.message.text).to.eql('Hi! Is my order on its way?');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/{{orderId}}/messages",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"customer\",\n  \"participantId\": 2,\n  \"text\": \"Hi! Is my order on its way?\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "description": "POST /orders/{{orderId}}/messages as customer 2. HTTP 201."
+              }
+            },
+            {
+              "name": "Courier chat",
+              "description": "POST /orders/{{orderId}}/messages as the assigned courier. HTTP 201.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 201', () => {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test('the courier line is stored', () => {",
+                      "    pm.expect(body.message.role).to.eql('COURIER');",
+                      "    pm.expect(body.message.text).to.eql('Picked up, see you in 10 minutes!');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/{{orderId}}/messages",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"courier\",\n  \"participantId\": {{courierId}},\n  \"text\": \"Picked up, see you in 10 minutes!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "description": "POST /orders/{{orderId}}/messages as the assigned courier. HTTP 201."
+              }
+            },
+            {
+              "name": "Recover missed events",
+              "description": "GET /orders/{{orderId}}/events with Last-Event-ID from the snapshot. Body contains event: status and event: chat. Cancel the stream after those events.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.text();",
+                      "pm.test('replay contains status and chat and skips the snapshot', () => {",
+                      "    pm.expect(body).to.include('event: status');",
+                      "    pm.expect(body).to.include('event: chat');",
+                      "    pm.expect(body).to.not.include('event: snapshot');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "text/event-stream"
+                  },
+                  {
+                    "key": "Last-Event-ID",
+                    "value": "{{lastEventId}}"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/{{orderId}}/events",
+                "description": "GET /orders/{{orderId}}/events with Last-Event-ID from the snapshot. Body contains event: status and event: chat. Cancel the stream after those events."
+              }
+            }
+          ],
+          "description": "Place a new order, open its stream, record status and store chat. Every request succeeds.\nStream requests stay open; cancel them after the asserted events arrive."
+        },
+        {
+          "name": "2 Negative",
+          "item": [
+            {
+              "name": "Place empty order",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "pm.test('code is INVALID_REQUEST', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Place order with blank item",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "pm.test('code is INVALID_REQUEST', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\" \"],\n  \"deliveryAddress\": \"Istedgade 18\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Place order for unknown customer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 404', () => {",
+                      "    pm.response.to.have.status(404);",
+                      "});",
+                      "pm.test('code is CUSTOMER_NOT_FOUND', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('CUSTOMER_NOT_FOUND');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": {{missingId}},\n  \"items\": [\"Miso soup\"],\n  \"deliveryAddress\": \"Istedgade 18\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Place order with a non-integer customer id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "pm.test('code is INVALID_REQUEST', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": \"abc\",\n  \"items\": [\"Miso soup\"],\n  \"deliveryAddress\": \"Istedgade 18\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Status on unknown order",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 404', () => {",
+                      "    pm.response.to.have.status(404);",
+                      "});",
+                      "pm.test('code is ORDER_NOT_FOUND', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('ORDER_NOT_FOUND');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/{{missingId}}/status",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courierId\": 1,\n  \"status\": \"PICKED_UP\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Status as wrong courier",
+              "description": "Seed order 1 is assigned to courier 1. Courier 2 is refused.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 403', () => {",
+                      "    pm.response.to.have.status(403);",
+                      "});",
+                      "pm.test('code is NOT_THE_ASSIGNED_COURIER', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('NOT_THE_ASSIGNED_COURIER');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/1/status",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courierId\": 2,\n  \"status\": \"DELIVERED\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "description": "Seed order 1 is assigned to courier 1. Courier 2 is refused."
+              }
+            },
+            {
+              "name": "Status with illegal transition",
+              "description": "Seed order 1 is already PICKED_UP. POST PREPARING is refused.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 409', () => {",
+                      "    pm.response.to.have.status(409);",
+                      "});",
+                      "pm.test('code is INVALID_STATUS_TRANSITION', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_STATUS_TRANSITION');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/1/status",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courierId\": 1,\n  \"status\": \"PREPARING\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "description": "Seed order 1 is already PICKED_UP. POST PREPARING is refused."
+              }
+            },
+            {
+              "name": "Chat as wrong customer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 403', () => {",
+                      "    pm.response.to.have.status(403);",
+                      "});",
+                      "pm.test('code is NOT_A_CHAT_PARTICIPANT', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('NOT_A_CHAT_PARTICIPANT');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/1/messages",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"customer\",\n  \"participantId\": 2,\n  \"text\": \"Hi\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Chat as wrong courier",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 403', () => {",
+                      "    pm.response.to.have.status(403);",
+                      "});",
+                      "pm.test('code is NOT_A_CHAT_PARTICIPANT', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('NOT_A_CHAT_PARTICIPANT');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/1/messages",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"courier\",\n  \"participantId\": 2,\n  \"text\": \"Hi\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Chat with invalid role",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "pm.test('code is INVALID_REQUEST', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/1/messages",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"driver\",\n  \"participantId\": 1,\n  \"text\": \"Hi\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Chat with blank message",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "pm.test('code is INVALID_REQUEST', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/1/messages",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"customer\",\n  \"participantId\": 1,\n  \"text\": \" \"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Events for unknown order",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 404', () => {",
+                      "    pm.response.to.have.status(404);",
+                      "});",
+                      "pm.test('code is ORDER_NOT_FOUND', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('ORDER_NOT_FOUND');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "text/event-stream"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/{{missingId}}/events"
+              }
+            },
+            {
+              "name": "Events with a non-integer id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "pm.test('code is INVALID_REQUEST', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "text/event-stream"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/abc/events"
+              }
+            },
+            {
+              "name": "Events with a bad Last-Event-ID",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "pm.test('code is INVALID_REQUEST', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "text/event-stream"
+                  },
+                  {
+                    "key": "Last-Event-ID",
+                    "value": "abc"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/1/events"
+              }
+            },
+            {
+              "name": "POST without JSON content type",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 415', () => {",
+                      "    pm.response.to.have.status(415);",
+                      "});",
+                      "pm.test('code is UNSUPPORTED_MEDIA_TYPE', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('UNSUPPORTED_MEDIA_TYPE');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "text/plain"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "customerId=2",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "GET an unknown path",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 404', () => {",
+                      "    pm.response.to.have.status(404);",
+                      "});",
+                      "pm.test('code is NOT_FOUND', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('NOT_FOUND');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{sseUrl}}/"
+              }
+            }
+          ],
+          "description": "Invalid input, missing rows, wrong participants and illegal status transitions.\nChat and status tests use seed order 1 (customer 1, courier 1, PICKED_UP)."
+        },
+        {
+          "name": "3 Security",
+          "item": [
+            {
+              "name": "SQL injection in delivery address",
+              "description": "The address contains SQL. HTTP 201. The address comes back as that exact text. A later PlaceOrder still succeeds.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 201', () => {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test('the address is stored as that exact text', () => {",
+                      "    pm.expect(body.order.deliveryAddress).to.eql(pm.variables.get('sqlAddress'));",
+                      "});",
+                      "pm.sendRequest({",
+                      "    url: pm.variables.get('sseUrl') + '/orders',",
+                      "    method: 'POST',",
+                      "    header: { 'Content-Type': 'application/json' },",
+                      "    body: { mode: 'raw', raw: JSON.stringify({ customerId: 2, items: ['Miso soup'], deliveryAddress: 'Istedgade 18' }) },",
+                      "}, (error, response) => {",
+                      "    pm.test('a later PlaceOrder still succeeds', () => {",
+                      "        pm.expect(error).to.eql(null);",
+                      "        pm.expect(response.code).to.eql(201);",
+                      "    });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\"Miso soup\"],\n  \"deliveryAddress\": \"{{sqlAddressJson}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "description": "The address contains SQL. HTTP 201. The address comes back as that exact text. A later PlaceOrder still succeeds."
+              }
+            },
+            {
+              "name": "SQL injection in order id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "pm.test('code is INVALID_REQUEST', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "text/event-stream"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/{{sqlOrderId}}/events"
+              }
+            },
+            {
+              "name": "Script tag in order item",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "pm.test('code is INVALID_REQUEST', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\"{{scriptTagJson}}\"],\n  \"deliveryAddress\": \"Istedgade 18\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Script tag in chat message",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "pm.test('code is INVALID_REQUEST', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/1/messages",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"customer\",\n  \"participantId\": 1,\n  \"text\": \"{{scriptTagJson}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Call from a web page",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 403', () => {",
+                      "    pm.response.to.have.status(403);",
+                      "});",
+                      "pm.test('code is BROWSER_CALL_REJECTED', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('BROWSER_CALL_REJECTED');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "text/event-stream"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "https://evil.example"
+                  },
+                  {
+                    "key": "Sec-Fetch-Site",
+                    "value": "cross-site"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/1/events"
+              }
+            },
+            {
+              "name": "Img onerror in delivery address",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "pm.test('code is INVALID_REQUEST', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\"Miso soup\"],\n  \"deliveryAddress\": \"{{imgOnerrorJson}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "description": "SQL injection, XSS and CSRF attempts. The SQL address is stored as plain text; every other request is rejected.\nThe attack strings are base64-encoded in this folder's script, because Postman's cloud firewall refuses to save them in plain text.",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The attack strings are base64-encoded, because Postman's cloud firewall",
+                  "// refuses to save a collection that contains them in plain text. Each one is",
+                  "// decoded into a variable named after it, plus one with a Json suffix,",
+                  "// escaped for use inside a JSON body.",
+                  "const payloads = {",
+                  "    sqlAddress: 'SXN0ZWRnYWRlIDE4JzsgRFJPUCBUQUJMRSAib3JkZXIiOyAtLQ==',",
+                  "    sqlOrderId: 'MSBPUiAxPTE=',",
+                  "    scriptTag: 'PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==',",
+                  "    imgOnerror: 'PGltZyBzcmM9eCBvbmVycm9yPWFsZXJ0KDEpPg==',",
+                  "};",
+                  "for (const [name, encoded] of Object.entries(payloads)) {",
+                  "    const decoded = atob(encoded);",
+                  "    pm.variables.set(name, decoded);",
+                  "    pm.variables.set(`${name}Json`, JSON.stringify(decoded).slice(1, -1));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Positive and negative tests for the food delivery SSE API (sse/ in this repository).\nWrites are ordinary HTTP. The feed is GET /orders/{id}/events as text/event-stream.\n\nStart Postgres, migrate, seed and start the server first (see sse/README.md).\n\n\"1 Positive\" places a new order, opens its stream, records status and stores chat,\nso it can run again without reseeding.\n\"2 Negative\" uses seed order 1 (customer 1, courier 1, PICKED_UP) and leaves it unchanged,\nexcept that a refused call writes nothing.\n\"3 Security\" writes one short-lived order for the SQL-address case. The other security calls write nothing.\n\nStream requests stay open. Cancel them after the asserted events arrive.\npostman/screenshots.pdf records the live stream demo."
     }
   ],
   "variable": [
@@ -6026,6 +7136,10 @@
     },
     {
       "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "tokenId",
       "value": ""
     },
     {
@@ -6106,6 +7220,14 @@
     },
     {
       "key": "noNoteOrderId",
+      "value": ""
+    },
+    {
+      "key": "sseUrl",
+      "value": "http://localhost:8090"
+    },
+    {
+      "key": "lastEventId",
       "value": ""
     }
   ]

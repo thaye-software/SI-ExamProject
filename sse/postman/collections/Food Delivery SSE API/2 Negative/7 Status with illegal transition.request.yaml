@@ -1,0 +1,26 @@
+$kind: http-request
+name: 'Status with illegal transition'
+description: 'Seed order 1 is already PICKED_UP. POST PREPARING is refused.'
+method: POST
+url: '{{sseUrl}}/orders/1/status'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "courierId": 1,
+      "status": "PREPARING"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 409', () => {
+          pm.response.to.have.status(409);
+      });
+      pm.test('code is INVALID_STATUS_TRANSITION', () => {
+          pm.expect(pm.response.json().code).to.eql('INVALID_STATUS_TRANSITION');
+      });
+order: 7000

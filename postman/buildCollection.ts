@@ -25,6 +25,11 @@ const YAML_SOURCES = [
         collectionDir: path.join(REPO_ROOT, 'soap', 'postman', 'collections', 'guldbergTeknikPurchaseOrders'),
         environmentPath: path.join(REPO_ROOT, 'soap', 'postman', 'environments', 'Local.environment.yaml'),
     },
+    {
+        folder: 'SSE',
+        collectionDir: path.join(REPO_ROOT, 'sse', 'postman', 'collections', 'Food Delivery SSE API'),
+        environmentPath: path.join(REPO_ROOT, 'sse', 'postman', 'environments', 'Local.environment.yaml'),
+    },
 ] as const;
 
 const REST_SOURCE = {
@@ -435,7 +440,7 @@ export function buildCollection(): Record<string, unknown> {
         info: {
             name: 'SI-ExamProject',
             description:
-                'REST, GraphQL, gRPC, and SOAP tests in one collection. Start the server for a folder before running that folder. Each API folder still contains its own working test collection.',
+                'REST, GraphQL, gRPC, SOAP, and SSE tests in one collection. Start the server for a folder before running that folder. Each API folder still contains its own working test collection.',
             schema: SCHEMA,
         },
         item: [

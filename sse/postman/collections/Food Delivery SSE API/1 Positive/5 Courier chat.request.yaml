@@ -1,0 +1,29 @@
+$kind: http-request
+name: 'Courier chat'
+description: 'POST /orders/{{orderId}}/messages as the assigned courier. HTTP 201.'
+method: POST
+url: '{{sseUrl}}/orders/{{orderId}}/messages'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "role": "courier",
+      "participantId": {{courierId}},
+      "text": "Picked up, see you in 10 minutes!"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 201', () => {
+          pm.response.to.have.status(201);
+      });
+      const body = pm.response.json();
+      pm.test('the courier line is stored', () => {
+          pm.expect(body.message.role).to.eql('COURIER');
+          pm.expect(body.message.text).to.eql('Picked up, see you in 10 minutes!');
+      });
+order: 5000

@@ -1,0 +1,25 @@
+$kind: collection
+name: '3 Security'
+description: |-
+  SQL injection, XSS and CSRF attempts. The SQL address is stored as plain text; every other request is rejected.
+  The attack strings are base64-encoded in this folder's script, because Postman's cloud firewall refuses to save them in plain text.
+order: 3000
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      // The attack strings are base64-encoded, because Postman's cloud firewall
+      // refuses to save a collection that contains them in plain text. Each one is
+      // decoded into a variable named after it, plus one with a Json suffix,
+      // escaped for use inside a JSON body.
+      const payloads = {
+          sqlAddress: 'SXN0ZWRnYWRlIDE4JzsgRFJPUCBUQUJMRSAib3JkZXIiOyAtLQ==',
+          sqlOrderId: 'MSBPUiAxPTE=',
+          scriptTag: 'PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==',
+          imgOnerror: 'PGltZyBzcmM9eCBvbmVycm9yPWFsZXJ0KDEpPg==',
+      };
+      for (const [name, encoded] of Object.entries(payloads)) {
+          const decoded = atob(encoded);
+          pm.variables.set(name, decoded);
+          pm.variables.set(`${name}Json`, JSON.stringify(decoded).slice(1, -1));
+      }

@@ -19,15 +19,16 @@ tags:
   - name: Match reports
 
 paths:
-  /auth/login:
+  /auth/tokens:
     post:
       tags: [Authentication]
-      summary: Log in through the OAuth2 authorization server
+      summary: Create an OAuth2 token resource
       description: >-
         Proxies the OAuth2 Resource Owner Password grant for the exported
-        Postman test client. Browser clients should use Authorization Code
-        with PKCE directly against Keycloak instead.
-      operationId: login
+        Postman test client and returns the issued tokens as a token resource.
+        Browser clients should use Authorization Code with PKCE directly
+        against Keycloak instead.
+      operationId: createToken
       requestBody:
         required: true
         content:
@@ -36,29 +37,38 @@ paths:
             example: { username: alice, password: football-alice }
       responses:
         "200":
-          description: OAuth2 JWT access and refresh tokens.
+          description: OAuth2 JWT access and refresh tokens, with the token resource id and contextual links.
           headers:
             Cache-Control:
               description: Prevents token responses from being cached.
               schema: { type: string, const: no-store }
+            Location:
+              description: URI of the created token resource.
+              schema: { type: string, example: /api/v1/auth/tokens/6f1c2a0e-3b44-4d2a-9c11-0a8f2d7e91ab }
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/OAuthTokenResponse" }
+              schema: { $ref: "#/components/schemas/TokenCreated" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "415": { $ref: "#/components/responses/UnsupportedMediaType" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
         "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
-  /auth/logout:
-    post:
+  /auth/tokens/{tokenId}:
+    delete:
       tags: [Authentication]
-      summary: Revoke the current JWT and log out
-      operationId: logout
+      summary: Delete the current token resource and log out
+      operationId: deleteToken
       security:
         - oauth2: [openid]
+      parameters:
+        - name: tokenId
+          in: path
+          required: true
+          description: JWT ID of the access token being revoked.
+          schema: { type: string, minLength: 1, maxLength: 200 }
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema:
@@ -69,9 +79,14 @@ paths:
                   type: string
                   description: Optional Keycloak refresh token; the access JWT is always blacklisted.
       responses:
-        "204": { description: The JWT ID is blacklisted in Redis; no response body. }
+        "200":
+          description: The JWT ID is blacklisted in Redis. The body links to the next public actions.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LogoutResult" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
         "415": { $ref: "#/components/responses/UnsupportedMediaType" }
         "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
@@ -254,7 +269,11 @@ paths:
       security:
         - oauth2: [openid]
       responses:
-        "204": { description: Draft match report deleted; no response body. }
+        "200":
+          description: Draft match report deleted. The body links to the collection and the fixture.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DeletedMatchReport" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -267,7 +286,7 @@ components:
       description: >-
         Keycloak OAuth2. Access tokens are signed JWTs with the
         football-league-api audience. The password flow supports the
-        assignment's Postman login endpoint; apps should use Authorization
+        assignment's Postman token endpoint; apps should use Authorization
         Code with PKCE.
       flows:
         authorizationCode:
@@ -397,6 +416,24 @@ components:
         not-before-policy: { type: integer }
         session_state: { type: string }
         scope: { type: string }
+    TokenCreated:
+      allOf:
+        - $ref: "#/components/schemas/OAuthTokenResponse"
+        - type: object
+          required: [tokenId, _links]
+          properties:
+            tokenId: { type: string, description: JWT ID of the access token }
+            _links: { $ref: "#/components/schemas/Links" }
+    LogoutResult:
+      type: object
+      required: [_links]
+      properties:
+        _links: { $ref: "#/components/schemas/Links" }
+    DeletedMatchReport:
+      type: object
+      required: [_links]
+      properties:
+        _links: { $ref: "#/components/schemas/Links" }
     Club:
       type: object
       required: [id, name, city, homeGround, _links]

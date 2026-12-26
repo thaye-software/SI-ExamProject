@@ -1,0 +1,40 @@
+{
+  "name": "food-delivery-sse-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "prisma generate",
+    "postinstall": "npm run generate",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:migrate": "prisma migrate dev",
+    "db:reset": "prisma migrate reset --force",
+    "db:seed": "prisma db seed",
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/validation.test.ts tests/browserCallGuard.test.ts tests/sseFormat.test.ts tests/orderService.test.ts tests/chatService.test.ts tests/inMemoryEventHub.test.ts tests/protocol.test.ts",
+    "test:integration": "node --import tsx --test tests/prismaRepositories.integration.test.ts tests/liveApi.integration.test.ts",
+    "test:postman": "postman collection run \"postman/collections/Food Delivery SSE API\" -e \"postman/environments/Local.environment.yaml\"",
+    "build:postman": "tsx ../postman/buildCollection.ts",
+    "up": "docker compose up -d --build --wait",
+    "down": "docker compose down",
+    "logs": "docker compose logs -f api"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true
+  }
+}

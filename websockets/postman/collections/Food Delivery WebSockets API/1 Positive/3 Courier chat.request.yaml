@@ -1,0 +1,33 @@
+$kind: websocket-request
+name: 'Courier chat'
+description: 'Connect, join the same order as the assigned courier, expect chatHistory, then send "Picked up, see you in 10 minutes!". Keep Customer chat open to see this message on the customer socket.'
+url: '{{websocketsUrl}}'
+messages:
+  - name: joinChat
+    type: json
+    payload: |-
+      {
+        "type": "joinChat",
+        "orderId": {{orderId}},
+        "role": "courier",
+        "participantId": {{courierId}}
+      }
+  - name: chatMessage
+    type: json
+    payload: |-
+      {
+        "type": "chatMessage",
+        "text": "Picked up, see you in 10 minutes!"
+      }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const frames = (pm.response && pm.response.messages ? pm.response.messages.all() : []).map((entry) => typeof entry.data === 'string' ? JSON.parse(entry.data) : entry.data);
+      pm.test('the chat history is received', () => {
+          pm.expect(frames.some((frame) => frame && frame.type === 'chatHistory')).to.eql(true);
+      });
+      pm.test('the courier message is echoed', () => {
+          pm.expect(frames.some((frame) => frame && frame.type === 'chatMessage' && frame.message && frame.message.text === 'Picked up, see you in 10 minutes!')).to.eql(true);
+      });
+order: 3000

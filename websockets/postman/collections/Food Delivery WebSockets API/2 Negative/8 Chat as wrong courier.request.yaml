@@ -1,0 +1,25 @@
+$kind: websocket-request
+name: 'Chat as wrong courier'
+description: 'Expects NOT_A_CHAT_PARTICIPANT. Seed order 1 is delivered by courier 1.'
+url: '{{websocketsUrl}}'
+messages:
+  - name: joinChat
+    type: json
+    payload: |-
+      {
+        "type": "joinChat",
+        "orderId": 1,
+        "role": "courier",
+        "participantId": 2
+      }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const frames = (pm.response && pm.response.messages ? pm.response.messages.all() : []).map((entry) => typeof entry.data === 'string' ? JSON.parse(entry.data) : entry.data);
+      const reply = frames[0] || {};
+      pm.test('type is error and code is NOT_A_CHAT_PARTICIPANT', () => {
+          pm.expect(reply.type).to.eql('error');
+          pm.expect(reply.code).to.eql('NOT_A_CHAT_PARTICIPANT');
+      });
+order: 8000

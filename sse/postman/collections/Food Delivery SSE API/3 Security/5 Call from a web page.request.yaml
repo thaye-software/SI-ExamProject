@@ -1,0 +1,22 @@
+$kind: http-request
+name: 'Call from a web page'
+method: GET
+url: '{{sseUrl}}/orders/1/events'
+headers:
+  - key: Accept
+    value: text/event-stream
+  - key: Origin
+    value: 'https://evil.example'
+  - key: Sec-Fetch-Site
+    value: cross-site
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 403', () => {
+          pm.response.to.have.status(403);
+      });
+      pm.test('code is BROWSER_CALL_REJECTED', () => {
+          pm.expect(pm.response.json().code).to.eql('BROWSER_CALL_REJECTED');
+      });
+order: 5000

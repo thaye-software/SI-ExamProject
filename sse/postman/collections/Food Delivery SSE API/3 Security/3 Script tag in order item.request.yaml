@@ -1,0 +1,26 @@
+$kind: http-request
+name: 'Script tag in order item'
+method: POST
+url: '{{sseUrl}}/orders'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "customerId": 2,
+      "items": ["{{scriptTagJson}}"],
+      "deliveryAddress": "Istedgade 18"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => {
+          pm.response.to.have.status(400);
+      });
+      pm.test('code is INVALID_REQUEST', () => {
+          pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');
+      });
+order: 3000

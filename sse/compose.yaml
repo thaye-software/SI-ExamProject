@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: food-delivery-sse-postgres
+    environment:
+      POSTGRES_USER: fooddelivery
+      POSTGRES_PASSWORD: fooddelivery
+      POSTGRES_DB: fooddelivery
+    ports:
+      - "${POSTGRES_PORT:-5436}:5432"
+    volumes:
+      - food-delivery-sse-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fooddelivery -d fooddelivery"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  api:
+    build: .
+    image: food-delivery-sse
+    container_name: food-delivery-sse
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://fooddelivery:fooddelivery@postgres:5432/fooddelivery?schema=public
+      SSE_PORT: ${SSE_PORT:-8090}
+    ports:
+      - "${SSE_PORT:-8090}:${SSE_PORT:-8090}"
+    restart: unless-stopped
+
+volumes:
+  food-delivery-sse-data:

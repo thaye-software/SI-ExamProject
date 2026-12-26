@@ -1,0 +1,20 @@
+$kind: websocket-request
+name: 'Invalid JSON'
+description: 'Expects INVALID_REQUEST with message "Message must be JSON". The socket stays open.'
+url: '{{websocketsUrl}}'
+messages:
+  - name: invalidJson
+    type: text
+    payload: '{'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const frames = (pm.response && pm.response.messages ? pm.response.messages.all() : []).map((entry) => typeof entry.data === 'string' ? JSON.parse(entry.data) : entry.data);
+      const reply = frames[0] || {};
+      pm.test('type is error, code is INVALID_REQUEST, message is Message must be JSON', () => {
+          pm.expect(reply.type).to.eql('error');
+          pm.expect(reply.code).to.eql('INVALID_REQUEST');
+          pm.expect(reply.message).to.eql('Message must be JSON');
+      });
+order: 11000
