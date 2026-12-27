@@ -5,6 +5,7 @@
   "sslRequired": "external",
   "registrationAllowed": false,
   "loginWithEmailAllowed": false,
+  "accessTokenLifespan": 300,
   "roles": {
     "realm": [
       { "name": "referee", "description": "May manage own draft match reports" },
