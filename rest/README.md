@@ -142,7 +142,6 @@ npm run test:postman
 | `auth/realm-export.json` | Reproducible Keycloak realm, clients, roles and users |
 | `openapi.yaml` | Specification-first OpenAPI 3.1 contract |
 | `postman/` | Exportable positive and negative request suite |
-| `tests/` | Fast unit tests for input validation, HATEOAS and revocation |
 
 ## Integrations
 

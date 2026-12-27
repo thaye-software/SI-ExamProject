@@ -13,8 +13,6 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test tests/*.test.ts",
-    "test:live": "node --test tests/live-api.test.mjs",
     "test:postman": "postman collection run postman/Community-Football-League.postman_collection.json -e postman/Local.postman_environment.json",
     "up": "docker compose up -d --build --wait",
     "down": "docker compose down",

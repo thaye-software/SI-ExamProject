@@ -31,23 +31,3 @@ export class RedisRevocationStore implements RevocationStore {
     }
 }
 
-export class InMemoryRevocationStore implements RevocationStore {
-    private readonly revoked = new Map<string, number>();
-
-    async isRevoked(jwtId: string): Promise<boolean> {
-        const expiresAt = this.revoked.get(jwtId);
-        if (!expiresAt) return false;
-        if (expiresAt <= Date.now()) {
-            this.revoked.delete(jwtId);
-            return false;
-        }
-        return true;
-    }
-
-    async revoke(jwtId: string, secondsUntilExpiry: number): Promise<void> {
-        this.revoked.set(jwtId, Date.now() + secondsUntilExpiry * 1000);
-    }
-
-    async close(): Promise<void> {}
-}
-
