@@ -136,13 +136,13 @@ Call an operation with `POST /soap` and `Content-Type: application/soap+xml`. A 
 
 ## Faults
 
-A declared fault comes back with HTTP 400, `soap:Sender`, and a detail element named after the fault. The message is a plain sentence. It does not echo the request XML.
+A declared fault comes back with HTTP 400, `soap:Sender`, and a detail element named after the fault. The reason is the same for every fault of that type. The `message` in the detail names the exact problem. Neither echoes the request XML.
 
-| Fault | When |
-|---|---|
-| `ValidationFault` | A required field is missing or blank, a text field is too long, a quantity is outside 1..9999, an id is not an integer, a buyer order number is already used, or a line names a purchase order that does not exist |
-| `NotFoundFault` | Get, update, or delete names an id that does not exist |
-| `ConflictFault` | Delete of a purchase order that still has lines |
+| Fault | Reason | When |
+|---|---|---|
+| `ValidationFault` | The request contains an invalid value | A required field is missing or blank, a text field is too long, a quantity is outside 1..9999, an id is not an integer, a buyer order number is already used, or a line names a purchase order that does not exist |
+| `NotFoundFault` | The requested resource was not found | Get, update, or delete names an id that does not exist |
+| `ConflictFault` | The request conflicts with existing data | Delete of a purchase order that still has lines |
 
 Get and Delete declare `ValidationFault` because a non-integer id is that fault. A missing id stays `NotFoundFault`. A line whose `purchaseOrderId` does not exist is `ValidationFault`.
 

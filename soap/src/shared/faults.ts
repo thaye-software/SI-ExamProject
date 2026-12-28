@@ -9,12 +9,18 @@ export type SoapFault = {
     };
 };
 
+const REASONS: Record<FaultName, string> = {
+    NotFoundFault: 'The requested resource was not found',
+    ValidationFault: 'The request contains an invalid value',
+    ConflictFault: 'The request conflicts with existing data',
+};
+
 export function fault(name: FaultName, message: string): SoapFault {
     return {
         Fault: {
             statusCode: 400,
             Code: { Value: 'soap:Sender' },
-            Reason: { Text: message },
+            Reason: { Text: REASONS[name] },
             Detail: { [`tns:${name}`]: { 'tns:message': message } },
         },
     };
