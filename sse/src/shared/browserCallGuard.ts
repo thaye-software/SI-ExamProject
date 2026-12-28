@@ -1,23 +1,16 @@
-import type { IncomingHttpHeaders } from 'node:http';
-
-// CSRF protection. This API is called by tools such as Postman, never by a web
-// page. Browsers add `Origin` to every cross-origin request and
-// `Sec-Fetch-Site` to every request, and page scripts cannot remove either, so
-// a call carrying them was made by a web page and is refused before any handler.
-const BROWSER_HEADERS = ['origin', 'sec-fetch-site'] as const;
-
-export function browserCallHeader(headers: IncomingHttpHeaders): string | undefined {
-    return BROWSER_HEADERS.find((header) => headerPresent(headers[header]));
+export function allowedOrigins(port: number): ReadonlySet<string> {
+    const configured = process.env.ALLOWED_ORIGINS ?? `http://localhost:${port}`;
+    return new Set(configured.split(',').map((origin) => origin.trim()).filter(Boolean));
 }
 
-function headerPresent(value: string | string[] | number | undefined): boolean {
-    if (typeof value === 'string') {
-        return value.length > 0;
-    }
-    if (Array.isArray(value)) {
-        return value.length > 0;
-    }
-    return false;
+export function rejectedHeader(
+    origin: string | undefined,
+    fetchSite: string | undefined,
+    allowed: ReadonlySet<string>,
+): 'origin' | 'sec-fetch-site' | undefined {
+    if (origin !== undefined) return allowed.has(origin) ? undefined : 'origin';
+    if (fetchSite === undefined || fetchSite === 'same-origin' || fetchSite === 'none') return undefined;
+    return 'sec-fetch-site';
 }
 
 export function browserCallRejectedBody(header: string): {
@@ -27,7 +20,7 @@ export function browserCallRejectedBody(header: string): {
 } {
     return {
         code: 'BROWSER_CALL_REJECTED',
-        message: 'Calls from web pages are not accepted',
+        message: 'Calls from this web page are not accepted',
         header,
     };
 }

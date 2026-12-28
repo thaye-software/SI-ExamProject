@@ -27,6 +27,7 @@ services:
     environment:
       DATABASE_URL: postgresql://fooddelivery:fooddelivery@postgres:5432/fooddelivery?schema=public
       WEBSOCKETS_PORT: ${WEBSOCKETS_PORT:-8081}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:${WEBSOCKETS_PORT:-8081}}
     ports:
       - "${WEBSOCKETS_PORT:-8081}:${WEBSOCKETS_PORT:-8081}"
     restart: unless-stopped

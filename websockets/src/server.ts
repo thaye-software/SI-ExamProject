@@ -19,7 +19,7 @@ import { OrderHandler } from './order/orderHandler.js';
 import { OrderServiceImpl } from './order/orderServiceImpl.js';
 import { PrismaOrderRepository } from './order/prismaOrderRepository.js';
 import { DomainError } from './shared/errors.js';
-import { browserCallHeader, browserCallRejectedBody } from './shared/browserCallGuard.js';
+import { allowedOrigins, browserCallRejectedBody, rejectedHeader } from './shared/browserCallGuard.js';
 import {
     asIncoming,
     binaryFrameError,
@@ -57,9 +57,11 @@ async function start(): Promise<StartedServer> {
     const orderHandler = new OrderHandler(orderService);
     const chatHandler = new ChatHandler(chatService);
 
+    const port = Number(process.env.WEBSOCKETS_PORT ?? 8081);
+    const origins = allowedOrigins(port);
     const connections = new Set<SocketState>();
     const httpServer = createServer((request, response) => {
-        const header = browserCallHeader(request.headers);
+        const header = rejectedHeader(request.headers.origin, request.headers['sec-fetch-site'] as string | undefined, origins);
         if (header) {
             const body = JSON.stringify(browserCallRejectedBody(header));
             response.writeHead(403, { 'Content-Type': 'application/json' });
@@ -81,7 +83,7 @@ async function start(): Promise<StartedServer> {
     const sockets = new WebSocketServer({ noServer: true });
 
     httpServer.on('upgrade', (request, socket, head) => {
-        refuseOrUpgrade(request, socket, head, sockets);
+        refuseOrUpgrade(request, socket, head, sockets, origins);
     });
 
     sockets.on('connection', (socket) => {
@@ -101,7 +103,7 @@ async function start(): Promise<StartedServer> {
         });
     });
 
-    const port = await listen(httpServer, Number(process.env.WEBSOCKETS_PORT ?? 8081));
+    await listen(httpServer, port);
 
     return {
         port,
@@ -124,8 +126,9 @@ function refuseOrUpgrade(
     socket: Duplex,
     head: Buffer,
     sockets: WebSocketServer,
+    origins: ReadonlySet<string>,
 ): void {
-    const header = browserCallHeader(request.headers);
+    const header = rejectedHeader(request.headers.origin, request.headers['sec-fetch-site'] as string | undefined, origins);
     if (header) {
         writeHttp(socket, 403, 'application/json', JSON.stringify(browserCallRejectedBody(header)));
         return;
@@ -252,13 +255,12 @@ function statusText(status: number): string {
     return 'Error';
 }
 
-function listen(server: HttpServer, port: number): Promise<number> {
+function listen(server: HttpServer, port: number): Promise<void> {
     return new Promise((resolve, reject) => {
         server.once('error', reject);
         server.listen(port, () => {
             server.off('error', reject);
-            const address = server.address();
-            resolve(typeof address === 'object' && address ? address.port : port);
+            resolve();
         });
     });
 }

@@ -10,15 +10,21 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import type { Database } from '../database/connection.js';
 import type { AuthService } from './auth/authService.js';
 import type { TokenVerifier } from './auth/tokenVerifier.js';
+import { rejectedHeader } from './shared/browserCallGuard.js';
 import { ApiError, sendProblem } from './shared/errors.js';
 import { registerAuthRoutes } from './routes/authRoutes.js';
 import { registerClubRoutes } from './routes/clubRoutes.js';
 import { registerFixtureRoutes } from './routes/fixtureRoutes.js';
 import { registerMatchReportRoutes } from './routes/matchReportRoutes.js';
 
-export type AppDependencies = { db: Database; authService: AuthService; tokenVerifier: TokenVerifier };
+export type AppDependencies = {
+    db: Database;
+    authService: AuthService;
+    tokenVerifier: TokenVerifier;
+    allowedOrigins: ReadonlySet<string>;
+};
 
-export async function buildApp({ db, authService, tokenVerifier }: AppDependencies): Promise<FastifyInstance> {
+export async function buildApp({ db, authService, tokenVerifier, allowedOrigins }: AppDependencies): Promise<FastifyInstance> {
     const app = Fastify({ logger: true, bodyLimit: 32 * 1024 });
     app.decorateRequest('auth', null);
 
@@ -30,19 +36,29 @@ export async function buildApp({ db, authService, tokenVerifier }: AppDependenci
     });
     await app.register(swaggerUi, { routePrefix: '/documentation' });
 
-    // CSRF protection: this API is designed for non-browser clients such as
-    // Postman. Browser scripts automatically add these headers and cannot
-    // remove them, so their presence identifies a browser-originated call.
-    app.addHook('onRequest', async (request) => {
-        if (!request.url.startsWith('/api/v1/')) return;
-        const browserHeader = ['origin', 'sec-fetch-site'].find((name) => request.headers[name] != null);
-        if (browserHeader) {
+    app.addHook('onRequest', async (request, reply) => {
+        if (request.url !== '/api/v1' && !request.url.startsWith('/api/v1/')) return;
+        reply.header('Vary', 'Origin');
+        const origin = request.headers.origin;
+        const header = rejectedHeader(origin, request.headers['sec-fetch-site'] as string | undefined, allowedOrigins);
+        if (header) {
             throw new ApiError(
                 403,
                 'BROWSER_CALL_REJECTED',
                 'Browser request rejected',
-                `Calls from web pages are not accepted (${browserHeader} header present)`,
+                `Calls from this web page are not accepted (${header} header)`,
             );
+        }
+        if (!origin) return;
+
+        reply.header('Access-Control-Allow-Origin', origin);
+        reply.header('Access-Control-Expose-Headers', 'Location');
+        if (request.method === 'OPTIONS') {
+            return reply
+                .header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE')
+                .header('Access-Control-Allow-Headers', 'Authorization, Content-Type')
+                .code(204)
+                .send();
         }
     });
 

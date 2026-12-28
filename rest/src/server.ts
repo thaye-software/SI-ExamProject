@@ -12,7 +12,7 @@ const db = connectDatabase();
 const revocations = await RedisRevocationStore.connect(config.redisUrl);
 const tokenVerifier = new TokenVerifier(config, revocations);
 const authService = new AuthService(config, tokenVerifier);
-const app = await buildApp({ db, authService, tokenVerifier });
+const app = await buildApp({ db, authService, tokenVerifier, allowedOrigins: config.allowedOrigins });
 
 async function shutdown(signal: string): Promise<void> {
     app.log.info({ signal }, 'Shutting down');

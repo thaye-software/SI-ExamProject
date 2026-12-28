@@ -27,6 +27,7 @@ services:
     environment:
       DATABASE_URL: postgresql://festival:festival@postgres:5432/festival?schema=public
       GRAPHQL_PORT: ${GRAPHQL_PORT:-4000}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:${GRAPHQL_PORT:-4000}}
     ports:
       - "${GRAPHQL_PORT:-4000}:${GRAPHQL_PORT:-4000}"
     restart: unless-stopped

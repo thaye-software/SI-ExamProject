@@ -27,6 +27,7 @@ cp .env.example .env
 | Variable | Default | Used for |
 |---|---|---|
 | `GRAPHQL_PORT` | `4000` | The API on `http://localhost:4000/graphql` |
+| `ALLOWED_ORIGINS` | `http://localhost:4000` | Web pages that may call the API, separated by commas |
 | `POSTGRES_PORT` | `5433` | PostgreSQL on `localhost` (not `5432`, so it runs next to the gRPC API's database) |
 
 If you change `GRAPHQL_PORT`, also change `graphqlUrl` in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml).
@@ -53,7 +54,7 @@ npm run db:seed        # empties every table, then inserts the test data below
 npm run dev            # restarts on changes
 ```
 
-GraphiQL is turned off, because it is a web page and the CSRF rule below refuses calls from web pages. Use Postman or curl:
+GraphiQL is turned off. Use Postman or curl:
 
 ```bash
 curl -s localhost:4000/graphql -H 'content-type: application/json' \
@@ -77,7 +78,7 @@ GraphQL errors come back with HTTP 200 and a code in `errors[0].extensions.code`
 | `NOT_FOUND` | The festival, artist or performance doesn't exist, or the performance isn't in the schedule |
 | `SCHEDULE_CONFLICT` | The performance overlaps one already in the schedule (including itself). `extensions.conflictingPerformanceId` names it |
 | `GRAPHQL_VALIDATION_FAILED` | The query asks for something that isn't in the schema |
-| `BROWSER_CALL_REJECTED` | The request came from a web page (HTTP 403) |
+| `BROWSER_CALL_REJECTED` | The request came from a web page that is not in `ALLOWED_ORIGINS` (HTTP 403) |
 
 Unexpected errors are masked as `Unexpected error.`; the cause is logged on the server, not sent to the client.
 
@@ -89,7 +90,7 @@ The **3 Security** folder in the Postman collection tries each attack. Like the 
 
 **XSS.** Responses are JSON, which a browser doesn't render as HTML. The risk is stored XSS: a schedule note that a frontend later shows as HTML. So every free-text input (`username`, `note`) rejects HTML markup and control characters ([src/validation.ts](src/validation.ts), the same rule as the gRPC API). Error messages name the field, never the value.
 
-**CSRF.** The token travels in the `Authorization` header, which a browser never adds by itself, so there are no cookies for a forged request to ride on. On top of that, a Yoga plugin in [src/server.ts](src/server.ts) refuses every request carrying `Origin` or `Sec-Fetch-Site`, which browsers add and page scripts can't remove, with HTTP 403. Yoga also refuses mutations sent with GET.
+**CSRF.** The token travels in the `Authorization` header, which a browser never adds by itself, so there are no cookies for a forged request to ride on. On top of that, a Yoga plugin in [src/server.ts](src/server.ts) uses [src/browserCallGuard.ts](src/browserCallGuard.ts) to check the `Origin` and `Sec-Fetch-Site` headers, which browsers add and page scripts can't change. A web page that is not in `ALLOWED_ORIGINS` gets HTTP 403, and only listed origins get CORS headers. Yoga also refuses mutations sent with GET.
 
 ## Test data
 
@@ -125,5 +126,6 @@ npm run test:postman
 | [src/resolvers.ts](src/resolvers.ts) | Query, mutation and field resolvers |
 | [src/auth.ts](src/auth.ts) | Password hashing, token hashing, sessions |
 | [src/validation.ts](src/validation.ts) | Id and text validation |
+| [src/browserCallGuard.ts](src/browserCallGuard.ts) | Allowed origins and the CSRF check |
 | [src/server.ts](src/server.ts) | Yoga server, CSRF plugin, request context |
 | [database/](database) | Prisma schema, migration, seed and connection |

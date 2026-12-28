@@ -39,6 +39,7 @@ cp .env.example .env
 | Variable | Default | Used for |
 |---|---|---|
 | `SSE_PORT` | `8090` | The API on `http://localhost:8090` |
+| `ALLOWED_ORIGINS` | `http://localhost:8090` | Web pages that may call the API, separated by commas |
 | `POSTGRES_PORT` | `5436` | PostgreSQL on `localhost` |
 
 If you change `SSE_PORT`, also change `sseUrl` in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml).
@@ -117,7 +118,7 @@ A failure before the stream starts is an HTTP status and a JSON body. Error mess
 | HTTP | Code | When | gRPC counterpart |
 |---|---|---|---|
 | 400 | `INVALID_REQUEST` | Missing, blank, wrong type, too long, HTML markup, control characters, invalid JSON, bad Last-Event-ID | `INVALID_ARGUMENT` |
-| 403 | `BROWSER_CALL_REJECTED` | Origin or Sec-Fetch-Site is present | `PERMISSION_DENIED` |
+| 403 | `BROWSER_CALL_REJECTED` | The call comes from a web page that is not in `ALLOWED_ORIGINS` | `PERMISSION_DENIED` |
 | 403 | `NOT_A_CHAT_PARTICIPANT` | Chat write as a customer or courier who is not on that order | `PERMISSION_DENIED` |
 | 403 | `NOT_THE_ASSIGNED_COURIER` | Status write whose courierId is not that order's courier | `PERMISSION_DENIED` |
 | 404 | `CUSTOMER_NOT_FOUND` | PlaceOrder customerId does not exist | `NOT_FOUND` |
@@ -135,7 +136,7 @@ A failure before the stream starts is an HTTP status and a JSON body. Error mess
 
 **XSS.** Free-text fields reject HTML markup and control characters in [src/shared/validation.ts](src/shared/validation.ts), the same rule as GraphQL and gRPC. `<script>` is never stored. `Sushi <3` is stored. Event data is JSON text on an HTTP stream. Error messages name the field, never the value.
 
-**CSRF.** No cookie and no session, so a browser has no credential to attach. [src/server.ts](src/server.ts) and [src/shared/browserCallGuard.ts](src/shared/browserCallGuard.ts) refuse a request that carries Origin or Sec-Fetch-Site with HTTP 403 and `BROWSER_CALL_REJECTED`, before any handler runs. POST writes also require `Content-Type: application/json`, which a browser form cannot send. The server sends no Access-Control-Allow-Origin. The lecture client is EventSource in a page; this exam API keeps the same CSRF rule as GraphQL and gRPC, so the live demo uses Postman.
+**CSRF.** No cookie and no session, so a browser has no credential to attach. [src/server.ts](src/server.ts) and [src/shared/browserCallGuard.ts](src/shared/browserCallGuard.ts) refuse a call from a web page that is not in `ALLOWED_ORIGINS` with HTTP 403 and `BROWSER_CALL_REJECTED`, before any handler runs. POST writes also require `Content-Type: application/json`, which a browser form cannot send. Only listed origins get an `Access-Control-Allow-Origin` header, so EventSource works from those pages and no others. Postman sends no Origin and is not affected.
 
 ## Code layout
 

@@ -16,7 +16,7 @@ import { PrismaEventRepository } from './event/prismaEventRepository.js';
 import { OrderHandler } from './order/orderHandler.js';
 import { OrderServiceImpl } from './order/orderServiceImpl.js';
 import { PrismaOrderRepository } from './order/prismaOrderRepository.js';
-import { browserCallHeader, browserCallRejectedBody } from './shared/browserCallGuard.js';
+import { allowedOrigins, browserCallRejectedBody, rejectedHeader } from './shared/browserCallGuard.js';
 import { HttpError } from './shared/errors.js';
 import { UNKNOWN_PATH_MESSAGE, writeError, writeJson } from './shared/http.js';
 
@@ -48,12 +48,15 @@ async function start(): Promise<StartedServer> {
     const chatHandler = new ChatHandler(chatService);
     const eventHandler = new EventHandler(orders, chatService, events, hub, KEEPALIVE_MS);
 
+    const port = Number(process.env.SSE_PORT ?? 8090);
+    const origins = allowedOrigins(port);
     const openStreams = new Set<ServerResponse>();
     const httpServer = createServer((request, response) => {
+        if (!acceptOrigin(request, response, origins)) return;
         void handleRequest(request, response, orderHandler, chatHandler, eventHandler, openStreams);
     });
 
-    const port = await listen(httpServer, Number(process.env.SSE_PORT ?? 8090));
+    await listen(httpServer, port);
 
     return {
         port,
@@ -68,6 +71,26 @@ async function start(): Promise<StartedServer> {
     };
 }
 
+function acceptOrigin(request: IncomingMessage, response: ServerResponse, origins: ReadonlySet<string>): boolean {
+    const origin = request.headers.origin;
+    response.setHeader('Vary', 'Origin');
+    const header = rejectedHeader(origin, request.headers['sec-fetch-site'] as string | undefined, origins);
+    if (header) {
+        writeJson(response, 403, browserCallRejectedBody(header));
+        return false;
+    }
+    if (!origin) return true;
+
+    response.setHeader('Access-Control-Allow-Origin', origin);
+    if (request.method !== 'OPTIONS') return true;
+    response.writeHead(204, {
+        'Access-Control-Allow-Methods': 'GET, POST',
+        'Access-Control-Allow-Headers': 'Content-Type, Last-Event-ID',
+    });
+    response.end();
+    return false;
+}
+
 async function handleRequest(
     request: IncomingMessage,
     response: ServerResponse,
@@ -77,12 +100,6 @@ async function handleRequest(
     openStreams: Set<ServerResponse>,
 ): Promise<void> {
     try {
-        const header = browserCallHeader(request.headers);
-        if (header) {
-            writeJson(response, 403, browserCallRejectedBody(header));
-            return;
-        }
-
         const url = new URL(request.url ?? '/', 'http://127.0.0.1');
         const route = matchRoute(url.pathname);
         const method = request.method ?? 'GET';
@@ -155,13 +172,12 @@ function isKnownPath(pathname: string): boolean {
     return pathname === '/orders' || /^\/orders\/[^/]+\/(status|messages|events)$/.test(pathname);
 }
 
-function listen(server: HttpServer, port: number): Promise<number> {
+function listen(server: HttpServer, port: number): Promise<void> {
     return new Promise((resolve, reject) => {
         server.once('error', reject);
         server.listen(port, () => {
             server.off('error', reject);
-            const address = server.address();
-            resolve(typeof address === 'object' && address ? address.port : port);
+            resolve();
         });
     });
 }

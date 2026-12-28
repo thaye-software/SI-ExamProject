@@ -96,7 +96,7 @@ Local users:
 
 **XSS.** JSON is not rendered as HTML, and stored free text rejects HTML tags and control characters. API responses also include `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'` and `X-Content-Type-Options: nosniff`. Error messages identify fields without reflecting malicious input.
 
-**CSRF.** Authentication is in the `Authorization` header, never a browser cookie, so a forged form cannot carry credentials automatically. Mutations require `Content-Type: application/json`, and API routes reject requests carrying browser `Origin` or `Sec-Fetch-Site` headers. The Postman security folder tests this rule.
+**CSRF.** Authentication is in the `Authorization` header, never a browser cookie, so a forged form cannot carry credentials automatically. Mutations require `Content-Type: application/json`, which makes a browser ask for permission (a CORS preflight) before sending one from another site. On top of that, [src/shared/browserCallGuard.ts](src/shared/browserCallGuard.ts) checks where a browser call comes from: an `Origin` that is not in `ALLOWED_ORIGINS` gets HTTP 403, and so does a cross-site call without an `Origin`. Only listed origins get CORS headers, so only they can read a response. The default is the API's own address, `http://localhost:3000`, which lets Swagger UI call the API. Add a frontend's address to `ALLOWED_ORIGINS` in `.env`, separated by commas. Postman sends no `Origin` and is not affected. The Postman security folder tests this rule.
 
 Other controls include a 32 KiB request-body limit, login rate limiting, generic credential errors, short-lived JWTs, no-store headers on token/private responses, strict RS256 validation, and RFC-style `application/problem+json` errors.
 

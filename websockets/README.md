@@ -29,6 +29,7 @@ cp .env.example .env
 | Variable | Default | Used for |
 |---|---|---|
 | `WEBSOCKETS_PORT` | `8081` | The API on `ws://localhost:8081/ws` |
+| `ALLOWED_ORIGINS` | `http://localhost:8081` | Web pages that may call the API, separated by commas |
 | `POSTGRES_PORT` | `5435` | PostgreSQL on `localhost` |
 
 If you change `WEBSOCKETS_PORT`, also change `websocketsUrl` and `websocketsHttpUrl` in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml).
@@ -111,7 +112,7 @@ Every failure after the handshake is a JSON text frame. The socket stays open un
 | `NOT_A_CHAT_PARTICIPANT` | Join as a customer or courier who is not on that order | `PERMISSION_DENIED` |
 | `NO_COURIER_AVAILABLE` | PlaceOrder and the courier table is empty | `FAILED_PRECONDITION` |
 | `INTERNAL` | Anything unexpected. Logged, not described to the client | `INTERNAL` |
-| `BROWSER_CALL_REJECTED` | Handshake carried Origin or Sec-Fetch-Site (HTTP 403) | CSRF refusal |
+| `BROWSER_CALL_REJECTED` | Handshake came from a web page that is not in `ALLOWED_ORIGINS` (HTTP 403) | CSRF refusal |
 
 `GET /ws` without Upgrade is HTTP 426. Any other path is HTTP 404. Both reply `Connect with WebSocket to /ws.`
 
@@ -121,7 +122,7 @@ Every failure after the handshake is a JSON text frame. The socket stays open un
 
 **XSS.** Free-text fields reject HTML markup and control characters in [src/shared/validation.ts](src/shared/validation.ts), the same rule as GraphQL and gRPC. `<script>` is never stored. `Sushi <3` is stored. Error messages name the field, never the value.
 
-**CSRF.** No cookie and no session, so a browser has no credential to attach. [src/server.ts](src/server.ts) and [src/shared/browserCallGuard.ts](src/shared/browserCallGuard.ts) refuse a handshake that carries Origin or Sec-Fetch-Site with HTTP 403 and `BROWSER_CALL_REJECTED`, before 101 Switching Protocols. The server sends no Access-Control-Allow-Origin. The lecture client is a browser page; this exam API keeps the same CSRF rule as GraphQL and gRPC, so the live demo uses Postman.
+**CSRF.** No cookie and no session, so a browser has no credential to attach. [src/server.ts](src/server.ts) and [src/shared/browserCallGuard.ts](src/shared/browserCallGuard.ts) refuse a handshake from a web page that is not in `ALLOWED_ORIGINS` with HTTP 403 and `BROWSER_CALL_REJECTED`, before 101 Switching Protocols. CORS does not apply to WebSockets: a browser lets any page open a socket to any server, so the server has to check the Origin itself. Postman sends no Origin and is not affected.
 
 ## Code layout
 
