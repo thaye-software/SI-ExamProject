@@ -6,7 +6,7 @@ import type { OrderRepository } from '../order/interface/orderRepository.js';
 import { orderPayload } from '../order/orderTypes.js';
 import { NotFoundError } from '../shared/errors.js';
 import { writeKeepalive, writeEvent, writeRetry, writeStreamHeaders } from '../shared/sse.js';
-import { parseLastEventId, parsePositiveId } from '../shared/validation.js';
+import { parseCloseAfter, parseLastEventId, parsePositiveId } from '../shared/validation.js';
 import type { OrderEvent } from './eventTypes.js';
 import { sseEventName } from './eventTypes.js';
 import type { EventHub } from './interface/eventHub.js';
@@ -21,8 +21,14 @@ export class EventHandler {
         private readonly keepaliveMs: number,
     ) {}
 
-    async stream(request: IncomingMessage, response: ServerResponse, orderIdRaw: string): Promise<void> {
+    async stream(
+        request: IncomingMessage,
+        response: ServerResponse,
+        orderIdRaw: string,
+        closeAfterRaw: string | null,
+    ): Promise<void> {
         const orderId = parsePositiveId('orderId', orderIdRaw);
+        const closeAfterSeconds = parseCloseAfter(closeAfterRaw);
         const order = await this.orders.findById(orderId);
         if (!order) {
             throw new NotFoundError('Order', orderId);
@@ -55,6 +61,8 @@ export class EventHandler {
                 writeKeepalive(response);
             }
         }, this.keepaliveMs);
+        const closeTimer =
+            closeAfterSeconds === undefined ? undefined : setTimeout(() => response.end(), closeAfterSeconds * 1000);
 
         const close = (): void => {
             if (closed) {
@@ -62,6 +70,7 @@ export class EventHandler {
             }
             closed = true;
             clearInterval(keepalive);
+            clearTimeout(closeTimer);
             leave();
         };
 

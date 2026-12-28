@@ -25,6 +25,8 @@ The snapshot id is the latest `order_event` id for that order, or `0` when the l
 
 If the request carries `Last-Event-ID`, the server skips the snapshot, replays every `order_event` for that order whose id is greater than `Last-Event-ID`, then stays open. EventSource sets that header by itself after a drop. Postman and curl can send it by hand.
 
+Add `?closeAfter=N` to have the server end the stream after N seconds, from 1 to 60. The Postman tests use it, because a Postman run waits for each response to end. Without it, the stream stays open.
+
 JSON requests send `Content-Type: application/json`. No cookie is read or set.
 
 ## Ports
@@ -84,10 +86,10 @@ On bash, use `cp .env.example .env` instead of `copy`.
 
 ## Postman
 
-The collection is in [postman/collections/Food Delivery SSE API](postman/collections/Food%20Delivery%20SSE%20API), with the `Food Delivery SSE Local` environment in [postman/environments](postman/environments). Open the collection in the Postman app. Stream requests stay open; cancel them after the asserted events arrive. [postman/screenshots.pdf](postman/screenshots.pdf) records the live demo.
+The collection is in [postman/collections/Food Delivery SSE API](postman/collections/Food%20Delivery%20SSE%20API), with the `Food Delivery SSE Local` environment in [postman/environments](postman/environments). Open the collection in the Postman app. The two stream requests use `closeAfter=2`, so the whole collection can run without stopping. [postman/screenshots.pdf](postman/screenshots.pdf) records the live demo.
 
 - **1 Positive:** Place order saves `orderId` and `courierId`. Open event stream saves `lastEventId`. Then status, customer chat, courier chat, and Last-Event-ID recovery. The collection can run again without reseeding.
-- **2 Negative:** 16 requests. Status and chat tests use seed order 1 (customer 1, courier 1, `PICKED_UP`).
+- **2 Negative:** 17 requests. Status and chat tests use seed order 1 (customer 1, courier 1, `PICKED_UP`).
 - **3 Security:** SQL injection, XSS and CSRF. Attack strings are base64-encoded in the folder script, because Postman's cloud firewall refuses them in plain text.
 
 ### How to demo the feed
@@ -134,7 +136,7 @@ A failure before the stream starts is an HTTP status and a JSON body. Error mess
 
 **SQL injection.** Repositories use the Prisma client. Request values are query parameters. A delivery address that contains SQL is stored and returned as data. An id must be a positive integer, so `1 OR 1=1` is `INVALID_REQUEST` and never becomes a query. See [src/order/prismaOrderRepository.ts](src/order/prismaOrderRepository.ts) and [src/event/prismaEventRepository.ts](src/event/prismaEventRepository.ts).
 
-**XSS.** Free-text fields reject HTML markup and control characters in [src/shared/validation.ts](src/shared/validation.ts), the same rule as GraphQL and gRPC. `<script>` is never stored. `Sushi <3` is stored. Event data is JSON text on an HTTP stream. Error messages name the field, never the value.
+**XSS.** Free-text fields reject HTML markup and control characters in [src/shared/validation.ts](src/shared/validation.ts), the same rule as GraphQL and gRPC. `<script>` is never stored. `Sushi <3` is stored. Event data is JSON text on an HTTP stream. Error messages name the field, never the value. Every response also carries `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'` and `X-Content-Type-Options: nosniff`, so a browser that opens one directly runs no scripts and doesn't guess another content type.
 
 **CSRF.** No cookie and no session, so a browser has no credential to attach. [src/server.ts](src/server.ts) and [src/shared/browserCallGuard.ts](src/shared/browserCallGuard.ts) refuse a call from a web page that is not in `ALLOWED_ORIGINS` with HTTP 403 and `BROWSER_CALL_REJECTED`, before any handler runs. POST writes also require `Content-Type: application/json`, which a browser form cannot send. Only listed origins get an `Access-Control-Allow-Origin` header, so EventSource works from those pages and no others. Postman sends no Origin and is not affected.
 

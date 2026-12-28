@@ -12,7 +12,8 @@ description: |-
   except that a refused call writes nothing.
   "3 Security" writes one short-lived order for the SQL-address case. The other security calls write nothing.
 
-  Stream requests stay open. Cancel them after the asserted events arrive.
+  Stream requests use closeAfter=2, so the server ends them after 2 seconds.
+  Remove it to watch a stream live.
   postman/screenshots.pdf records the live stream demo.
 variables:
   - key: orderId

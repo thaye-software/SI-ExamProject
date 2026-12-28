@@ -1,8 +1,8 @@
 $kind: http-request
 name: 'Open event stream'
-description: 'GET /orders/{{orderId}}/events. HTTP 200, text/event-stream, event: snapshot. Saves lastEventId. Cancel the stream after the snapshot.'
+description: 'GET /orders/{{orderId}}/events?closeAfter=2. HTTP 200, text/event-stream, event: snapshot. Saves lastEventId. The server ends the stream after 2 seconds.'
 method: GET
-url: '{{sseUrl}}/orders/{{orderId}}/events'
+url: '{{sseUrl}}/orders/{{orderId}}/events?closeAfter=2'
 headers:
   - key: Accept
     value: text/event-stream

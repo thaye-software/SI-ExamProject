@@ -1,8 +1,8 @@
 $kind: http-request
 name: 'Recover missed events'
-description: 'GET /orders/{{orderId}}/events with Last-Event-ID from the snapshot. Body contains event: status and event: chat. Cancel the stream after those events.'
+description: 'GET /orders/{{orderId}}/events?closeAfter=2 with Last-Event-ID from the snapshot. Body contains event: status and event: chat. The server ends the stream after 2 seconds.'
 method: GET
-url: '{{sseUrl}}/orders/{{orderId}}/events'
+url: '{{sseUrl}}/orders/{{orderId}}/events?closeAfter=2'
 headers:
   - key: Accept
     value: text/event-stream

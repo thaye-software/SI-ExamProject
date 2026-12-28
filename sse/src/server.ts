@@ -52,6 +52,8 @@ async function start(): Promise<StartedServer> {
     const origins = allowedOrigins(port);
     const openStreams = new Set<ServerResponse>();
     const httpServer = createServer((request, response) => {
+        response.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+        response.setHeader('X-Content-Type-Options', 'nosniff');
         if (!acceptOrigin(request, response, origins)) return;
         void handleRequest(request, response, orderHandler, chatHandler, eventHandler, openStreams);
     });
@@ -138,7 +140,7 @@ async function handleRequest(
         }
         openStreams.add(response);
         response.on('close', () => openStreams.delete(response));
-        await eventHandler.stream(request, response, route.orderId);
+        await eventHandler.stream(request, response, route.orderId, url.searchParams.get('closeAfter'));
     } catch (error) {
         if (!response.headersSent) {
             writeError(response, error);

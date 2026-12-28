@@ -10,6 +10,7 @@ const HTML_MARKUP = /<\s*[a-z!/?]/i;
 const CONTROL_CHARACTERS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 
 const MAX_INT32 = 2_147_483_647;
+const MAX_CLOSE_AFTER_SECONDS = 60;
 
 export class RequestValidator {
     private readonly violations: FieldViolation[] = [];
@@ -69,6 +70,19 @@ export function parsePositiveId(field: string, raw: string): number {
     const value = Number(raw);
     new RequestValidator().positiveId(field, value).throwIfInvalid();
     return value;
+}
+
+export function parseCloseAfter(raw: string | null): number | undefined {
+    if (raw === null) {
+        return undefined;
+    }
+    const seconds = /^[0-9]+$/.test(raw) ? Number(raw) : 0;
+    if (seconds < 1 || seconds > MAX_CLOSE_AFTER_SECONDS) {
+        throw new ValidationError([
+            { field: 'closeAfter', description: `must be a whole number of seconds from 1 to ${MAX_CLOSE_AFTER_SECONDS}` },
+        ]);
+    }
+    return seconds;
 }
 
 export function parseLastEventId(raw: string | undefined): number | undefined {
