@@ -11,7 +11,7 @@ import type { Database } from '../database/connection.js';
 import type { AuthService } from './auth/authService.js';
 import type { TokenVerifier } from './auth/tokenVerifier.js';
 import { rejectedHeader } from './shared/browserCallGuard.js';
-import { ApiError, sendProblem } from './shared/errors.js';
+import { ApiError, badRequest, sendProblem } from './shared/errors.js';
 import { registerAuthRoutes } from './routes/authRoutes.js';
 import { registerClubRoutes } from './routes/clubRoutes.js';
 import { registerFixtureRoutes } from './routes/fixtureRoutes.js';
@@ -23,6 +23,16 @@ export type AppDependencies = {
     tokenVerifier: TokenVerifier;
     allowedOrigins: ReadonlySet<string>;
 };
+
+
+function frameworkClientError(error: unknown): ApiError | undefined {
+    const status = (error as { statusCode?: unknown } | null)?.statusCode;
+    if (typeof status !== 'number' || status < 400 || status > 499) return undefined;
+    if (status === 413) return new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Payload too large', 'The request body must be at most 32 KiB');
+    if (status === 415) return new ApiError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Unsupported media type', 'Content-Type must be application/json');
+    if (status === 429) return new ApiError(429, 'TOO_MANY_REQUESTS', 'Too many requests', 'Too many requests; try again later');
+    return badRequest('The request could not be read; a body must be valid JSON');
+}
 
 export async function buildApp({ db, authService, tokenVerifier, allowedOrigins }: AppDependencies): Promise<FastifyInstance> {
     const app = Fastify({ logger: true, bodyLimit: 32 * 1024 });
@@ -120,6 +130,8 @@ export async function buildApp({ db, authService, tokenVerifier, allowedOrigins 
         if (typeof error === 'object' && error !== null && 'validation' in error && error.validation) {
             return sendProblem(new ApiError(400, 'BAD_REQUEST', 'Invalid request', 'The request does not match the expected schema'), request, reply);
         }
+        const clientError = frameworkClientError(error);
+        if (clientError) return sendProblem(clientError, request, reply);
         request.log.error(error);
         return sendProblem(new ApiError(500, 'INTERNAL_ERROR', 'Internal server error', 'An unexpected error occurred'), request, reply);
     });

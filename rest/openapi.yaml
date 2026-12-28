@@ -364,8 +364,8 @@ components:
     TooManyRequests:
       description: Login rate limit exceeded.
       content:
-        application/json:
-          schema: { type: object }
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
     ServiceUnavailable:
       description: The OAuth2 authorization server is unavailable.
       content:
