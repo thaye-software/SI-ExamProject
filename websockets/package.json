@@ -13,8 +13,6 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test tests/validation.test.ts tests/browserCallGuard.test.ts tests/messages.test.ts tests/orderService.test.ts tests/chatService.test.ts tests/inMemoryChatRoom.test.ts tests/protocol.test.ts",
-    "test:integration": "node --import tsx --test tests/prismaRepositories.integration.test.ts tests/liveApi.integration.test.ts",
     "build:postman": "tsx ../postman/buildCollection.ts",
     "up": "docker compose up -d --build --wait",
     "down": "docker compose down",

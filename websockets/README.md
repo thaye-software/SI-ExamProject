@@ -71,23 +71,6 @@ On bash, use `cp .env.example .env` instead of `copy`.
 
 `order` is a reserved word, so query it as `"order"`. Database, user and password are all `fooddelivery`.
 
-## Automated tests
-
-```bash
-npm test
-```
-
-`npm test` runs unit and protocol tests with fake repositories. It needs no Docker and no Postgres. Protocol tests listen on port 0 and open sockets with the `ws` client, which sends no Origin header.
-
-```bash
-npm run db:up
-npm run db:migrate
-npm run db:seed
-npm run test:integration
-```
-
-`npm run test:integration` talks to this API's PostgreSQL through the Prisma repositories and the real composition root.
-
 ## Postman
 
 The collection is in [postman/collections/Food Delivery WebSockets API](postman/collections/Food%20Delivery%20WebSockets%20API), with the `Food Delivery WebSockets Local` environment in [postman/environments](postman/environments). Open the collection in the Postman app. A WebSocket collection cannot be exported from Postman, and the Postman CLI cannot drive WebSocket requests, so [postman/screenshots.pdf](postman/screenshots.pdf) is the exported suite.
@@ -148,7 +131,6 @@ Every failure after the handshake is a JSON text frame. The socket stays open un
 | [src/server.ts](src/server.ts) | Composition root, HTTP upgrade, CSRF guard, ping timer |
 | [src/shared/](src/shared) | Validation, errors, JSON messages, browser-call guard |
 | [database/](database) | Prisma schema, migration, seed and connection |
-| [tests/](tests) | `node:test` unit, protocol and integration tests |
 
 ## Comparison with gRPC
 

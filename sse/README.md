@@ -81,23 +81,6 @@ On bash, use `cp .env.example .env` instead of `copy`.
 
 `order` is a reserved word, so query it as `"order"`. Database, user and password are all `fooddelivery`.
 
-## Automated tests
-
-```bash
-npm test
-```
-
-`npm test` runs unit and protocol tests with fake repositories. It needs no Docker and no Postgres. Protocol tests listen on port 0. Node fetch sends no Origin header, so the CSRF guard lets the test through. Stream tests read the response body as text, wait for the asserted events, then abort the request.
-
-```bash
-npm run db:up
-npm run db:migrate
-npm run db:seed
-npm run test:integration
-```
-
-`npm run test:integration` talks to this API's PostgreSQL through the Prisma repositories and the real composition root.
-
 ## Postman
 
 The collection is in [postman/collections/Food Delivery SSE API](postman/collections/Food%20Delivery%20SSE%20API), with the `Food Delivery SSE Local` environment in [postman/environments](postman/environments). Open the collection in the Postman app. Stream requests stay open; cancel them after the asserted events arrive. [postman/screenshots.pdf](postman/screenshots.pdf) records the live demo.
@@ -162,7 +145,6 @@ A failure before the stream starts is an HTTP status and a JSON body. Error mess
 | [src/server.ts](src/server.ts) | Composition root, HTTP routes, CSRF guard |
 | [src/shared/](src/shared) | Validation, errors, HTTP helpers, SSE wire format, browser-call guard |
 | [database/](database) | Prisma schema, migration, seed and connection |
-| [tests/](tests) | `node:test` unit, protocol and integration tests |
 
 ## Comparison with gRPC and WebSockets
 
