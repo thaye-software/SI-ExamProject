@@ -1,6 +1,6 @@
 $kind: http-request
 name: 'Unknown operation'
-description: Twin of unit test "Unknown operation". The body names an operation that is not in the WSDL. HTTP 500.
+description: The body names an operation that is not in the WSDL. HTTP 400, soap:Sender.
 method: POST
 url: '{{soapUrl}}'
 headers:
@@ -21,7 +21,15 @@ scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      pm.test('status is 500', () => {
-          pm.response.to.have.status(500);
+      pm.test('status is 400', () => {
+          pm.response.to.have.status(400);
+      });
+      const body = pm.response.text();
+      pm.test('soap:Sender fault', () => {
+          pm.expect(body).to.include('<soap:Fault>');
+          pm.expect(body).to.include('soap:Sender');
+      });
+      pm.test('reason names the problem', () => {
+          pm.expect(body).to.include('does not contain an operation from the WSDL');
       });
 order: 34000

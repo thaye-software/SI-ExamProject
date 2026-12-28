@@ -5,12 +5,13 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { listen as listenSoap } from 'soap';
+import { listen as listenSoap, type WSDL } from 'soap';
 
 import { connectDatabase } from '../database/connection.js';
 import { PrismaPurchaseOrderRepository } from './purchaseOrder/prismaPurchaseOrderRepository.js';
 import { PrismaPurchaseOrderLineRepository } from './purchaseOrderLine/prismaPurchaseOrderLineRepository.js';
 import { createPurchaseOrderIntakeService } from './purchaseOrderIntakeService.js';
+import { findRequestProblem, parseWsdl, readBody, sendSenderFault } from './shared/requestCheck.js';
 
 const WSDL_PATH = path.join(import.meta.dirname, 'guldbergteknik.wsdl');
 const NOT_FOUND_HINT = 'POST /soap or GET /soap?wsdl';
@@ -36,9 +37,12 @@ export async function start({
     const wsdl = readWsdl();
     const soapHttp = createServer();
     await attachSoapServer(soapHttp, services, wsdl);
+    const parsedWsdl = await parseWsdl(wsdl);
 
     const server = createServer((req, res) => {
-        handleRequest(req, res, wsdl, soapHttp);
+        res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        handleRequest(req, res, wsdl, soapHttp, parsedWsdl);
     });
 
     await new Promise<void>((resolve, reject) => {
@@ -72,7 +76,13 @@ async function attachSoapServer(soapHttp: Server, services: PurchaseOrderSoapSer
     });
 }
 
-function handleRequest(req: IncomingMessage, res: ServerResponse, wsdl: string, soapHttp: Server): void {
+function handleRequest(
+    req: IncomingMessage,
+    res: ServerResponse,
+    wsdl: string,
+    soapHttp: Server,
+    parsedWsdl: WSDL,
+): void {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
 
     if (req.method === 'GET' && url.pathname === '/soap' && url.searchParams.has('wsdl')) {
@@ -83,7 +93,7 @@ function handleRequest(req: IncomingMessage, res: ServerResponse, wsdl: string, 
 
     if (req.method === 'POST' && url.pathname === '/soap') {
         if (readMediaType(req.headers['content-type']) === 'application/soap+xml') {
-            soapHttp.emit('request', req, res);
+            void handleSoapCall(req, res, soapHttp, parsedWsdl);
             return;
         }
 
@@ -94,6 +104,35 @@ function handleRequest(req: IncomingMessage, res: ServerResponse, wsdl: string, 
 
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end(NOT_FOUND_HINT);
+}
+
+async function handleSoapCall(
+    req: IncomingMessage,
+    res: ServerResponse,
+    soapHttp: Server,
+    parsedWsdl: WSDL,
+): Promise<void> {
+    let xml: string | undefined;
+    try {
+        xml = await readBody(req);
+    } catch {
+        sendSenderFault(res, 400, 'The request body could not be read');
+        return;
+    }
+
+    if (xml === undefined) {
+        sendSenderFault(res, 413, 'The request body is too large');
+        return;
+    }
+
+    const problem = findRequestProblem(xml, parsedWsdl);
+    if (problem) {
+        sendSenderFault(res, 400, problem);
+        return;
+    }
+
+    delete req.headers.soapaction;
+    soapHttp.emit('request', Object.assign(req, { body: xml }), res);
 }
 
 function readMediaType(header: string | string[] | undefined): string {

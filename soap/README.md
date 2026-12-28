@@ -146,7 +146,7 @@ A declared fault comes back with HTTP 400, `soap:Sender`, and a detail element n
 
 Get and Delete declare `ValidationFault` because a non-integer id is that fault. A missing id stays `NotFoundFault`. A line whose `purchaseOrderId` does not exist is `ValidationFault`.
 
-Any other method or path, including `GET /soap` without `?wsdl`, is HTTP 404 and a one-line hint to `POST /soap` or `GET /soap?wsdl`. `POST /soap` with a media type other than `application/soap+xml` is HTTP 415. Malformed XML and an unknown operation are HTTP 500.
+Any other method or path, including `GET /soap` without `?wsdl`, is HTTP 404 and a one-line hint to `POST /soap` or `GET /soap?wsdl`. `POST /soap` with a media type other than `application/soap+xml` is HTTP 415. Malformed XML and an unknown operation are HTTP 400 with a `soap:Sender` fault that has a reason but no detail, because no operation was reached. [src/shared/requestCheck.ts](src/shared/requestCheck.ts) checks this before `node-soap` handles the call.
 
 ## Security
 
@@ -154,7 +154,7 @@ The **injectionAndMarkup** folder in the Postman collection tries SQL injection 
 
 **SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter. A buyer order number or article number that contains SQL is stored as plain text. An id field is `xsd:int`, so `node-soap` converts `1 OR 1=1` to `1` and Get returns `PO-SEED-1001`.
 
-**XSS.** Handlers return plain strings. `node-soap` writes that text into an XML text node and escapes `<`, `>`, and `&`. A delivery note, ship-to site, or article number that contains a script tag or an img onerror string is saved. The response body contains the escaped form.
+**XSS.** Handlers return plain strings. `node-soap` writes that text into an XML text node and escapes `<`, `>`, and `&`. A delivery note, ship-to site, or article number that contains a script tag or an img onerror string is saved. The response body contains the escaped form. Every response also carries `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'` and `X-Content-Type-Options: nosniff`, so a browser that opens one directly runs no scripts and doesn't guess another content type.
 
 **CSRF.** The API has no cookie and no session. An operation is accepted only as `POST` with `Content-Type: application/soap+xml`, which a browser form cannot send. The server never sends `Access-Control-Allow-Origin` and never adds CORS middleware. `GET /soap?wsdl` only returns the WSDL. See [src/server.ts](src/server.ts).
 
@@ -201,6 +201,7 @@ The Postman CLI must be on your PATH. A successful run ends with `failed` equal 
 | [src/wsdl.ts](src/wsdl.ts) | Operations list and WSDL generator |
 | [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl) | Generated WSDL |
 | [src/shared/faults.ts](src/shared/faults.ts) | SOAP sender faults |
+| [src/shared/requestCheck.ts](src/shared/requestCheck.ts) | Faults for malformed XML and unknown operations |
 | [src/shared/validation.ts](src/shared/validation.ts) | Id and text validation |
 | [src/purchaseOrder/](src/purchaseOrder) | Purchase-order types, repository, and service |
 | [src/purchaseOrderLine/](src/purchaseOrderLine) | Line types, repository, and service |
