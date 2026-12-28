@@ -15,3 +15,31 @@ The gRPC folder also holds the three PostgreSQL shards and the ETL process that 
 REST login and logout are token resources: `POST /api/v1/auth/tokens` and `DELETE /api/v1/auth/tokens/{tokenId}`. Token create, token delete, and match-report DELETE return contextual `_links`.
 
 The REST, GraphQL, gRPC, SOAP, and SSE requests are also exported as one Postman collection in [postman/SI-ExamProject.postman_collection.json](postman/SI-ExamProject.postman_collection.json). The WebSockets suite stays in [websockets/postman](websockets/postman), with the exported run in [websockets/postman/screenshots.pdf](websockets/postman/screenshots.pdf). SSE also keeps a live-stream record in [sse/postman/screenshots.pdf](sse/postman/screenshots.pdf).
+
+## Start everything
+
+With Docker running, start all six APIs and their databases from this folder:
+
+```bash
+docker compose up -d --build --wait
+```
+
+The first run builds six images and takes a few minutes. Every API migrates and seeds its own database if it is empty.
+
+| API | Address | Service |
+|---|---|---|
+| REST | `http://localhost:3000` (Keycloak on `8080`) | `rest-api` |
+| GraphQL | `http://localhost:4000/graphql` | `graphql-api` |
+| SOAP | `http://localhost:8000/soap?wsdl` | `soap-api` |
+| gRPC | `localhost:50051` | `grpc-api` |
+| WebSockets | `ws://localhost:8081/ws` | `websockets-api` |
+| SSE | `http://localhost:8090` | `sse-api` |
+
+```bash
+docker compose up -d --build --wait rest-api   # one API and its databases
+docker compose logs -f soap-api                # follow one API's log
+docker compose exec grpc-api npm run etl       # run the ETL
+docker compose down                            # stop everything; add -v to also delete the data
+```
+
+[compose.yaml](compose.yaml) reuses the `compose.yaml` in each API's folder, so ports and settings are still changed there. Each folder can also be started on its own, but not at the same time as the root file, because both use the same container names and ports. Run `docker compose down` in one before starting the other. The two ways of starting keep separate data.

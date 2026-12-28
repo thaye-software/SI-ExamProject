@@ -37,7 +37,8 @@ export class AuthService {
                     method: 'POST',
                     headers: { 'content-type': 'application/x-www-form-urlencoded' },
                     body,
-                    signal: AbortSignal.timeout(5_000),
+                    // The first login after Keycloak starts can take several seconds.
+                    signal: AbortSignal.timeout(15_000),
                 },
             );
         } catch {

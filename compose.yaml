@@ -1,0 +1,186 @@
+# Starts all six APIs and their databases: docker compose up -d --build --wait
+#
+# Each service is defined in its own folder's compose.yaml and only renamed here,
+# because the folders reuse names such as "postgres" and "api". Each API gets its
+# own network, where its databases keep the names the API connects to.
+name: si-examproject
+
+services:
+  # REST: http://localhost:3000 (Keycloak on 8080)
+  rest-postgres:
+    extends:
+      file: rest/compose.yaml
+      service: postgres
+    networks:
+      rest:
+        aliases: [postgres]
+
+  rest-redis:
+    extends:
+      file: rest/compose.yaml
+      service: redis
+    networks:
+      rest:
+        aliases: [redis]
+
+  rest-keycloak:
+    extends:
+      file: rest/compose.yaml
+      service: keycloak
+    networks:
+      rest:
+        aliases: [keycloak]
+
+  rest-api:
+    extends:
+      file: rest/compose.yaml
+      service: api
+    networks: [rest]
+    depends_on: !override
+      rest-postgres:
+        condition: service_healthy
+      rest-redis:
+        condition: service_healthy
+      rest-keycloak:
+        condition: service_healthy
+
+  # GraphQL: http://localhost:4000/graphql
+  graphql-postgres:
+    extends:
+      file: graphql/compose.yaml
+      service: postgres
+    networks:
+      graphql:
+        aliases: [postgres]
+
+  graphql-api:
+    extends:
+      file: graphql/compose.yaml
+      service: api
+    networks: [graphql]
+    depends_on: !override
+      graphql-postgres:
+        condition: service_healthy
+
+  # SOAP: http://localhost:8000/soap
+  soap-postgres:
+    extends:
+      file: soap/compose.yaml
+      service: postgres
+    networks:
+      soap:
+        aliases: [postgres]
+
+  soap-api:
+    extends:
+      file: soap/compose.yaml
+      service: api
+    networks: [soap]
+    depends_on: !override
+      soap-postgres:
+        condition: service_healthy
+
+  # gRPC: localhost:50051, with three shards and the ETL warehouse
+  grpc-shard-0:
+    extends:
+      file: grpc/compose.yaml
+      service: shard-0
+    networks:
+      grpc:
+        aliases: [shard-0]
+
+  grpc-shard-1:
+    extends:
+      file: grpc/compose.yaml
+      service: shard-1
+    networks:
+      grpc:
+        aliases: [shard-1]
+
+  grpc-shard-2:
+    extends:
+      file: grpc/compose.yaml
+      service: shard-2
+    networks:
+      grpc:
+        aliases: [shard-2]
+
+  grpc-warehouse:
+    extends:
+      file: grpc/compose.yaml
+      service: warehouse
+    networks:
+      grpc:
+        aliases: [warehouse]
+
+  grpc-api:
+    extends:
+      file: grpc/compose.yaml
+      service: api
+    networks: [grpc]
+    depends_on: !override
+      grpc-shard-0:
+        condition: service_healthy
+      grpc-shard-1:
+        condition: service_healthy
+      grpc-shard-2:
+        condition: service_healthy
+      grpc-warehouse:
+        condition: service_healthy
+
+  # WebSockets: ws://localhost:8081/ws
+  websockets-postgres:
+    extends:
+      file: websockets/compose.yaml
+      service: postgres
+    networks:
+      websockets:
+        aliases: [postgres]
+
+  websockets-api:
+    extends:
+      file: websockets/compose.yaml
+      service: api
+    networks: [websockets]
+    depends_on: !override
+      websockets-postgres:
+        condition: service_healthy
+
+  # Server-Sent Events: http://localhost:8090
+  sse-postgres:
+    extends:
+      file: sse/compose.yaml
+      service: postgres
+    networks:
+      sse:
+        aliases: [postgres]
+
+  sse-api:
+    extends:
+      file: sse/compose.yaml
+      service: api
+    networks: [sse]
+    depends_on: !override
+      sse-postgres:
+        condition: service_healthy
+
+networks:
+  rest:
+  graphql:
+  soap:
+  grpc:
+  websockets:
+  sse:
+
+volumes:
+  football-league-data:
+  football-league-revocations:
+  football-league-keycloak:
+  festival-data:
+  guldbergteknik-data:
+  shard-0-data:
+  shard-1-data:
+  shard-2-data:
+  warehouse-data:
+  food-delivery-websockets-data:
+  food-delivery-sse-data:
