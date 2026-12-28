@@ -7,18 +7,14 @@ import { fileURLToPath } from 'node:url';
 
 import { WebSocket, WebSocketServer, type RawData } from 'ws';
 
-import { connectDatabase, type Database } from '../database/connection.js';
+import { connectDatabase } from '../database/connection.js';
 import { ChatHandler, type ChatConnection } from './chat/chatHandler.js';
 import { ChatServiceImpl } from './chat/chatServiceImpl.js';
 import type { ChatMessage, ChatSession } from './chat/chatTypes.js';
 import { InMemoryChatRoom } from './chat/inMemoryChatRoom.js';
-import type { ChatRepository } from './chat/interface/chatRepository.js';
 import { PrismaChatRepository } from './chat/prismaChatRepository.js';
-import type { CourierRepository } from './courier/interface/courierRepository.js';
 import { PrismaCourierRepository } from './courier/prismaCourierRepository.js';
-import type { CustomerRepository } from './customer/interface/customerRepository.js';
 import { PrismaCustomerRepository } from './customer/prismaCustomerRepository.js';
-import type { OrderRepository } from './order/interface/orderRepository.js';
 import { OrderHandler } from './order/orderHandler.js';
 import { OrderServiceImpl } from './order/orderServiceImpl.js';
 import { PrismaOrderRepository } from './order/prismaOrderRepository.js';
@@ -35,14 +31,7 @@ import {
     unknownTypeError,
 } from './shared/messages.js';
 
-export type Repositories = {
-    customers: CustomerRepository;
-    couriers: CourierRepository;
-    orders: OrderRepository;
-    chat: ChatRepository;
-};
-
-export type StartedServer = {
+type StartedServer = {
     port: number;
     close(): Promise<void>;
 };
@@ -53,30 +42,18 @@ type SocketState = ChatConnection & {
     pingTimer: NodeJS.Timeout;
 };
 
-const DEFAULT_PING_INTERVAL_MS = 15_000;
+const PING_INTERVAL_MS = 15_000;
 
-export async function start(options: {
-    port?: number;
-    repositories?: Repositories;
-    pingIntervalMs?: number;
-} = {}): Promise<StartedServer> {
-    const pingIntervalMs = options.pingIntervalMs ?? DEFAULT_PING_INTERVAL_MS;
-    let db: Database | undefined;
-    let repositories = options.repositories;
-
-    if (!repositories) {
-        db = connectDatabase();
-        repositories = {
-            customers: new PrismaCustomerRepository(db),
-            couriers: new PrismaCourierRepository(db),
-            orders: new PrismaOrderRepository(db),
-            chat: new PrismaChatRepository(db),
-        };
-    }
+async function start(): Promise<StartedServer> {
+    const db = connectDatabase();
+    const customers = new PrismaCustomerRepository(db);
+    const couriers = new PrismaCourierRepository(db);
+    const orders = new PrismaOrderRepository(db);
+    const chat = new PrismaChatRepository(db);
 
     const chatRoom = new InMemoryChatRoom();
-    const orderService = new OrderServiceImpl(repositories.orders, repositories.customers, repositories.couriers);
-    const chatService = new ChatServiceImpl(repositories.chat, repositories.orders, chatRoom);
+    const orderService = new OrderServiceImpl(orders, customers, couriers);
+    const chatService = new ChatServiceImpl(chat, orders, chatRoom);
     const orderHandler = new OrderHandler(orderService);
     const chatHandler = new ChatHandler(chatService);
 
@@ -108,7 +85,7 @@ export async function start(options: {
     });
 
     sockets.on('connection', (socket) => {
-        const state = createState(socket, pingIntervalMs);
+        const state = createState(socket);
         connections.add(state);
 
         socket.on('message', (data, isBinary) => {
@@ -124,7 +101,7 @@ export async function start(options: {
         });
     });
 
-    const port = await listen(httpServer, options.port ?? Number(process.env.WEBSOCKETS_PORT ?? 8081));
+    const port = await listen(httpServer, Number(process.env.WEBSOCKETS_PORT ?? 8081));
 
     return {
         port,
@@ -137,7 +114,7 @@ export async function start(options: {
             connections.clear();
             await closeSockets(sockets);
             await closeHttp(httpServer);
-            await db?.$disconnect();
+            await db.$disconnect();
         },
     };
 }
@@ -166,7 +143,7 @@ function refuseOrUpgrade(
     writeHttp(socket, url.pathname === '/ws' ? 426 : 404, 'text/plain; charset=utf-8', CONNECT_HINT);
 }
 
-function createState(socket: WebSocket, pingIntervalMs: number): SocketState {
+function createState(socket: WebSocket): SocketState {
     const state: SocketState = {
         socket,
         session: undefined as ChatSession | undefined,
@@ -178,7 +155,7 @@ function createState(socket: WebSocket, pingIntervalMs: number): SocketState {
             if (socket.readyState === WebSocket.OPEN) {
                 socket.ping();
             }
-        }, pingIntervalMs),
+        }, PING_INTERVAL_MS),
         send(payload: unknown) {
             if (socket.readyState === WebSocket.OPEN) {
                 socket.send(JSON.stringify(payload));

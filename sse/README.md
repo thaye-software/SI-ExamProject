@@ -47,7 +47,7 @@ This database is not the gRPC shards on 5440–5443. Port 8080 stays with Keyclo
 
 | API | Listen | Postgres |
 |---|---|---|
-| REST | 3000 | 5434 (Redis 6380, Keycloak 8080) |
+| REST | 3000 | 5437 (Redis 6380, Keycloak 8080) |
 | GraphQL | 4000 | 5433 |
 | gRPC | 50051 | 5440, 5441, 5442, warehouse 5443 |
 | SOAP | 8000 | 5434 |

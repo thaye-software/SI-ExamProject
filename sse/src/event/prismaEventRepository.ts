@@ -1,6 +1,6 @@
-import type { OrderEvent as OrderEventRow, Prisma } from '../../database/generated/prisma/client.js';
+import type { OrderEvent as OrderEventRow } from '../../database/generated/prisma/client.js';
 import type { Database } from '../../database/connection.js';
-import type { NewOrderEvent, OrderEvent } from './eventTypes.js';
+import type { OrderEvent } from './eventTypes.js';
 import type { EventRepository } from './interface/eventRepository.js';
 
 export function toOrderEvent(row: OrderEventRow): OrderEvent {
@@ -15,18 +15,6 @@ export function toOrderEvent(row: OrderEventRow): OrderEvent {
 
 export class PrismaEventRepository implements EventRepository {
     constructor(private readonly db: Database) {}
-
-    async append(event: NewOrderEvent): Promise<OrderEvent> {
-        return toOrderEvent(
-            await this.db.orderEvent.create({
-                data: {
-                    orderId: event.orderId,
-                    eventType: event.eventType,
-                    payload: event.payload as Prisma.InputJsonValue,
-                },
-            }),
-        );
-    }
 
     async findAfter(orderId: number, lastEventId: number): Promise<OrderEvent[]> {
         const rows = await this.db.orderEvent.findMany({

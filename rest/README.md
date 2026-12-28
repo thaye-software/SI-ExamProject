@@ -21,7 +21,7 @@ Services:
 | Swagger UI | `http://localhost:3000/documentation/` |
 | OpenAPI YAML | `http://localhost:3000/openapi.yaml` |
 | Keycloak | `http://localhost:8080` |
-| PostgreSQL | `127.0.0.1:5434` |
+| PostgreSQL | `127.0.0.1:5437` |
 | Redis | `127.0.0.1:6380` |
 
 Keycloak's local admin is `admin` / `admin`. These credentials are only for the local Docker environment.

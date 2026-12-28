@@ -17,7 +17,6 @@ export type PurchaseOrderLineResponse = {
 
 export type PurchaseOrderLineRepository = {
     findById(id: number): Promise<PurchaseOrderLine | undefined>;
-    exists(id: number): Promise<boolean>;
     insert(fields: PurchaseOrderLineFields): Promise<PurchaseOrderLine>;
     update(id: number, fields: PurchaseOrderLineFields): Promise<PurchaseOrderLine>;
     deleteById(id: number): Promise<void>;

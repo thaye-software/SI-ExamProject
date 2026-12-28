@@ -4,20 +4,15 @@ import { createServer, type IncomingMessage, type Server as HttpServer, type Ser
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { connectDatabase, type Database } from '../database/connection.js';
+import { connectDatabase } from '../database/connection.js';
 import { ChatHandler } from './chat/chatHandler.js';
 import { ChatServiceImpl } from './chat/chatServiceImpl.js';
-import type { ChatRepository } from './chat/interface/chatRepository.js';
 import { PrismaChatRepository } from './chat/prismaChatRepository.js';
-import type { CourierRepository } from './courier/interface/courierRepository.js';
 import { PrismaCourierRepository } from './courier/prismaCourierRepository.js';
-import type { CustomerRepository } from './customer/interface/customerRepository.js';
 import { PrismaCustomerRepository } from './customer/prismaCustomerRepository.js';
 import { EventHandler } from './event/eventHandler.js';
 import { InMemoryEventHub } from './event/inMemoryEventHub.js';
-import type { EventRepository } from './event/interface/eventRepository.js';
 import { PrismaEventRepository } from './event/prismaEventRepository.js';
-import type { OrderRepository } from './order/interface/orderRepository.js';
 import { OrderHandler } from './order/orderHandler.js';
 import { OrderServiceImpl } from './order/orderServiceImpl.js';
 import { PrismaOrderRepository } from './order/prismaOrderRepository.js';
@@ -25,20 +20,12 @@ import { browserCallHeader, browserCallRejectedBody } from './shared/browserCall
 import { HttpError } from './shared/errors.js';
 import { UNKNOWN_PATH_MESSAGE, writeError, writeJson } from './shared/http.js';
 
-export type Repositories = {
-    customers: CustomerRepository;
-    couriers: CourierRepository;
-    orders: OrderRepository;
-    chat: ChatRepository;
-    events: EventRepository;
-};
-
-export type StartedServer = {
+type StartedServer = {
     port: number;
     close(): Promise<void>;
 };
 
-const DEFAULT_KEEPALIVE_MS = 15_000;
+const KEEPALIVE_MS = 15_000;
 
 type Route =
     | { kind: 'placeOrder' }
@@ -46,50 +33,27 @@ type Route =
     | { kind: 'messages'; orderId: string }
     | { kind: 'events'; orderId: string };
 
-export async function start(options: {
-    port?: number;
-    repositories?: Repositories;
-    keepaliveMs?: number;
-} = {}): Promise<StartedServer> {
-    const keepaliveMs = options.keepaliveMs ?? DEFAULT_KEEPALIVE_MS;
-    let db: Database | undefined;
-    let repositories = options.repositories;
-
-    if (!repositories) {
-        db = connectDatabase();
-        repositories = {
-            customers: new PrismaCustomerRepository(db),
-            couriers: new PrismaCourierRepository(db),
-            orders: new PrismaOrderRepository(db),
-            chat: new PrismaChatRepository(db),
-            events: new PrismaEventRepository(db),
-        };
-    }
+async function start(): Promise<StartedServer> {
+    const db = connectDatabase();
+    const customers = new PrismaCustomerRepository(db);
+    const couriers = new PrismaCourierRepository(db);
+    const orders = new PrismaOrderRepository(db);
+    const chat = new PrismaChatRepository(db);
+    const events = new PrismaEventRepository(db);
 
     const hub = new InMemoryEventHub();
-    const orderService = new OrderServiceImpl(
-        repositories.orders,
-        repositories.customers,
-        repositories.couriers,
-        hub,
-    );
-    const chatService = new ChatServiceImpl(repositories.chat, repositories.orders, hub);
+    const orderService = new OrderServiceImpl(orders, customers, couriers, hub);
+    const chatService = new ChatServiceImpl(chat, orders, hub);
     const orderHandler = new OrderHandler(orderService);
     const chatHandler = new ChatHandler(chatService);
-    const eventHandler = new EventHandler(
-        repositories.orders,
-        chatService,
-        repositories.events,
-        hub,
-        keepaliveMs,
-    );
+    const eventHandler = new EventHandler(orders, chatService, events, hub, KEEPALIVE_MS);
 
     const openStreams = new Set<ServerResponse>();
     const httpServer = createServer((request, response) => {
         void handleRequest(request, response, orderHandler, chatHandler, eventHandler, openStreams);
     });
 
-    const port = await listen(httpServer, options.port ?? Number(process.env.SSE_PORT ?? 8090));
+    const port = await listen(httpServer, Number(process.env.SSE_PORT ?? 8090));
 
     return {
         port,
@@ -99,7 +63,7 @@ export async function start(options: {
             }
             openStreams.clear();
             await closeHttp(httpServer);
-            await db?.$disconnect();
+            await db.$disconnect();
         },
     };
 }

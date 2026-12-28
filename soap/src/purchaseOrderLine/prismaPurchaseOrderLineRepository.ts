@@ -23,11 +23,6 @@ export class PrismaPurchaseOrderLineRepository implements PurchaseOrderLineRepos
         return row ? toPurchaseOrderLine(row) : undefined;
     }
 
-    async exists(id: number): Promise<boolean> {
-        const row = await this.db.purchaseOrderLine.findUnique({ where: { id }, select: { id: true } });
-        return row !== null;
-    }
-
     async insert(fields: PurchaseOrderLineFields): Promise<PurchaseOrderLine> {
         return toPurchaseOrderLine(await this.db.purchaseOrderLine.create({ data: fields }));
     }

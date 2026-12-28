@@ -36,16 +36,6 @@ export function optionalText(field: string, value: unknown, maxLength: number): 
     return text(field, value, maxLength);
 }
 
-export function optionalDate(field: string, value: unknown): Date | null {
-    if (value == null || value === '') return null;
-    if (typeof value !== 'string') throw badRequest(`${field} must be an ISO 8601 date-time string or null`, field);
-    const date = new Date(value);
-    if (Number.isNaN(date.valueOf()) || !/^\d{4}-\d{2}-\d{2}T/.test(value)) {
-        throw badRequest(`${field} must be a valid ISO 8601 date-time string`, field);
-    }
-    return date;
-}
-
 export type Pagination = { page: number; size: number; q?: string };
 
 export function pagination(query: unknown): Pagination {

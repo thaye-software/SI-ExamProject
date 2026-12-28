@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: football
       POSTGRES_DB: football
     ports:
-      - "${POSTGRES_PORT:-5434}:5432"
+      - "${POSTGRES_PORT:-5437}:5432"
     volumes:
       - football-league-data:/var/lib/postgresql/data
     healthcheck:

@@ -10,8 +10,6 @@ import {
 
 export const CONNECT_HINT = 'Connect with WebSocket to /ws.';
 
-export type IncomingType = 'placeOrder' | 'joinChat' | 'chatMessage';
-
 export type PlaceOrderMessage = {
     type: 'placeOrder';
     requestId?: unknown;

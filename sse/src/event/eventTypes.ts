@@ -1,13 +1,10 @@
 export type OrderEventType = 'ORDER' | 'STATUS' | 'CHAT';
 
-export type NewOrderEvent = {
+export type OrderEvent = {
+    id: number;
     orderId: number;
     eventType: OrderEventType;
     payload: Record<string, unknown>;
-};
-
-export type OrderEvent = NewOrderEvent & {
-    id: number;
     createdAt: Date;
 };
 
