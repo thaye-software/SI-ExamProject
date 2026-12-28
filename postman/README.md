@@ -51,7 +51,7 @@ This folder does not replace those collections. The gRPC and WebSockets tests ar
 
 | Folder | Inner folders |
 |---|---|
-| REST | `1 Positive`, `2 Negative`, `3 Security`, `4 Logout` |
+| REST | `1 Positive`, `2 Negative`, `3 Security`, `4 Logout`, `5 Login demo` |
 | GraphQL | `1 Positive`, `2 Negative`, `3 Security`, `4 Logout` |
 | SOAP | `createThroughWithdraw`, `declaredFaults`, `injectionAndMarkup` |
 | SSE | `1 Positive`, `2 Negative`, `3 Security` |

@@ -512,6 +512,181 @@
               ]
             }
           ]
+        },
+        {
+          "name": "5 Login demo",
+          "description": "Two ways to log in. Send a request and open the Visualize tab to see which method was used.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Runs after both requests in this folder.",
+                  "const loginBody = pm.response.code === 200 ? pm.response.json() : {};",
+                  "const header = pm.request.headers.get('Authorization') || '';",
+                  "const token = loginBody.access_token || header.replace(/^Bearer\\s*/, '');",
+                  "",
+                  "const template = `",
+                  "<div style=\"font-family: sans-serif; margin: 24px; padding: 24px; border-radius: 8px; color: #fff; background: {{color}}\">",
+                  "  <h2 style=\"margin-top: 0\">{{title}}</h2>",
+                  "  <p>{{message}}</p>",
+                  "</div>`;",
+                  "",
+                  "if (pm.response.code !== 200 || !token) {",
+                  "    pm.visualizer.set(template, {",
+                  "        color: '#b3261e',",
+                  "        title: 'Hidden message is locked',",
+                  "        message: 'Log in first. For OAuth2, open the Authorization tab, press Get New Access Token, then Use Token, and send again.',",
+                  "    });",
+                  "} else {",
+                  "    const claims = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));",
+                  "    // Keycloak adds auth_time only when the user logged in on its own page.",
+                  "    const method = claims.auth_time",
+                  "        ? 'OAuth2 Authorization Code (Keycloak login page)'",
+                  "        : 'normal login (username and password sent to the API)';",
+                  "    pm.visualizer.set(template, {",
+                  "        color: '#1b6e3c',",
+                  "        title: 'Hidden message unlocked',",
+                  "        message: 'Welcome ' + claims.preferred_username + '. You authenticated with ' + method + '.',",
+                  "    });",
+                  "    console.log('Authenticated with ' + method);",
+                  "    pm.variables.set('loginMethod', claims.auth_time ? 'oauth2' : 'password');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "item": [
+            {
+              "name": "1 Normal login",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"football-alice\"\n}"
+                },
+                "url": "{{baseUrl}}/auth/tokens"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('200 and token came from the normal login', function () { pm.response.to.have.status(200); pm.expect(pm.variables.get('loginMethod')).to.eql('password'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2 Login with OAuth2",
+              "request": {
+                "description": "Open the Authorization tab, press Get New Access Token, log in as alice / football-alice, press Use Token, then Send. Without a token the API answers 401 and the test is skipped, so the collection can still run unattended.",
+                "auth": {
+                  "type": "oauth2",
+                  "oauth2": [
+                    {
+                      "key": "tokenName",
+                      "value": "Keycloak token",
+                      "type": "string"
+                    },
+                    {
+                      "key": "grant_type",
+                      "value": "authorization_code_with_pkce",
+                      "type": "string"
+                    },
+                    {
+                      "key": "authUrl",
+                      "value": "http://localhost:8080/realms/football-league/protocol/openid-connect/auth",
+                      "type": "string"
+                    },
+                    {
+                      "key": "accessTokenUrl",
+                      "value": "http://localhost:8080/realms/football-league/protocol/openid-connect/token",
+                      "type": "string"
+                    },
+                    {
+                      "key": "redirect_uri",
+                      "value": "https://oauth.pstmn.io/v1/callback",
+                      "type": "string"
+                    },
+                    {
+                      "key": "clientId",
+                      "value": "football-league-postman",
+                      "type": "string"
+                    },
+                    {
+                      "key": "clientSecret",
+                      "value": "",
+                      "type": "string"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "openid profile",
+                      "type": "string"
+                    },
+                    {
+                      "key": "challengeAlgorithm",
+                      "value": "S256",
+                      "type": "string"
+                    },
+                    {
+                      "key": "client_authentication",
+                      "value": "body",
+                      "type": "string"
+                    },
+                    {
+                      "key": "addTokenTo",
+                      "value": "header",
+                      "type": "string"
+                    },
+                    {
+                      "key": "headerPrefix",
+                      "value": "Bearer",
+                      "type": "string"
+                    },
+                    {
+                      "key": "useBrowser",
+                      "value": false,
+                      "type": "boolean"
+                    },
+                    {
+                      "key": "authRequestParams",
+                      "value": [
+                        {
+                          "key": "prompt",
+                          "value": "login",
+                          "enabled": true,
+                          "send_as": "request_url"
+                        }
+                      ],
+                      "type": "any"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/match-reports?page=1&size=10"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const hasToken = /^Bearer\\s+\\S/.test(pm.request.headers.get('Authorization') || '');",
+                      "(hasToken ? pm.test : pm.test.skip)('200 and token came from the Keycloak login page', function () { pm.response.to.have.status(200); pm.expect(pm.variables.get('loginMethod')).to.eql('oauth2'); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
