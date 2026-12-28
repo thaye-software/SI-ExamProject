@@ -1,6 +1,6 @@
 # Postman
 
-This folder holds the exported Postman collection for the REST, GraphQL, gRPC, and SOAP APIs, and the script that writes that collection.
+This folder holds the exported Postman collection for the REST, GraphQL, SOAP, and SSE APIs, and the script that writes that collection.
 
 The exam asks for a test suite for each of those APIs:
 
@@ -34,14 +34,16 @@ The working collections stay in the API folders:
 - `grpc/postman/`
 - `rest/postman/`
 - `soap/postman/`
+- `sse/postman/`
+- `websockets/postman/`
 
-`npm run test:postman` in each of those folders still runs that API's own collection. This folder does not replace those collections.
+This folder does not replace those collections. The gRPC and WebSockets tests are not in the shared file, because the v2.1 export format has no request type for them. Run those from their own folders.
 
 ## Files
 
 | File | Contents |
 |---|---|
-| `SI-ExamProject.postman_collection.json` | One Postman Collection v2.1 file with four folders: REST, GraphQL, gRPC, and SOAP. Each folder copies the API's requests and test scripts. |
+| `SI-ExamProject.postman_collection.json` | One Postman Collection v2.1 file with four folders: REST, GraphQL, SOAP, and SSE. Each folder copies the API's requests and test scripts. |
 | `buildCollection.ts` | Reads the REST JSON collection and the other APIs' YAML collections, then writes the shared JSON file. Run it again after a source collection changes. |
 | `package.json` | Marks this folder as an ES module and installs the builder dependencies. |
 
@@ -51,10 +53,10 @@ The working collections stay in the API folders:
 |---|---|
 | REST | `1 Positive`, `2 Negative`, `3 Security`, `4 Logout` |
 | GraphQL | `1 Positive`, `2 Negative`, `3 Security`, `4 Logout` |
-| gRPC | `1 Positive`, `2 Negative`, `3 Security` |
 | SOAP | `createThroughWithdraw`, `declaredFaults`, `injectionAndMarkup` |
+| SSE | `1 Positive`, `2 Negative`, `3 Security` |
 
-The SOAP folder starts with `Get WSDL`. GraphQL requests keep their GraphQL body. gRPC requests keep `methodPath` and the message. SOAP requests keep the XML body and the Content-Type action parameter.
+The SOAP folder starts with `Get WSDL`. GraphQL requests keep their GraphQL body. SOAP requests keep the XML body and the Content-Type action parameter.
 
 ## Run a folder
 
@@ -64,10 +66,10 @@ Start the server for a folder before running that folder.
 |---|---|
 | REST | `http://localhost:3000/api/v1` |
 | GraphQL | `http://localhost:4000/graphql` |
-| gRPC | `localhost:50051` |
 | SOAP | `http://localhost:8000/soap` |
+| SSE | `http://localhost:8090` |
 
-Import `SI-ExamProject.postman_collection.json` in the Postman app. Collection variables already hold the local URLs, authentication tokens, ids that later requests need, and the gRPC security payload variables declared by that API's YAML collection.
+Import `SI-ExamProject.postman_collection.json` in the Postman app. Collection variables already hold the local URLs, authentication tokens, and ids that later requests need.
 
 ## Rebuild the JSON
 

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "SI-ExamProject",
-    "description": "REST, GraphQL, gRPC, SOAP, and SSE tests in one collection. Start the server for a folder before running that folder. Each API folder still contains its own working test collection.",
+    "description": "REST, GraphQL, SOAP, and SSE tests in one collection. The gRPC and WebSockets tests are only in their API folders, because this export format has no request type for them. Start the server for a folder before running that folder. Each API folder still contains its own working test collection.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -1587,989 +1587,6 @@
           }
         ]
       }
-    },
-    {
-      "name": "gRPC",
-      "item": [
-        {
-          "name": "1 Positive",
-          "item": [
-            {
-              "name": "Place order",
-              "description": "Unary. Customer 2 orders two items; the server assigns the courier with the fewest orders. Saves orderId and courierId.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is OK (0)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(0);",
-                      "});",
-                      "const message = pm.response.messages.idx(0).data;",
-                      "pm.test('order belongs to customer 2 and has both items', () => {",
-                      "    pm.expect(message.order.customerId).to.eql(2);",
-                      "    pm.expect(message.order.items).to.eql(['Salmon nigiri', 'Miso soup']);",
-                      "});",
-                      "pm.test('a courier is assigned', () => {",
-                      "    pm.expect(message.order.courierId).to.be.above(0);",
-                      "});",
-                      "pm.collectionVariables.set('orderId', String(message.order.id));",
-                      "pm.collectionVariables.set('courierId', String(message.order.courierId));"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.OrderService/PlaceOrder",
-              "message": {
-                "content": "{\n  \"customerId\": 2,\n  \"items\": [\n    \"Salmon nigiri\",\n    \"Miso soup\"\n  ],\n  \"deliveryAddress\": \"Istedgade 18, 1650 København V\"\n}"
-              },
-              "metadata": [],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\n    \"Salmon nigiri\",\n    \"Miso soup\"\n  ],\n  \"deliveryAddress\": \"Istedgade 18, 1650 København V\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Unary. Customer 2 orders two items; the server assigns the courier with the fewest orders. Saves orderId and courierId."
-              }
-            },
-            {
-              "name": "Customer chat",
-              "description": "Bidirectional streaming. The chat window of customer 2. Invoke opens the stream, which joins the chat named in the Metadata tab; the history arrives right away. Press Send to send the message, then change the text and press Send again for each new one. Messages from both sides appear here. Press End Streaming to finish and run the tests.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is OK (0)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(0);",
-                      "});",
-                      "const responses = pm.response.messages.all().map((entry) => entry.data);",
-                      "pm.test('the chat history is received', () => {",
-                      "    pm.expect(responses.some((data) => data.history)).to.eql(true);",
-                      "});",
-                      "pm.test('chat messages are relayed on the stream', () => {",
-                      "    pm.expect(responses.filter((data) => data.message)).to.not.be.empty;",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.ChatService/Chat",
-              "message": {
-                "content": "{\n  \"text\": \"Hi! Is my order on its way?\"\n}"
-              },
-              "metadata": [
-                {
-                  "key": "order-id",
-                  "value": "{{orderId}}"
-                },
-                {
-                  "key": "role",
-                  "value": "customer"
-                },
-                {
-                  "key": "participant-id",
-                  "value": "2"
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "order-id",
-                    "value": "{{orderId}}"
-                  },
-                  {
-                    "key": "role",
-                    "value": "customer"
-                  },
-                  {
-                    "key": "participant-id",
-                    "value": "2"
-                  }
-                ],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"text\": \"Hi! Is my order on its way?\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Bidirectional streaming. The chat window of customer 2. Invoke opens the stream, which joins the chat named in the Metadata tab; the history arrives right away. Press Send to send the message, then change the text and press Send again for each new one. Messages from both sides appear here. Press End Streaming to finish and run the tests."
-              }
-            },
-            {
-              "name": "Courier chat",
-              "description": "Bidirectional streaming. The chat window of the assigned courier. Invoke joins the chat, Send sends the message; change the text and press Send again to keep chatting. Press End Streaming to finish and run the tests.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is OK (0)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(0);",
-                      "});",
-                      "const responses = pm.response.messages.all().map((entry) => entry.data);",
-                      "pm.test('the chat history is received', () => {",
-                      "    pm.expect(responses.some((data) => data.history)).to.eql(true);",
-                      "});",
-                      "pm.test('chat messages are relayed on the stream', () => {",
-                      "    pm.expect(responses.filter((data) => data.message)).to.not.be.empty;",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.ChatService/Chat",
-              "message": {
-                "content": "{\n  \"text\": \"Picked up, see you in 10 minutes!\"\n}"
-              },
-              "metadata": [
-                {
-                  "key": "order-id",
-                  "value": "{{orderId}}"
-                },
-                {
-                  "key": "role",
-                  "value": "courier"
-                },
-                {
-                  "key": "participant-id",
-                  "value": "{{courierId}}"
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "order-id",
-                    "value": "{{orderId}}"
-                  },
-                  {
-                    "key": "role",
-                    "value": "courier"
-                  },
-                  {
-                    "key": "participant-id",
-                    "value": "{{courierId}}"
-                  }
-                ],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"text\": \"Picked up, see you in 10 minutes!\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Bidirectional streaming. The chat window of the assigned courier. Invoke joins the chat, Send sends the message; change the text and press Send again to keep chatting. Press End Streaming to finish and run the tests."
-              }
-            }
-          ],
-          "description": "Place an order, then chat about it as the customer and as the courier. Every call returns OK."
-        },
-        {
-          "name": "2 Negative",
-          "item": [
-            {
-              "name": "Place empty order",
-              "description": "Expects INVALID_ARGUMENT. Unary. customer_id, items and delivery_address are all missing; BadRequest lists each one.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is INVALID_ARGUMENT (3)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(3);",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.OrderService/PlaceOrder",
-              "message": {
-                "content": "{}"
-              },
-              "metadata": [],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Expects INVALID_ARGUMENT. Unary. customer_id, items and delivery_address are all missing; BadRequest lists each one."
-              }
-            },
-            {
-              "name": "Place order with blank item",
-              "description": "Expects INVALID_ARGUMENT. Unary. items[1] is blank.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is INVALID_ARGUMENT (3)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(3);",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.OrderService/PlaceOrder",
-              "message": {
-                "content": "{\n  \"customerId\": 1,\n  \"items\": [\n    \"Margherita pizza\",\n    \" \"\n  ],\n  \"deliveryAddress\": \"Jagtvej 69, 2200 København N\"\n}"
-              },
-              "metadata": [],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"customerId\": 1,\n  \"items\": [\n    \"Margherita pizza\",\n    \" \"\n  ],\n  \"deliveryAddress\": \"Jagtvej 69, 2200 København N\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Expects INVALID_ARGUMENT. Unary. items[1] is blank."
-              }
-            },
-            {
-              "name": "Place order for unknown customer",
-              "description": "Expects NOT_FOUND. Unary. Customer 999 does not exist.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is NOT_FOUND (5)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(5);",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.OrderService/PlaceOrder",
-              "message": {
-                "content": "{\n  \"customerId\": 999,\n  \"items\": [\n    \"Margherita pizza\"\n  ],\n  \"deliveryAddress\": \"Jagtvej 69, 2200 København N\"\n}"
-              },
-              "metadata": [],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"customerId\": 999,\n  \"items\": [\n    \"Margherita pizza\"\n  ],\n  \"deliveryAddress\": \"Jagtvej 69, 2200 København N\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Expects NOT_FOUND. Unary. Customer 999 does not exist."
-              }
-            },
-            {
-              "name": "Chat without metadata",
-              "description": "Expects INVALID_ARGUMENT. Bidirectional streaming. order-id, role and participant-id are missing; BadRequest lists each one. Fails on Invoke.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is INVALID_ARGUMENT (3)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(3);",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.ChatService/Chat",
-              "message": {
-                "content": "{\n  \"text\": \"Hello?\"\n}"
-              },
-              "metadata": [],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"text\": \"Hello?\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Expects INVALID_ARGUMENT. Bidirectional streaming. order-id, role and participant-id are missing; BadRequest lists each one. Fails on Invoke."
-              }
-            },
-            {
-              "name": "Chat with invalid role",
-              "description": "Expects INVALID_ARGUMENT. Bidirectional streaming. role must be customer or courier. Fails on Invoke.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is INVALID_ARGUMENT (3)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(3);",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.ChatService/Chat",
-              "message": {
-                "content": "{\n  \"text\": \"Hello?\"\n}"
-              },
-              "metadata": [
-                {
-                  "key": "order-id",
-                  "value": "1"
-                },
-                {
-                  "key": "role",
-                  "value": "chef"
-                },
-                {
-                  "key": "participant-id",
-                  "value": "1"
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "order-id",
-                    "value": "1"
-                  },
-                  {
-                    "key": "role",
-                    "value": "chef"
-                  },
-                  {
-                    "key": "participant-id",
-                    "value": "1"
-                  }
-                ],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"text\": \"Hello?\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Expects INVALID_ARGUMENT. Bidirectional streaming. role must be customer or courier. Fails on Invoke."
-              }
-            },
-            {
-              "name": "Chat on unknown order",
-              "description": "Expects NOT_FOUND. Bidirectional streaming. Order 999 does not exist. Fails on Invoke.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is NOT_FOUND (5)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(5);",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.ChatService/Chat",
-              "message": {
-                "content": "{\n  \"text\": \"Hello?\"\n}"
-              },
-              "metadata": [
-                {
-                  "key": "order-id",
-                  "value": "999"
-                },
-                {
-                  "key": "role",
-                  "value": "customer"
-                },
-                {
-                  "key": "participant-id",
-                  "value": "1"
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "order-id",
-                    "value": "999"
-                  },
-                  {
-                    "key": "role",
-                    "value": "customer"
-                  },
-                  {
-                    "key": "participant-id",
-                    "value": "1"
-                  }
-                ],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"text\": \"Hello?\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Expects NOT_FOUND. Bidirectional streaming. Order 999 does not exist. Fails on Invoke."
-              }
-            },
-            {
-              "name": "Chat as wrong customer",
-              "description": "Expects PERMISSION_DENIED. Bidirectional streaming. Order 1 belongs to customer 1. Fails on Invoke.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is PERMISSION_DENIED (7)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(7);",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.ChatService/Chat",
-              "message": {
-                "content": "{\n  \"text\": \"Hello?\"\n}"
-              },
-              "metadata": [
-                {
-                  "key": "order-id",
-                  "value": "1"
-                },
-                {
-                  "key": "role",
-                  "value": "customer"
-                },
-                {
-                  "key": "participant-id",
-                  "value": "2"
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "order-id",
-                    "value": "1"
-                  },
-                  {
-                    "key": "role",
-                    "value": "customer"
-                  },
-                  {
-                    "key": "participant-id",
-                    "value": "2"
-                  }
-                ],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"text\": \"Hello?\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Expects PERMISSION_DENIED. Bidirectional streaming. Order 1 belongs to customer 1. Fails on Invoke."
-              }
-            },
-            {
-              "name": "Chat as wrong courier",
-              "description": "Expects PERMISSION_DENIED. Bidirectional streaming. Order 1 is delivered by courier 1. Fails on Invoke.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is PERMISSION_DENIED (7)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(7);",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.ChatService/Chat",
-              "message": {
-                "content": "{\n  \"text\": \"Hello?\"\n}"
-              },
-              "metadata": [
-                {
-                  "key": "order-id",
-                  "value": "1"
-                },
-                {
-                  "key": "role",
-                  "value": "courier"
-                },
-                {
-                  "key": "participant-id",
-                  "value": "2"
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "order-id",
-                    "value": "1"
-                  },
-                  {
-                    "key": "role",
-                    "value": "courier"
-                  },
-                  {
-                    "key": "participant-id",
-                    "value": "2"
-                  }
-                ],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"text\": \"Hello?\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Expects PERMISSION_DENIED. Bidirectional streaming. Order 1 is delivered by courier 1. Fails on Invoke."
-              }
-            },
-            {
-              "name": "Chat with blank message",
-              "description": "Expects INVALID_ARGUMENT. Bidirectional streaming. Joins order 1 as customer 1, then sends blank text. Invoke, then press Send.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is INVALID_ARGUMENT (3)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(3);",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.ChatService/Chat",
-              "message": {
-                "content": "{\n  \"text\": \"   \"\n}"
-              },
-              "metadata": [
-                {
-                  "key": "order-id",
-                  "value": "1"
-                },
-                {
-                  "key": "role",
-                  "value": "customer"
-                },
-                {
-                  "key": "participant-id",
-                  "value": "1"
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "order-id",
-                    "value": "1"
-                  },
-                  {
-                    "key": "role",
-                    "value": "customer"
-                  },
-                  {
-                    "key": "participant-id",
-                    "value": "1"
-                  }
-                ],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"text\": \"   \"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Expects INVALID_ARGUMENT. Bidirectional streaming. Joins order 1 as customer 1, then sends blank text. Invoke, then press Send."
-              }
-            }
-          ],
-          "description": "Every request fails with a standard gRPC status code and a google.rpc.Status in the grpc-status-details-bin trailer.",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('error carries google.rpc.Status details in grpc-status-details-bin', () => {",
-                  "    pm.expect(pm.response.trailers.has('grpc-status-details-bin')).to.eql(true);",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "3 Security",
-          "item": [
-            {
-              "name": "SQL injection in delivery address",
-              "description": "Expects OK. The address is followed by a statement that drops the order table (sqlAddress in the folder script). Prisma sends every value as a query parameter, so it is stored as plain text and the order table is untouched. Creates an order.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is OK (0)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(0);",
-                      "});",
-                      "const message = pm.response.messages.idx(0).data;",
-                      "pm.test('the SQL is stored as plain text', () => {",
-                      "    pm.expect(message.order.deliveryAddress).to.eql(pm.variables.get('sqlAddress'));",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.OrderService/PlaceOrder",
-              "message": {
-                "content": "{\n  \"customerId\": 2,\n  \"items\": [\n    \"Salmon nigiri\"\n  ],\n  \"deliveryAddress\": \"{{sqlAddressJson}}\"\n}"
-              },
-              "metadata": [],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\n    \"Salmon nigiri\"\n  ],\n  \"deliveryAddress\": \"{{sqlAddressJson}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Expects OK. The address is followed by a statement that drops the order table (sqlAddress in the folder script). Prisma sends every value as a query parameter, so it is stored as plain text and the order table is untouched. Creates an order."
-              }
-            },
-            {
-              "name": "SQL injection in chat order-id",
-              "description": "Expects INVALID_ARGUMENT. order-id is an always-true SQL condition (sqlOrderId in the folder script). order-id must be a positive integer, so the SQL never reaches a query. Fails on Invoke.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is INVALID_ARGUMENT (3)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(3);",
-                      "});",
-                      "pm.test('error carries google.rpc.Status details in grpc-status-details-bin', () => {",
-                      "    pm.expect(pm.response.trailers.has('grpc-status-details-bin')).to.eql(true);",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.ChatService/Chat",
-              "message": {
-                "content": "{\n  \"text\": \"Hello?\"\n}"
-              },
-              "metadata": [
-                {
-                  "key": "order-id",
-                  "value": "{{sqlOrderId}}"
-                },
-                {
-                  "key": "role",
-                  "value": "customer"
-                },
-                {
-                  "key": "participant-id",
-                  "value": "1"
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "order-id",
-                    "value": "{{sqlOrderId}}"
-                  },
-                  {
-                    "key": "role",
-                    "value": "customer"
-                  },
-                  {
-                    "key": "participant-id",
-                    "value": "1"
-                  }
-                ],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"text\": \"Hello?\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Expects INVALID_ARGUMENT. order-id is an always-true SQL condition (sqlOrderId in the folder script). order-id must be a positive integer, so the SQL never reaches a query. Fails on Invoke."
-              }
-            },
-            {
-              "name": "Script tag in order item",
-              "description": "Expects INVALID_ARGUMENT. The item is a script tag that calls alert (scriptTag in the folder script). Free-text fields must not contain HTML markup, so stored XSS is refused.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is INVALID_ARGUMENT (3)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(3);",
-                      "});",
-                      "pm.test('error carries google.rpc.Status details in grpc-status-details-bin', () => {",
-                      "    pm.expect(pm.response.trailers.has('grpc-status-details-bin')).to.eql(true);",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.OrderService/PlaceOrder",
-              "message": {
-                "content": "{\n  \"customerId\": 2,\n  \"items\": [\n    \"{{scriptTagJson}}\"\n  ],\n  \"deliveryAddress\": \"Istedgade 18\"\n}"
-              },
-              "metadata": [],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\n    \"{{scriptTagJson}}\"\n  ],\n  \"deliveryAddress\": \"Istedgade 18\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Expects INVALID_ARGUMENT. The item is a script tag that calls alert (scriptTag in the folder script). Free-text fields must not contain HTML markup, so stored XSS is refused."
-              }
-            },
-            {
-              "name": "Script tag in chat message",
-              "description": "Expects INVALID_ARGUMENT. Joins order 1 as customer 1, then sends an img tag whose onerror handler calls alert (imgOnerror in the folder script). Invoke, then press Send.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is INVALID_ARGUMENT (3)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(3);",
-                      "});",
-                      "pm.test('error carries google.rpc.Status details in grpc-status-details-bin', () => {",
-                      "    pm.expect(pm.response.trailers.has('grpc-status-details-bin')).to.eql(true);",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.ChatService/Chat",
-              "message": {
-                "content": "{\n  \"text\": \"{{imgOnerrorJson}}\"\n}"
-              },
-              "metadata": [
-                {
-                  "key": "order-id",
-                  "value": "1"
-                },
-                {
-                  "key": "role",
-                  "value": "customer"
-                },
-                {
-                  "key": "participant-id",
-                  "value": "1"
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "order-id",
-                    "value": "1"
-                  },
-                  {
-                    "key": "role",
-                    "value": "customer"
-                  },
-                  {
-                    "key": "participant-id",
-                    "value": "1"
-                  }
-                ],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"text\": \"{{imgOnerrorJson}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Expects INVALID_ARGUMENT. Joins order 1 as customer 1, then sends an img tag whose onerror handler calls alert (imgOnerror in the folder script). Invoke, then press Send."
-              }
-            },
-            {
-              "name": "Call from a web page",
-              "description": "Expects PERMISSION_DENIED. Sends the Origin and Sec-Fetch-Site headers a browser adds to a cross-site request. The API is not meant to be called from web pages, so it refuses the call before it reaches a handler (CSRF protection).",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is PERMISSION_DENIED (7)', () => {",
-                      "    pm.expect(pm.response.statusCode).to.eql(7);",
-                      "});",
-                      "pm.test('error carries google.rpc.Status details in grpc-status-details-bin', () => {",
-                      "    pm.expect(pm.response.trailers.has('grpc-status-details-bin')).to.eql(true);",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "methodPath": "fooddelivery.v1.OrderService/PlaceOrder",
-              "message": {
-                "content": "{\n  \"customerId\": 2,\n  \"items\": [\n    \"Salmon nigiri\"\n  ],\n  \"deliveryAddress\": \"Istedgade 18\"\n}"
-              },
-              "metadata": [
-                {
-                  "key": "origin",
-                  "value": "https://evil.example"
-                },
-                {
-                  "key": "sec-fetch-site",
-                  "value": "cross-site"
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "origin",
-                    "value": "https://evil.example"
-                  },
-                  {
-                    "key": "sec-fetch-site",
-                    "value": "cross-site"
-                  }
-                ],
-                "url": "{{grpcUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\n    \"Salmon nigiri\"\n  ],\n  \"deliveryAddress\": \"Istedgade 18\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Expects PERMISSION_DENIED. Sends the Origin and Sec-Fetch-Site headers a browser adds to a cross-site request. The API is not meant to be called from web pages, so it refuses the call before it reaches a handler (CSRF protection)."
-              }
-            }
-          ],
-          "description": "SQL injection, XSS and CSRF attempts. The SQL address is stored as plain text; every other request is rejected with a standard gRPC status code. The attack strings are base64-encoded in this folder's script, because Postman's cloud firewall refuses to save them in plain text.",
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// The attack strings are base64-encoded, because Postman's cloud firewall",
-                  "// refuses to save a collection that contains them in plain text. Each one is",
-                  "// decoded into a variable named after it (for metadata and tests), plus",
-                  "// one with a Json suffix, escaped for use inside a JSON message.",
-                  "const payloads = {",
-                  "    sqlAddress: 'SXN0ZWRnYWRlIDE4JzsgRFJPUCBUQUJMRSAib3JkZXIiOyAtLQ==', // an address followed by a statement that drops the order table",
-                  "    sqlOrderId: 'MSBPUiAxPTE=', // an always-true SQL condition",
-                  "    scriptTag: 'PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==', // a script tag that calls alert",
-                  "    imgOnerror: 'PGltZyBzcmM9eCBvbmVycm9yPWFsZXJ0KDEpPg==', // an img tag whose onerror handler calls alert",
-                  "};",
-                  "for (const [name, encoded] of Object.entries(payloads)) {",
-                  "    const decoded = atob(encoded);",
-                  "    pm.variables.set(name, decoded);",
-                  "    pm.variables.set(`${name}Json`, JSON.stringify(decoded).slice(1, -1));",
-                  "}"
-                ]
-              }
-            }
-          ]
-        }
-      ],
-      "description": "Positive and negative tests for the food delivery gRPC API (grpc/ in this repository):\nPlaceOrder (unary) and Chat (bidirectional streaming).\n\nStart Postgres, seed it and start the server first (see grpc/README.md). The server has\nreflection enabled, so Postman discovers the services from localhost:50051.\n\n\"1 Positive\" places a new order on every run, so the collection can be run again without\nreseeding. \"2 Negative\" uses the seeded order 1 (customer 1, courier 1) and never changes data."
     },
     {
       "name": "SOAP",
@@ -5180,15 +4197,23 @@
             },
             {
               "name": "Malformed XML",
-              "description": "Twin of unit test \"Malformed XML\". POST a body that is not XML. HTTP 500.",
+              "description": "POST a body that is not XML. HTTP 400, soap:Sender.",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test('status is 500', () => {",
-                      "    pm.response.to.have.status(500);",
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "const body = pm.response.text();",
+                      "pm.test('soap:Sender fault', () => {",
+                      "    pm.expect(body).to.include('<soap:Fault>');",
+                      "    pm.expect(body).to.include('soap:Sender');",
+                      "});",
+                      "pm.test('reason names the problem', () => {",
+                      "    pm.expect(body).to.include('not well-formed XML');",
                       "});"
                     ]
                   }
@@ -5216,20 +4241,28 @@
                     }
                   }
                 },
-                "description": "Twin of unit test \"Malformed XML\". POST a body that is not XML. HTTP 500."
+                "description": "POST a body that is not XML. HTTP 400, soap:Sender."
               }
             },
             {
               "name": "Unknown operation",
-              "description": "Twin of unit test \"Unknown operation\". The body names an operation that is not in the WSDL. HTTP 500.",
+              "description": "The body names an operation that is not in the WSDL. HTTP 400, soap:Sender.",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test('status is 500', () => {",
-                      "    pm.response.to.have.status(500);",
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "const body = pm.response.text();",
+                      "pm.test('soap:Sender fault', () => {",
+                      "    pm.expect(body).to.include('<soap:Fault>');",
+                      "    pm.expect(body).to.include('soap:Sender');",
+                      "});",
+                      "pm.test('reason names the problem', () => {",
+                      "    pm.expect(body).to.include('does not contain an operation from the WSDL');",
                       "});"
                     ]
                   }
@@ -5257,7 +4290,7 @@
                     }
                   }
                 },
-                "description": "Twin of unit test \"Unknown operation\". The body names an operation that is not in the WSDL. HTTP 500."
+                "description": "The body names an operation that is not in the WSDL. HTTP 400, soap:Sender."
               }
             },
             {
@@ -6070,7 +5103,7 @@
             },
             {
               "name": "Open event stream",
-              "description": "GET /orders/{{orderId}}/events. HTTP 200, text/event-stream, event: snapshot. Saves lastEventId. Cancel the stream after the snapshot.",
+              "description": "GET /orders/{{orderId}}/events?closeAfter=2. HTTP 200, text/event-stream, event: snapshot. Saves lastEventId. The server ends the stream after 2 seconds.",
               "event": [
                 {
                   "listen": "test",
@@ -6107,8 +5140,8 @@
                     "value": "text/event-stream"
                   }
                 ],
-                "url": "{{sseUrl}}/orders/{{orderId}}/events",
-                "description": "GET /orders/{{orderId}}/events. HTTP 200, text/event-stream, event: snapshot. Saves lastEventId. Cancel the stream after the snapshot."
+                "url": "{{sseUrl}}/orders/{{orderId}}/events?closeAfter=2",
+                "description": "GET /orders/{{orderId}}/events?closeAfter=2. HTTP 200, text/event-stream, event: snapshot. Saves lastEventId. The server ends the stream after 2 seconds."
               }
             },
             {
@@ -6238,7 +5271,7 @@
             },
             {
               "name": "Recover missed events",
-              "description": "GET /orders/{{orderId}}/events with Last-Event-ID from the snapshot. Body contains event: status and event: chat. Cancel the stream after those events.",
+              "description": "GET /orders/{{orderId}}/events?closeAfter=2 with Last-Event-ID from the snapshot. Body contains event: status and event: chat. The server ends the stream after 2 seconds.",
               "event": [
                 {
                   "listen": "test",
@@ -6270,12 +5303,12 @@
                     "value": "{{lastEventId}}"
                   }
                 ],
-                "url": "{{sseUrl}}/orders/{{orderId}}/events",
-                "description": "GET /orders/{{orderId}}/events with Last-Event-ID from the snapshot. Body contains event: status and event: chat. Cancel the stream after those events."
+                "url": "{{sseUrl}}/orders/{{orderId}}/events?closeAfter=2",
+                "description": "GET /orders/{{orderId}}/events?closeAfter=2 with Last-Event-ID from the snapshot. Body contains event: status and event: chat. The server ends the stream after 2 seconds."
               }
             }
           ],
-          "description": "Place a new order, open its stream, record status and store chat. Every request succeeds.\nStream requests stay open; cancel them after the asserted events arrive."
+          "description": "Place a new order, open its stream, record status and store chat. Every request succeeds.\nStream requests use closeAfter=2, so the server ends them after 2 seconds."
         },
         {
           "name": "2 Negative",
@@ -6854,6 +5887,35 @@
                 "header": [],
                 "url": "{{sseUrl}}/"
               }
+            },
+            {
+              "name": "Events with a bad closeAfter",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "pm.test('code is INVALID_REQUEST', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "text/event-stream"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/1/events?closeAfter=0"
+              }
             }
           ],
           "description": "Invalid input, missing rows, wrong participants and illegal status transitions.\nChat and status tests use seed order 1 (customer 1, courier 1, PICKED_UP)."
@@ -7122,7 +6184,7 @@
           ]
         }
       ],
-      "description": "Positive and negative tests for the food delivery SSE API (sse/ in this repository).\nWrites are ordinary HTTP. The feed is GET /orders/{id}/events as text/event-stream.\n\nStart Postgres, migrate, seed and start the server first (see sse/README.md).\n\n\"1 Positive\" places a new order, opens its stream, records status and stores chat,\nso it can run again without reseeding.\n\"2 Negative\" uses seed order 1 (customer 1, courier 1, PICKED_UP) and leaves it unchanged,\nexcept that a refused call writes nothing.\n\"3 Security\" writes one short-lived order for the SQL-address case. The other security calls write nothing.\n\nStream requests stay open. Cancel them after the asserted events arrive.\npostman/screenshots.pdf records the live stream demo."
+      "description": "Positive and negative tests for the food delivery SSE API (sse/ in this repository).\nWrites are ordinary HTTP. The feed is GET /orders/{id}/events as text/event-stream.\n\nStart Postgres, migrate, seed and start the server first (see sse/README.md).\n\n\"1 Positive\" places a new order, opens its stream, records status and stores chat,\nso it can run again without reseeding.\n\"2 Negative\" uses seed order 1 (customer 1, courier 1, PICKED_UP) and leaves it unchanged,\nexcept that a refused call writes nothing.\n\"3 Security\" writes one short-lived order for the SQL-address case. The other security calls write nothing.\n\nStream requests use closeAfter=2, so the server ends them after 2 seconds.\nRemove it to watch a stream live.\npostman/screenshots.pdf records the live stream demo."
     }
   ],
   "variable": [
@@ -7155,8 +6217,32 @@
       "value": ""
     },
     {
-      "key": "grpcUrl",
-      "value": "localhost:50051"
+      "key": "soapUrl",
+      "value": "http://localhost:8000/soap"
+    },
+    {
+      "key": "ns",
+      "value": "http://guldbergteknik.example/purchase-order/v1"
+    },
+    {
+      "key": "missingId",
+      "value": "999999"
+    },
+    {
+      "key": "parentId",
+      "value": ""
+    },
+    {
+      "key": "childId",
+      "value": ""
+    },
+    {
+      "key": "noNoteOrderId",
+      "value": ""
+    },
+    {
+      "key": "sseUrl",
+      "value": "http://localhost:8090"
     },
     {
       "key": "orderId",
@@ -7164,6 +6250,10 @@
     },
     {
       "key": "courierId",
+      "value": ""
+    },
+    {
+      "key": "lastEventId",
       "value": ""
     },
     {
@@ -7196,38 +6286,6 @@
     },
     {
       "key": "imgOnerrorJson",
-      "value": ""
-    },
-    {
-      "key": "soapUrl",
-      "value": "http://localhost:8000/soap"
-    },
-    {
-      "key": "ns",
-      "value": "http://guldbergteknik.example/purchase-order/v1"
-    },
-    {
-      "key": "missingId",
-      "value": "999999"
-    },
-    {
-      "key": "parentId",
-      "value": ""
-    },
-    {
-      "key": "childId",
-      "value": ""
-    },
-    {
-      "key": "noNoteOrderId",
-      "value": ""
-    },
-    {
-      "key": "sseUrl",
-      "value": "http://localhost:8090"
-    },
-    {
-      "key": "lastEventId",
       "value": ""
     }
   ]

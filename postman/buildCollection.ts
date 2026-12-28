@@ -16,11 +16,6 @@ const YAML_SOURCES = [
         environmentPath: path.join(REPO_ROOT, 'graphql', 'postman', 'environments', 'Local.environment.yaml'),
     },
     {
-        folder: 'gRPC',
-        collectionDir: path.join(REPO_ROOT, 'grpc', 'postman', 'collections', 'Food Delivery gRPC API'),
-        environmentPath: path.join(REPO_ROOT, 'grpc', 'postman', 'environments', 'Local.environment.yaml'),
-    },
-    {
         folder: 'SOAP',
         collectionDir: path.join(REPO_ROOT, 'soap', 'postman', 'collections', 'guldbergTeknikPurchaseOrders'),
         environmentPath: path.join(REPO_ROOT, 'soap', 'postman', 'environments', 'Local.environment.yaml'),
@@ -60,9 +55,6 @@ type PostmanItem = {
     item?: PostmanItem[];
     request?: Record<string, unknown>;
     auth?: PostmanAuth;
-    methodPath?: string;
-    message?: { content: string };
-    metadata?: Array<{ key: string; value: string }>;
 };
 
 function asMap(value: unknown, filePath: string): YamlMap {
@@ -236,38 +228,6 @@ function convertGraphqlRequest(doc: YamlMap): PostmanItem {
     };
 }
 
-function convertGrpcRequest(doc: YamlMap): PostmanItem {
-    const message = doc.message && typeof doc.message === 'object' ? (doc.message as YamlMap) : undefined;
-    const content = asString(message?.content) ?? '';
-    const metadata = headerList(doc.metadata);
-    const methodPath = asString(doc.methodPath) ?? '';
-    const description = asString(doc.description);
-
-    return {
-        name: asString(doc.name) ?? 'gRPC request',
-        description,
-        event: scriptEvents(doc.scripts),
-        methodPath,
-        message: { content },
-        metadata,
-        request: {
-            method: 'POST',
-            header: metadata,
-            url: asString(doc.url) ?? '',
-            body: {
-                mode: 'raw',
-                raw: content,
-                options: {
-                    raw: {
-                        language: 'json',
-                    },
-                },
-            },
-            description,
-        },
-    };
-}
-
 function convertRequest(filePath: string): PostmanItem {
     const doc = readYaml(filePath);
     const kind = asString(doc.$kind);
@@ -278,10 +238,6 @@ function convertRequest(filePath: string): PostmanItem {
 
     if (kind === 'graphql-request') {
         return convertGraphqlRequest(doc);
-    }
-
-    if (kind === 'grpc-request') {
-        return convertGrpcRequest(doc);
     }
 
     throw new Error(`${filePath} has unsupported $kind ${kind ?? '(missing)'}`);
@@ -440,7 +396,7 @@ export function buildCollection(): Record<string, unknown> {
         info: {
             name: 'SI-ExamProject',
             description:
-                'REST, GraphQL, gRPC, SOAP, and SSE tests in one collection. Start the server for a folder before running that folder. Each API folder still contains its own working test collection.',
+                'REST, GraphQL, SOAP, and SSE tests in one collection. The gRPC and WebSockets tests are only in their API folders, because this export format has no request type for them. Start the server for a folder before running that folder. Each API folder still contains its own working test collection.',
             schema: SCHEMA,
         },
         item: [
