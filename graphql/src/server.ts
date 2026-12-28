@@ -47,6 +47,12 @@ const yoga = createYoga<{}, Context>({
     context: async ({ request }) => ({ db, session: await sessionFromHeader(db, request.headers.get('authorization')) }),
 });
 
-createServer(yoga).listen(port, () => {
+const server = createServer((request, response) => {
+    response.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    void yoga(request, response);
+});
+
+server.listen(port, () => {
     console.log(`Festival planner GraphQL API on http://localhost:${port}${yoga.graphqlEndpoint}`);
 });
