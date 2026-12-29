@@ -13,7 +13,7 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
-    "test:postman": "postman collection run \"postman/collections/Food Delivery SSE API\" -e \"postman/environments/Local.environment.yaml\"",
+    "test:postman": "postman collection run \"postman/collections/Food_Delivery_SSE_API\" -e \"postman/environments/Local.environment.yaml\"",
     "build:postman": "tsx ../postman/buildCollection.ts",
     "up": "docker compose up -d --build --wait",
     "down": "docker compose down",

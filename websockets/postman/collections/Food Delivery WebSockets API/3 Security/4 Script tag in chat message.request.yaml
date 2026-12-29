@@ -1,6 +1,0 @@
-$kind: websocket-request
-name: 'Script tag in chat message'
-description: 'Send 1 joinChat: expects chatHistory. Send 2 chatMessage, a script tag that calls alert: expects error INVALID_REQUEST.'
-url: '{{websocketsUrl}}'
-messages: './.resources/4 Script tag in chat message.resources/messages'
-order: 4000

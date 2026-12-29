@@ -7,10 +7,10 @@
   },
   "item": [
     {
-      "name": "1 Positive",
+      "name": "Positive",
       "item": [
         {
-          "name": "1 Login as Mette Holm",
+          "name": "1_Session_A_Login_as_Mette_Holm",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -23,35 +23,35 @@
           ] } }]
         },
         {
-          "name": "2 Search and paginate clubs",
+          "name": "2_Search_and_paginate_clubs",
           "request": { "method": "GET", "url": "{{baseUrl}}/clubs?q=K%C3%B8benhavn&page=1&size=1" },
           "event": [{ "listen": "test", "script": { "exec": [
             "pm.test('200 with pagination and HATEOAS', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.page.size).to.eql(1); pm.expect(json._links.next.href).to.be.a('string'); pm.expect(json._embedded.clubs[0]._links.self.href).to.be.a('string'); });"
           ] } }]
         },
         {
-          "name": "3 Get one club by ID",
+          "name": "3_Get_one_club_by_ID",
           "request": { "method": "GET", "url": "{{baseUrl}}/clubs/1" },
           "event": [{ "listen": "test", "script": { "exec": [
             "pm.test('200 and the requested club', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.id).to.eql(1); pm.expect(json._links.fixtures.href).to.include('clubId=1'); });"
           ] } }]
         },
         {
-          "name": "4 Search and paginate fixtures",
+          "name": "4_Search_and_paginate_fixtures",
           "request": { "method": "GET", "url": "{{baseUrl}}/fixtures?q=United&page=1&size=2&status=completed" },
           "event": [{ "listen": "test", "script": { "exec": [
             "pm.test('200 with filtered fixture page', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.page.number).to.eql(1); pm.expect(json._links.self.href).to.include('status=completed'); pm.expect(json._embedded.fixtures).to.be.an('array'); });"
           ] } }]
         },
         {
-          "name": "5 Get one fixture by ID",
+          "name": "5_Get_one_fixture_by_ID",
           "request": { "method": "GET", "url": "{{baseUrl}}/fixtures/1" },
           "event": [{ "listen": "test", "script": { "exec": [
             "pm.test('200 and related resource links', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.homeClub.name).to.eql('Nørrebro United'); pm.expect(json._links.matchReport.href).to.eql('/api/v1/match-reports/1'); });"
           ] } }]
         },
         {
-          "name": "6 Search and paginate my match reports",
+          "name": "6_Search_and_paginate_my_match_reports",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
@@ -62,7 +62,7 @@
           ] } }]
         },
         {
-          "name": "7 Get one match report by ID",
+          "name": "7_Get_one_match_report_by_ID",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
@@ -73,7 +73,7 @@
           ] } }]
         },
         {
-          "name": "8 Create a draft match report",
+          "name": "8_Match_report_A_Create_a_draft_match_report",
           "request": {
             "method": "POST",
             "header": [
@@ -88,7 +88,7 @@
           ] } }]
         },
         {
-          "name": "9 Replace the draft match report",
+          "name": "8_Match_report_B_Replace_the_draft_match_report",
           "request": {
             "method": "PUT",
             "header": [
@@ -103,7 +103,7 @@
           ] } }]
         },
         {
-          "name": "10 Delete the draft match report",
+          "name": "8_Match_report_C_Delete_the_draft_match_report",
           "request": {
             "method": "DELETE",
             "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
@@ -116,10 +116,10 @@
       ]
     },
     {
-      "name": "2 Negative",
+      "name": "Negative",
       "item": [
         {
-          "name": "1 Login with wrong password",
+          "name": "1_Wrong_password",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -129,22 +129,22 @@
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('401 without user enumeration', function () { pm.response.to.have.status(401); pm.expect(pm.response.json().detail).to.eql('Wrong username or password'); });"] } }]
         },
         {
-          "name": "2 Invalid pagination",
+          "name": "2_Invalid_pagination",
           "request": { "method": "GET", "url": "{{baseUrl}}/clubs?page=0&size=51" },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('400 problem response', function () { pm.response.to.have.status(400); pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'); });"] } }]
         },
         {
-          "name": "3 Unknown fixture",
+          "name": "3_Unknown_fixture",
           "request": { "method": "GET", "url": "{{baseUrl}}/fixtures/99999" },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('404 not found', function () { pm.response.to.have.status(404); pm.expect(pm.response.json().code).to.eql('NOT_FOUND'); });"] } }]
         },
         {
-          "name": "4 Match reports without token",
+          "name": "4_Match_reports_without_token",
           "request": { "method": "GET", "url": "{{baseUrl}}/match-reports?page=1&size=10" },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('401 and bearer challenge', function () { pm.response.to.have.status(401); pm.expect(pm.response.headers.get('WWW-Authenticate')).to.include('Bearer'); });"] } }]
         },
         {
-          "name": "5 Another referee's report is hidden",
+          "name": "5_Another_referees_report_is_hidden",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
@@ -153,7 +153,7 @@
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('404 prevents ID enumeration', function () { pm.response.to.have.status(404); });"] } }]
         },
         {
-          "name": "6 Report for a scheduled fixture",
+          "name": "6_Report_for_a_scheduled_fixture",
           "request": {
             "method": "POST",
             "header": [
@@ -168,15 +168,15 @@
       ]
     },
     {
-      "name": "3 Security",
+      "name": "Security",
       "item": [
         {
-          "name": "1 SQL injection is treated as search text",
+          "name": "1_SQL_injection_is_treated_as_search_text",
           "request": { "method": "GET", "url": "{{baseUrl}}/clubs?q=%27%20OR%20%271%27%3D%271%27%20--&page=1&size=10" },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('200, no rows leaked', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().page.totalItems).to.eql(0); });"] } }]
         },
         {
-          "name": "2 Stored XSS is rejected",
+          "name": "2_Stored_XSS_is_rejected",
           "request": {
             "method": "POST",
             "header": [
@@ -189,7 +189,7 @@
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('400 HTML validation error', function () { pm.response.to.have.status(400); pm.expect(pm.response.json().field).to.eql('summary'); });"] } }]
         },
         {
-          "name": "3 Browser CSRF call is rejected",
+          "name": "3_Browser_CSRF_call_is_rejected",
           "request": {
             "method": "GET",
             "header": [{ "key": "Origin", "value": "https://matchday-login.dk" }],
@@ -200,10 +200,10 @@
       ]
     },
     {
-      "name": "4 Logout",
+      "name": "Logout",
       "item": [
         {
-          "name": "1 Logout and blacklist JWT",
+          "name": "1_Session_B_Logout_and_blacklist_JWT",
           "request": {
             "method": "DELETE",
             "header": [
@@ -216,7 +216,7 @@
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 logout with next links', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json._links.tokens.href).to.eql('/api/v1/auth/tokens'); pm.expect(json._links.tokens.method).to.eql('POST'); pm.expect(json._links.clubs.href).to.include('/api/v1/clubs'); });"] } }]
         },
         {
-          "name": "2 Revoked JWT is refused",
+          "name": "1_Session_C_Revoked_JWT_is_refused",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
@@ -227,7 +227,7 @@
       ]
     },
     {
-      "name": "5 Login demo",
+      "name": "Login_demo",
       "description": "Two ways to log in. Send a request and open the Visualize tab to see which method was used.",
       "event": [
         {
@@ -271,7 +271,7 @@
       ],
       "item": [
         {
-          "name": "1 Normal login",
+          "name": "1_Normal_login",
           "request": {
             "method": "POST",
             "header": [
@@ -298,7 +298,7 @@
           ]
         },
         {
-          "name": "2 Login with OAuth2",
+          "name": "2_Login_with_OAuth2",
           "request": {
             "description": "Open the Authorization tab, press Get New Access Token, log in as mette.holm / Referee-Mette-2027, press Use Token, then Send. Without a token the API answers 401 and the test is skipped, so the collection can still run unattended.",
             "auth": {

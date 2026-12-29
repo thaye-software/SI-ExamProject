@@ -84,7 +84,7 @@ Unexpected errors are masked as `Unexpected error.`; the cause is logged on the 
 
 ## Security
 
-The **3 Security** folder in the Postman collection tries each attack. Like the gRPC collection, its attack strings are base64-encoded in the folder's script, because Postman's cloud firewall refuses to save them in plain text.
+The **Security** folder in the Postman collection tries each attack. Like the gRPC collection, its attack strings are base64-encoded in the folder's script, because Postman's cloud firewall refuses to save them in plain text.
 
 **SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter. A username like `sofie.berg' OR '1'='1' --` is compared as plain text and matches no user. Ids must be positive integers, so `1 OR 1=1` is rejected with `BAD_USER_INPUT` before it reaches the database.
 
@@ -104,14 +104,14 @@ The **3 Security** folder in the Postman collection tries each attack. Like the 
 
 ## Postman
 
-The collection is in [postman/collections/Festival Planner GraphQL API](postman/collections/Festival%20Planner%20GraphQL%20API), in Postman's v3 format, with the `Festival Planner Local` environment in [postman/environments](postman/environments). Get it into the app by pushing it to a workspace, the same way as the gRPC collection (see [grpc/README.md](../grpc/README.md#test-it)).
+The collection is in [postman/collections/Festival_Planner_GraphQL_API](postman/collections/Festival_Planner_GraphQL_API), in Postman's v3 format, with the `Festival Planner Local` environment in [postman/environments](postman/environments). Get it into the app by pushing it to a workspace, the same way as the gRPC collection (see [grpc/README.md](../grpc/README.md#test-it)).
 
-The collection sends the token saved by **Login as sofie.berg** as a bearer token on every request that doesn't set its own auth.
+The collection sends the token saved by **1_Session_A_Login_as_sofie_berg** as a bearer token on every request that doesn't set its own auth.
 
-- **1 Positive** (7 requests) logs in, browses festivals and artists, adds performance 4 to the schedule, reads it and removes it again, so the collection can be rerun without reseeding.
-- **2 Negative** (12 requests) wrong credentials, missing and invalid tokens, unknown and malformed ids, a field that isn't in the schema, and overlapping performances. It never changes data.
-- **3 Security** (5 requests) SQL injection, XSS and CSRF; see [Security](#security).
-- **4 Logout** (3 requests) logs out, then checks that the revoked token is refused.
+- **Positive** (7 requests) logs in, browses festivals and artists, adds performance 4 to the schedule, reads it and removes it again, so the collection can be rerun without reseeding.
+- **Negative** (12 requests) wrong credentials, missing and invalid tokens, unknown and malformed ids, a field that isn't in the schema, and overlapping performances. It never changes data.
+- **Security** (5 requests) SQL injection, XSS and CSRF; see [Security](#security).
+- **Logout** (3 requests) logs out, then checks that the revoked token is refused.
 
 To run this collection from the CLI, without pushing it to a workspace, install the CLI once, start the API, then:
 

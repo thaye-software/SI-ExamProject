@@ -1,0 +1,6 @@
+$kind: websocket-request
+name: '3_Place_order_for_unknown_customer'
+description: 'Expects error CUSTOMER_NOT_FOUND with requestId n3. Customer {{missingId}} does not exist.'
+url: '{{websocketsUrl}}'
+messages: './.resources/3_Place_order_for_unknown_customer.resources/messages'
+order: 3000

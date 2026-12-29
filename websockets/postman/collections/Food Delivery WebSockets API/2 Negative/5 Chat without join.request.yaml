@@ -1,6 +1,0 @@
-$kind: websocket-request
-name: 'Chat without join'
-description: 'Expects error INVALID_REQUEST: joinChat must be sent first.'
-url: '{{websocketsUrl}}'
-messages: './.resources/5 Chat without join.resources/messages'
-order: 5000

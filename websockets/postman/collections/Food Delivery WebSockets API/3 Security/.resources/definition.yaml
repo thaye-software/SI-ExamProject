@@ -1,6 +1,0 @@
-$kind: collection
-name: '3 Security'
-description: |-
-  SQL injection, XSS and CSRF attempts. The SQL address is stored as plain text; every other request is rejected.
-  Send "0 Prepare attack strings" first. The strings are base64-encoded there, because Postman's cloud firewall refuses to save them in plain text, and Postman only runs scripts on HTTP requests, not on WebSocket requests.
-order: 3000

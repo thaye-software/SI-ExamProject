@@ -51,16 +51,16 @@ This folder does not replace those collections. The gRPC and WebSockets tests ar
 
 | Folder | Inner folders |
 |---|---|
-| REST | `1 Positive`, `2 Negative`, `3 Security`, `4 Logout`, `5 Login demo` |
-| GraphQL | `1 Positive`, `2 Negative`, `3 Security`, `4 Logout` |
-| SOAP | `1 Positive`, `2 Negative`, `3 Security` |
-| SSE | `1 Positive`, `2 Negative`, `3 Security`, `4 Protocol` |
+| REST | `Positive`, `Negative`, `Security`, `Logout`, `Login_demo` |
+| GraphQL | `Positive`, `Negative`, `Security`, `Logout` |
+| SOAP | `Positive`, `Negative`, `Security` |
+| SSE | `Positive`, `Negative`, `Security`, `Protocol` |
 
-The SOAP folder starts with `Get WSDL`. GraphQL requests keep their GraphQL body. SOAP requests keep the XML body and the Content-Type action parameter.
+The SOAP folder starts with `1_Get_WSDL`. GraphQL requests keep their GraphQL body. SOAP requests keep the XML body and the Content-Type action parameter.
 
 ## Food delivery tests compared
 
-gRPC, WebSockets and SSE share the food delivery business, so their collections test the same cases. Each also has a `4 Protocol` folder for what only that protocol does.
+gRPC, WebSockets and SSE share the food delivery business, so their collections test the same cases. Each also has a `Protocol` folder for what only that protocol does.
 
 | Case | gRPC | WebSockets | SSE |
 |---|---|---|---|

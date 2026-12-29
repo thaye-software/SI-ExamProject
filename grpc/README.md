@@ -49,10 +49,10 @@ postman workspace push -m "Add food delivery gRPC collection"
 
 Never add `--push-strategy force-sync`: it deletes everything else in the workspace. Then select the `SI-ExamProject-2026` environment, which the [WebSockets collection](../websockets/README.md#postman) shares, and invoke the folders in order:
 
-- **1 Positive:** *Place order* saves `orderId` and `courierId`. Invoke *Customer chat* and *Courier chat* (each shows the history), press **Send** in either, and the message appears in both. **End Streaming** runs the tests.
-- **2 Negative:** 9 requests, each expecting a specific status code.
-- **3 Security:** SQL injection, XSS and CSRF. The attack strings are base64-encoded in the folder script, because Postman's firewall blocks them in plain text.
-- **4 Protocol:** what gRPC does differently from WebSockets and SSE. *Error ends the stream*: Invoke, then **Send**. *Client ends the stream*: Invoke, then **End Streaming** without sending.
+- **Positive:** *1_Delivery_A_Place_order* saves `orderId` and `courierId`. Invoke *1_Delivery_B_Customer_chat* and *1_Delivery_C_Courier_chat* (each shows the history), press **Send** in either, and the message appears in both. **End Streaming** runs the tests.
+- **Negative:** 9 requests, each expecting a specific status code.
+- **Security:** SQL injection, XSS and CSRF. The attack strings are base64-encoded in the folder script, because Postman's firewall blocks them in plain text.
+- **Protocol:** what gRPC does differently from WebSockets and SSE. *1_Error_ends_the_stream*: Invoke, then **Send**. *2_Client_ends_the_stream*: Invoke, then **End Streaming** without sending.
 
 To run this collection from the CLI, without pushing it to a workspace, start the API, then:
 

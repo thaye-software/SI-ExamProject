@@ -1,0 +1,27 @@
+$kind: http-request
+name: '18_Chat_on_unknown_order'
+description: 'Expects HTTP 404 ORDER_NOT_FOUND. The same case as in the gRPC and WebSockets collections.'
+method: POST
+url: '{{sseUrl}}/orders/{{missingId}}/messages'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "role": "customer",
+      "participantId": 1,
+      "text": "Hello?"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 404', () => {
+          pm.response.to.have.status(404);
+      });
+      pm.test('code is ORDER_NOT_FOUND', () => {
+          pm.expect(pm.response.json().code).to.eql('ORDER_NOT_FOUND');
+      });
+order: 18000

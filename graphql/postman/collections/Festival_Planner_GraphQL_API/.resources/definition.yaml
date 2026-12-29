@@ -1,0 +1,34 @@
+$kind: collection
+name: Festival_Planner_GraphQL_API
+description: |-
+  Positive and negative tests for the festival planner GraphQL API (graphql/ in this repository).
+
+  Start Postgres, seed it and start the server first (see graphql/README.md).
+
+  Every request sends the bearer token saved by "Positive / 1_Session_A_Login_as_sofie_berg", unless it sets its own auth.
+  "Positive" adds performance 4 to the schedule of sofie.berg and removes it again, so the collection can be
+  run again without reseeding. "Negative" and "Security" only use seed data and change nothing.
+  "Logout" revokes the token and checks that it no longer works, so it runs last.
+
+  Errors come back with HTTP 200 and a code in errors[0].extensions.code, so the tests check that code.
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+variables:
+  - key: token
+    value: ''
+    description: Set by "1_Session_A_Login_as_sofie_berg"; revoked by "Logout"
+  - key: sqlUsernameJson
+    value: '(filled in by a script when you press Send)'
+    description: An attack string. Set by the collection script when a request runs
+  - key: sqlIdJson
+    value: '(filled in by a script when you press Send)'
+    description: An attack string. Set by the collection script when a request runs
+  - key: scriptTagJson
+    value: '(filled in by a script when you press Send)'
+    description: An attack string. Set by the collection script when a request runs
+  - key: imgOnerrorJson
+    value: '(filled in by a script when you press Send)'
+    description: An attack string. Set by the collection script when a request runs

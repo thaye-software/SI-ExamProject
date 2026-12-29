@@ -1,0 +1,28 @@
+$kind: grpc-request
+name: '7_Img_onerror_in_delivery_address'
+description: 'Expects INVALID_ARGUMENT. The address is an img tag whose onerror handler calls alert (imgOnerror in the folder script).'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.OrderService/PlaceOrder
+message:
+  content: |-
+    {
+      "customerId": 2,
+      "items": [
+        "Salmon nigiri"
+      ],
+      "deliveryAddress": "{{imgOnerrorJson}}"
+    }
+metadata:
+  - key: original-origin
+    value: '{{websiteOrigin}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is INVALID_ARGUMENT (3)', () => {
+          pm.expect(pm.response.statusCode).to.eql(3);
+      });
+      pm.test('error carries google.rpc.Status details in grpc-status-details-bin', () => {
+          pm.expect(pm.response.trailers.has('grpc-status-details-bin')).to.eql(true);
+      });
+order: 7000

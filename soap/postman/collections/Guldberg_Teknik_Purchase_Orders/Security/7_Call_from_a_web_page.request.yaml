@@ -1,0 +1,38 @@
+$kind: http-request
+name: '7_Call_from_a_web_page'
+description: 'Expects HTTP 415. A form on another website tries to create a purchase order. A browser form can only send text/plain or a form content type, never application/soap+xml, so the API refuses the call before it reads the XML (CSRF protection). The response has no Access-Control-Allow-Origin header, so a script on that website gets no permission either.'
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: text/plain
+  - key: Origin
+    value: 'https://matchday-login.dk'
+  - key: Sec-Fetch-Site
+    value: cross-site
+body:
+  type: text
+  content: |-
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:CreatePurchaseOrderRequest>
+          <tns:buyerOrderNumber>PO-2026-1099</tns:buyerOrderNumber>
+          <tns:shipToSite>AAR-01</tns:shipToSite>
+        </tns:CreatePurchaseOrderRequest>
+      </soap:Body>
+    </soap:Envelope>
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 415', () => {
+          pm.response.to.have.status(415);
+      });
+      pm.test('the content type is the reason', () => {
+          pm.expect(pm.response.text()).to.include('application/soap+xml');
+      });
+      pm.test('no other website gets CORS permission', () => {
+          pm.expect(pm.response.headers.has('Access-Control-Allow-Origin')).to.eql(false);
+      });
+order: 7000

@@ -12,17 +12,17 @@ const { parse } = requireFromPostman('yaml') as { parse: (source: string) => unk
 const YAML_SOURCES = [
     {
         folder: 'GraphQL',
-        collectionDir: path.join(REPO_ROOT, 'graphql', 'postman', 'collections', 'Festival Planner GraphQL API'),
+        collectionDir: path.join(REPO_ROOT, 'graphql', 'postman', 'collections', 'Festival_Planner_GraphQL_API'),
         environmentPath: path.join(REPO_ROOT, 'graphql', 'postman', 'environments', 'Local.environment.yaml'),
     },
     {
         folder: 'SOAP',
-        collectionDir: path.join(REPO_ROOT, 'soap', 'postman', 'collections', 'guldbergTeknikPurchaseOrders'),
+        collectionDir: path.join(REPO_ROOT, 'soap', 'postman', 'collections', 'Guldberg_Teknik_Purchase_Orders'),
         environmentPath: path.join(REPO_ROOT, 'soap', 'postman', 'environments', 'Local.environment.yaml'),
     },
     {
         folder: 'SSE',
-        collectionDir: path.join(REPO_ROOT, 'sse', 'postman', 'collections', 'Food Delivery SSE API'),
+        collectionDir: path.join(REPO_ROOT, 'sse', 'postman', 'collections', 'Food_Delivery_SSE_API'),
         environmentPath: path.join(REPO_ROOT, 'sse', 'postman', 'environments', 'Local.environment.yaml'),
     },
 ] as const;

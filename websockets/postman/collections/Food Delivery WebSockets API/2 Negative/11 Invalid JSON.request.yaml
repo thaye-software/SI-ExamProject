@@ -1,6 +1,0 @@
-$kind: websocket-request
-name: 'Invalid JSON'
-description: 'Expects error INVALID_REQUEST with the message "Message must be JSON". The socket stays open.'
-url: '{{websocketsUrl}}'
-messages: './.resources/11 Invalid JSON.resources/messages'
-order: 11000

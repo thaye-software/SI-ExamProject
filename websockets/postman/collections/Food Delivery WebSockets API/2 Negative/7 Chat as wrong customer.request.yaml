@@ -1,6 +1,0 @@
-$kind: websocket-request
-name: 'Chat as wrong customer'
-description: 'Expects error NOT_A_CHAT_PARTICIPANT. Order 1 belongs to customer 1.'
-url: '{{websocketsUrl}}'
-messages: './.resources/7 Chat as wrong customer.resources/messages'
-order: 7000

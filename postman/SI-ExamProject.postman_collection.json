@@ -10,10 +10,10 @@
       "description": "Positive, negative and security tests for the exam REST API. Run folders in order. The created match report is deleted, so the collection can be rerun without reseeding.",
       "item": [
         {
-          "name": "1 Positive",
+          "name": "Positive",
           "item": [
             {
-              "name": "1 Login as Mette Holm",
+              "name": "1_Session_A_Login_as_Mette_Holm",
               "request": {
                 "method": "POST",
                 "header": [
@@ -41,7 +41,7 @@
               ]
             },
             {
-              "name": "2 Search and paginate clubs",
+              "name": "2_Search_and_paginate_clubs",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/clubs?q=K%C3%B8benhavn&page=1&size=1"
@@ -58,7 +58,7 @@
               ]
             },
             {
-              "name": "3 Get one club by ID",
+              "name": "3_Get_one_club_by_ID",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/clubs/1"
@@ -75,7 +75,7 @@
               ]
             },
             {
-              "name": "4 Search and paginate fixtures",
+              "name": "4_Search_and_paginate_fixtures",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/fixtures?q=United&page=1&size=2&status=completed"
@@ -92,7 +92,7 @@
               ]
             },
             {
-              "name": "5 Get one fixture by ID",
+              "name": "5_Get_one_fixture_by_ID",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/fixtures/1"
@@ -109,7 +109,7 @@
               ]
             },
             {
-              "name": "6 Search and paginate my match reports",
+              "name": "6_Search_and_paginate_my_match_reports",
               "request": {
                 "method": "GET",
                 "header": [
@@ -132,7 +132,7 @@
               ]
             },
             {
-              "name": "7 Get one match report by ID",
+              "name": "7_Get_one_match_report_by_ID",
               "request": {
                 "method": "GET",
                 "header": [
@@ -155,7 +155,7 @@
               ]
             },
             {
-              "name": "8 Create a draft match report",
+              "name": "8_Match_report_A_Create_a_draft_match_report",
               "request": {
                 "method": "POST",
                 "header": [
@@ -186,7 +186,7 @@
               ]
             },
             {
-              "name": "9 Replace the draft match report",
+              "name": "8_Match_report_B_Replace_the_draft_match_report",
               "request": {
                 "method": "PUT",
                 "header": [
@@ -217,7 +217,7 @@
               ]
             },
             {
-              "name": "10 Delete the draft match report",
+              "name": "8_Match_report_C_Delete_the_draft_match_report",
               "request": {
                 "method": "DELETE",
                 "header": [
@@ -242,10 +242,10 @@
           ]
         },
         {
-          "name": "2 Negative",
+          "name": "Negative",
           "item": [
             {
-              "name": "1 Login with wrong password",
+              "name": "1_Wrong_password",
               "request": {
                 "method": "POST",
                 "header": [
@@ -272,7 +272,7 @@
               ]
             },
             {
-              "name": "2 Invalid pagination",
+              "name": "2_Invalid_pagination",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/clubs?page=0&size=51"
@@ -289,7 +289,7 @@
               ]
             },
             {
-              "name": "3 Unknown fixture",
+              "name": "3_Unknown_fixture",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/fixtures/99999"
@@ -306,7 +306,7 @@
               ]
             },
             {
-              "name": "4 Match reports without token",
+              "name": "4_Match_reports_without_token",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/match-reports?page=1&size=10"
@@ -323,7 +323,7 @@
               ]
             },
             {
-              "name": "5 Another referee's report is hidden",
+              "name": "5_Another_referees_report_is_hidden",
               "request": {
                 "method": "GET",
                 "header": [
@@ -346,7 +346,7 @@
               ]
             },
             {
-              "name": "6 Report for a scheduled fixture",
+              "name": "6_Report_for_a_scheduled_fixture",
               "request": {
                 "method": "POST",
                 "header": [
@@ -379,10 +379,10 @@
           ]
         },
         {
-          "name": "3 Security",
+          "name": "Security",
           "item": [
             {
-              "name": "1 SQL injection is treated as search text",
+              "name": "1_SQL_injection_is_treated_as_search_text",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/clubs?q=%27%20OR%20%271%27%3D%271%27%20--&page=1&size=10"
@@ -399,7 +399,7 @@
               ]
             },
             {
-              "name": "2 Stored XSS is rejected",
+              "name": "2_Stored_XSS_is_rejected",
               "request": {
                 "method": "POST",
                 "header": [
@@ -430,7 +430,7 @@
               ]
             },
             {
-              "name": "3 Browser CSRF call is rejected",
+              "name": "3_Browser_CSRF_call_is_rejected",
               "request": {
                 "method": "GET",
                 "header": [
@@ -455,10 +455,10 @@
           ]
         },
         {
-          "name": "4 Logout",
+          "name": "Logout",
           "item": [
             {
-              "name": "1 Logout and blacklist JWT",
+              "name": "1_Session_B_Logout_and_blacklist_JWT",
               "request": {
                 "method": "DELETE",
                 "header": [
@@ -489,7 +489,7 @@
               ]
             },
             {
-              "name": "2 Revoked JWT is refused",
+              "name": "1_Session_C_Revoked_JWT_is_refused",
               "request": {
                 "method": "GET",
                 "header": [
@@ -514,7 +514,7 @@
           ]
         },
         {
-          "name": "5 Login demo",
+          "name": "Login_demo",
           "description": "Two ways to log in. Send a request and open the Visualize tab to see which method was used.",
           "event": [
             {
@@ -558,7 +558,7 @@
           ],
           "item": [
             {
-              "name": "1 Normal login",
+              "name": "1_Normal_login",
               "request": {
                 "method": "POST",
                 "header": [
@@ -585,7 +585,7 @@
               ]
             },
             {
-              "name": "2 Login with OAuth2",
+              "name": "2_Login_with_OAuth2",
               "request": {
                 "description": "Open the Authorization tab, press Get New Access Token, log in as mette.holm / Referee-Mette-2027, press Use Token, then Send. Without a token the API answers 401 and the test is skipped, so the collection can still run unattended.",
                 "auth": {
@@ -694,10 +694,10 @@
       "name": "GraphQL",
       "item": [
         {
-          "name": "1 Positive",
+          "name": "Positive",
           "item": [
             {
-              "name": "Login as sofie.berg",
+              "name": "1_Session_A_Login_as_sofie_berg",
               "description": "Returns a bearer token and saves it in the token collection variable. Only its SHA-256 hash is stored on the server.",
               "event": [
                 {
@@ -736,7 +736,7 @@
               }
             },
             {
-              "name": "List festivals",
+              "name": "2_List_festivals",
               "description": "Public query. Both seeded festivals, ordered by start date.",
               "event": [
                 {
@@ -775,7 +775,7 @@
               }
             },
             {
-              "name": "Festival with stages and performances",
+              "name": "3_Festival_with_stages_and_performances",
               "description": "Public query. One festival with its nested stages, performances and artists in a single request.",
               "event": [
                 {
@@ -819,7 +819,7 @@
               }
             },
             {
-              "name": "Artist with performances",
+              "name": "4_Artist_with_performances",
               "description": "Public query. Every performance of one artist, across festivals, with stage and festival.",
               "event": [
                 {
@@ -859,7 +859,7 @@
               }
             },
             {
-              "name": "Add performance to schedule",
+              "name": "5_Schedule_A_Add_performance_to_schedule",
               "description": "Authenticated mutation. Adds performance 4, which overlaps nothing in the schedule of sofie.berg, with a note.",
               "event": [
                 {
@@ -896,7 +896,7 @@
               }
             },
             {
-              "name": "My schedule",
+              "name": "5_Schedule_B_My_schedule",
               "description": "Authenticated query. The seeded performance 1 and the performance 4 just added, ordered by start time.",
               "event": [
                 {
@@ -932,7 +932,7 @@
               }
             },
             {
-              "name": "Remove performance from schedule",
+              "name": "5_Schedule_C_Remove_performance_from_schedule",
               "description": "Authenticated mutation. Removes performance 4 again, so the collection can be rerun.",
               "event": [
                 {
@@ -970,10 +970,10 @@
           "description": "Log in, browse festivals and artists, then add a performance to the schedule and remove it again. Every request succeeds."
         },
         {
-          "name": "2 Negative",
+          "name": "Negative",
           "item": [
             {
-              "name": "Login with wrong password",
+              "name": "1_Wrong_password",
               "description": "Expects UNAUTHENTICATED.",
               "event": [
                 {
@@ -1010,7 +1010,7 @@
               }
             },
             {
-              "name": "Login with unknown user",
+              "name": "2_Unknown_user",
               "description": "Expects UNAUTHENTICATED, with the same message as a wrong password, so it does not reveal which users exist.",
               "event": [
                 {
@@ -1050,7 +1050,7 @@
               }
             },
             {
-              "name": "Login with blank username",
+              "name": "3_Blank_username",
               "description": "Expects BAD_USER_INPUT on the username field.",
               "event": [
                 {
@@ -1087,7 +1087,7 @@
               }
             },
             {
-              "name": "Festival that does not exist",
+              "name": "4_Festival_that_does_not_exist",
               "description": "Expects NOT_FOUND for festival 999.",
               "event": [
                 {
@@ -1124,7 +1124,7 @@
               }
             },
             {
-              "name": "Artist with invalid id",
+              "name": "5_Artist_with_invalid_id",
               "description": "Expects BAD_USER_INPUT, since ids must be positive integers.",
               "event": [
                 {
@@ -1161,7 +1161,7 @@
               }
             },
             {
-              "name": "Field that is not in the schema",
+              "name": "6_Field_that_is_not_in_the_schema",
               "description": "Expects GRAPHQL_VALIDATION_FAILED, since Festival has no ticketPrice field in the SDL schema.",
               "event": [
                 {
@@ -1198,7 +1198,7 @@
               }
             },
             {
-              "name": "My schedule without token",
+              "name": "7_My_schedule_without_token",
               "description": "Expects UNAUTHENTICATED, since mySchedule needs a bearer token.",
               "event": [
                 {
@@ -1235,7 +1235,7 @@
               }
             },
             {
-              "name": "Add to schedule with invalid token",
+              "name": "8_Add_to_schedule_with_invalid_token",
               "description": "Expects UNAUTHENTICATED, since the bearer token was never issued.",
               "event": [
                 {
@@ -1279,7 +1279,7 @@
               }
             },
             {
-              "name": "Add overlapping performance",
+              "name": "9_Add_overlapping_performance",
               "description": "Expects SCHEDULE_CONFLICT. Performance 2 (21:00-22:30) overlaps performance 1 (20:00-21:30), which is already in the schedule of sofie.berg.",
               "event": [
                 {
@@ -1316,7 +1316,7 @@
               }
             },
             {
-              "name": "Add performance already in schedule",
+              "name": "10_Add_performance_already_in_schedule",
               "description": "Expects SCHEDULE_CONFLICT, since performance 1 is already in the schedule of sofie.berg and overlaps itself.",
               "event": [
                 {
@@ -1350,7 +1350,7 @@
               }
             },
             {
-              "name": "Add performance that does not exist",
+              "name": "11_Add_performance_that_does_not_exist",
               "description": "Expects NOT_FOUND for performance 999.",
               "event": [
                 {
@@ -1384,7 +1384,7 @@
               }
             },
             {
-              "name": "Remove performance not in schedule",
+              "name": "12_Remove_performance_not_in_schedule",
               "description": "Expects NOT_FOUND, since performance 5 is not in the schedule of sofie.berg.",
               "event": [
                 {
@@ -1421,10 +1421,10 @@
           "description": "Wrong credentials, missing or invalid tokens, unknown or malformed ids and business-rule violations. Every request fails with an error code and changes nothing."
         },
         {
-          "name": "3 Security",
+          "name": "Security",
           "item": [
             {
-              "name": "SQL injection in login username",
+              "name": "1_SQL_injection_in_login_username",
               "description": "Expects UNAUTHENTICATED. The username is followed by an always-true SQL condition (sqlUsername in the folder script). Prisma sends it as a query parameter, so it is compared as plain text and matches no user.",
               "event": [
                 {
@@ -1461,7 +1461,7 @@
               }
             },
             {
-              "name": "SQL injection in festival id",
+              "name": "2_SQL_injection_in_festival_id",
               "description": "Expects BAD_USER_INPUT. An always-true SQL condition (sqlId in the folder script) is not a positive integer, so it never reaches the database.",
               "event": [
                 {
@@ -1498,7 +1498,7 @@
               }
             },
             {
-              "name": "Script tag in schedule note",
+              "name": "3_Script_tag_in_schedule_note",
               "description": "Expects BAD_USER_INPUT on the note field. Text containing HTML markup (scriptTag in the folder script) is rejected and nothing is added.",
               "event": [
                 {
@@ -1535,7 +1535,7 @@
               }
             },
             {
-              "name": "Img onerror in login username",
+              "name": "4_Img_onerror_in_login_username",
               "description": "Expects BAD_USER_INPUT on the username field (imgOnerror in the folder script).",
               "event": [
                 {
@@ -1575,7 +1575,7 @@
               }
             },
             {
-              "name": "Call from a web page",
+              "name": "5_Call_from_a_web_page",
               "description": "Expects HTTP 403 with BROWSER_CALL_REJECTED. Browsers always send an Origin header on cross-origin POSTs and page scripts cannot remove it, so a request carrying one came from a web page.",
               "event": [
                 {
@@ -1642,10 +1642,10 @@
           ]
         },
         {
-          "name": "4 Logout",
+          "name": "Logout",
           "item": [
             {
-              "name": "Logout",
+              "name": "1_Session_B_Logout",
               "description": "Authenticated mutation. Deletes the session, so the token stops working.",
               "event": [
                 {
@@ -1680,7 +1680,7 @@
               }
             },
             {
-              "name": "My schedule with revoked token",
+              "name": "1_Session_C_My_schedule_with_revoked_token",
               "description": "Expects UNAUTHENTICATED with the token that was just revoked.",
               "event": [
                 {
@@ -1714,7 +1714,7 @@
               }
             },
             {
-              "name": "Logout with revoked token",
+              "name": "1_Session_D_Logout_with_revoked_token",
               "description": "Expects UNAUTHENTICATED, since the token is already revoked.",
               "event": [
                 {
@@ -1748,10 +1748,10 @@
               }
             }
           ],
-          "description": "Revokes the token saved by \"Login as sofie.berg\" and checks that it can no longer be used."
+          "description": "Revokes the token saved by \"1_Session_A_Login_as_sofie_berg\" and checks that it can no longer be used."
         }
       ],
-      "description": "Positive and negative tests for the festival planner GraphQL API (graphql/ in this repository).\n\nStart Postgres, seed it and start the server first (see graphql/README.md).\n\nEvery request sends the bearer token saved by \"1 Positive / Login as sofie.berg\", unless it sets its own auth.\n\"1 Positive\" adds performance 4 to the schedule of sofie.berg and removes it again, so the collection can be\nrun again without reseeding. \"2 Negative\" and \"3 Security\" only use seed data and change nothing.\n\"4 Logout\" revokes the token and checks that it no longer works, so it runs last.\n\nErrors come back with HTTP 200 and a code in errors[0].extensions.code, so the tests check that code.",
+      "description": "Positive and negative tests for the festival planner GraphQL API (graphql/ in this repository).\n\nStart Postgres, seed it and start the server first (see graphql/README.md).\n\nEvery request sends the bearer token saved by \"Positive / 1_Session_A_Login_as_sofie_berg\", unless it sets its own auth.\n\"Positive\" adds performance 4 to the schedule of sofie.berg and removes it again, so the collection can be\nrun again without reseeding. \"Negative\" and \"Security\" only use seed data and change nothing.\n\"Logout\" revokes the token and checks that it no longer works, so it runs last.\n\nErrors come back with HTTP 200 and a code in errors[0].extensions.code, so the tests check that code.",
       "auth": {
         "type": "bearer",
         "bearer": [
@@ -1767,10 +1767,10 @@
       "name": "SOAP",
       "item": [
         {
-          "name": "1 Positive",
+          "name": "Positive",
           "item": [
             {
-              "name": "Get WSDL",
+              "name": "1_Get_WSDL",
               "description": "Twin of unit test \"Get WSDL\". GET the generated WSDL. The body names the service, the header operations, and the three faults.",
               "event": [
                 {
@@ -1806,7 +1806,7 @@
               }
             },
             {
-              "name": "Create purchase order",
+              "name": "2_Purchase_order_A_Create_purchase_order",
               "description": "Twin of unit test \"Create purchase order\". Create PO-2026-1044 for AAR-01 with the gate note. Saves the new id to parentId.",
               "event": [
                 {
@@ -1857,7 +1857,7 @@
               }
             },
             {
-              "name": "Get purchase order",
+              "name": "2_Purchase_order_B_Get_purchase_order",
               "description": "Twin of unit test \"Get purchase order\". Get parentId. The number, the site, and the note are in the body.",
               "event": [
                 {
@@ -1904,7 +1904,7 @@
               }
             },
             {
-              "name": "List purchase orders",
+              "name": "2_Purchase_order_C_List_purchase_orders",
               "description": "Twin of unit test \"List purchase orders\". Empty ListPurchaseOrdersRequest. PO-2026-1044 and PO-2026-1001 are both present, once each.",
               "event": [
                 {
@@ -1953,7 +1953,7 @@
               }
             },
             {
-              "name": "Update purchase order",
+              "name": "2_Purchase_order_D_Update_purchase_order",
               "description": "Twin of unit test \"Update purchase order\". Change the note on parentId to \"Gate closes at 14:00\".",
               "event": [
                 {
@@ -2000,7 +2000,7 @@
               }
             },
             {
-              "name": "Get purchase order after update",
+              "name": "2_Purchase_order_E_Get_purchase_order_after_update",
               "description": "Twin of unit test \"Get purchase order after update\". Get parentId after the note change. The new note is present. The old note is absent.",
               "event": [
                 {
@@ -2046,7 +2046,7 @@
               }
             },
             {
-              "name": "Create purchase order line",
+              "name": "2_Purchase_order_F_Create_purchase_order_line",
               "description": "Twin of unit test \"Create purchase order line\". Reserve article 6204-2RSH, quantity 40, against parentId. Saves the new id to childId.",
               "event": [
                 {
@@ -2097,7 +2097,7 @@
               }
             },
             {
-              "name": "Get purchase order line",
+              "name": "2_Purchase_order_G_Get_purchase_order_line",
               "description": "Twin of unit test \"Get purchase order line\". Get childId. The article, quantity 40, and the parent id are in the body.",
               "event": [
                 {
@@ -2145,7 +2145,7 @@
               }
             },
             {
-              "name": "Update purchase order line",
+              "name": "2_Purchase_order_H_Update_purchase_order_line",
               "description": "Twin of unit test \"Update purchase order line\". Change childId to quantity 24. The article and parent stay the same.",
               "event": [
                 {
@@ -2192,7 +2192,7 @@
               }
             },
             {
-              "name": "Get purchase order line after update",
+              "name": "2_Purchase_order_I_Get_purchase_order_line_after_update",
               "description": "Twin of unit test \"Get purchase order line after update\". Get childId after the quantity change. Quantity is 24.",
               "event": [
                 {
@@ -2237,7 +2237,7 @@
               }
             },
             {
-              "name": "Update line moves to another purchase order",
+              "name": "2_Purchase_order_J_Update_line_moves_to_another_purchase_order",
               "description": "Twin of unit test \"Update line moves to another purchase order\". Point childId at seed order 2, get it, then point it back at parentId. A line may move to an order that exists.",
               "event": [
                 {
@@ -2329,7 +2329,192 @@
               }
             },
             {
-              "name": "Create purchase order without delivery note",
+              "name": "2_Purchase_order_K_Delete_purchase_order_line",
+              "description": "Twin of unit test \"Delete purchase order line\". Delete childId.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.text();",
+                      "const childId = pm.collectionVariables.get('childId');",
+                      "pm.test('acknowledgement success true and the deleted message', () => {",
+                      "    pm.expect(body).to.include('<success>true</success>');",
+                      "    pm.expect(body).to.include('Purchase order line ' + childId + ' deleted');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/DeletePurchaseOrderLine\""
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/soap+xml"
+                  }
+                ],
+                "url": "{{soapUrl}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:DeletePurchaseOrderLineRequest>\n      <tns:id>{{childId}}</tns:id>\n    </tns:DeletePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "options": {
+                    "raw": {
+                      "language": "xml"
+                    }
+                  }
+                },
+                "description": "Twin of unit test \"Delete purchase order line\". Delete childId."
+              }
+            },
+            {
+              "name": "2_Purchase_order_L_Get_purchase_order_line_after_delete",
+              "description": "Twin of unit test \"Get purchase order line after delete\". Get childId after delete. HTTP 400, soap:Sender, tns:NotFoundFault.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "const body = pm.response.text();",
+                      "pm.test('soap:Sender and tns:NotFoundFault', () => {",
+                      "    pm.expect(body).to.include('soap:Sender');",
+                      "    pm.expect(body).to.include('tns:NotFoundFault');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/GetPurchaseOrderLineById\""
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/soap+xml"
+                  }
+                ],
+                "url": "{{soapUrl}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:GetPurchaseOrderLineByIdRequest>\n      <tns:id>{{childId}}</tns:id>\n    </tns:GetPurchaseOrderLineByIdRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "options": {
+                    "raw": {
+                      "language": "xml"
+                    }
+                  }
+                },
+                "description": "Twin of unit test \"Get purchase order line after delete\". Get childId after delete. HTTP 400, soap:Sender, tns:NotFoundFault."
+              }
+            },
+            {
+              "name": "2_Purchase_order_M_Delete_purchase_order",
+              "description": "Twin of unit test \"Delete purchase order\". Delete parentId after its line is gone.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.text();",
+                      "const parentId = pm.collectionVariables.get('parentId');",
+                      "pm.test('acknowledgement success true and the deleted message', () => {",
+                      "    pm.expect(body).to.include('<success>true</success>');",
+                      "    pm.expect(body).to.include('Purchase order ' + parentId + ' deleted');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/DeletePurchaseOrder\""
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/soap+xml"
+                  }
+                ],
+                "url": "{{soapUrl}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:DeletePurchaseOrderRequest>\n      <tns:id>{{parentId}}</tns:id>\n    </tns:DeletePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "options": {
+                    "raw": {
+                      "language": "xml"
+                    }
+                  }
+                },
+                "description": "Twin of unit test \"Delete purchase order\". Delete parentId after its line is gone."
+              }
+            },
+            {
+              "name": "2_Purchase_order_N_Get_purchase_order_after_delete",
+              "description": "Twin of unit test \"Get purchase order after delete\". Get parentId after delete. HTTP 400, tns:NotFoundFault.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "const body = pm.response.text();",
+                      "pm.test('tns:NotFoundFault', () => {",
+                      "    pm.expect(body).to.include('tns:NotFoundFault');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/GetPurchaseOrderById\""
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/soap+xml"
+                  }
+                ],
+                "url": "{{soapUrl}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:GetPurchaseOrderByIdRequest>\n      <tns:id>{{parentId}}</tns:id>\n    </tns:GetPurchaseOrderByIdRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "options": {
+                    "raw": {
+                      "language": "xml"
+                    }
+                  }
+                },
+                "description": "Twin of unit test \"Get purchase order after delete\". Get parentId after delete. HTTP 400, tns:NotFoundFault."
+              }
+            },
+            {
+              "name": "3_Optional_note_A_Create_purchase_order_without_delivery_note",
               "description": "Twin of unit test \"Create purchase order without delivery note\". Create PO-2026-1045 for AAR-01 with no deliveryNote. Saves the new id to noNoteOrderId.",
               "event": [
                 {
@@ -2380,7 +2565,7 @@
               }
             },
             {
-              "name": "Get purchase order without delivery note",
+              "name": "3_Optional_note_B_Get_purchase_order_without_delivery_note",
               "description": "Twin of unit test \"Get purchase order without delivery note\". Get noNoteOrderId. The body has no deliveryNote element.",
               "event": [
                 {
@@ -2426,7 +2611,7 @@
               }
             },
             {
-              "name": "Delete purchase order without lines",
+              "name": "3_Optional_note_C_Delete_purchase_order_without_lines",
               "description": "Twin of unit test \"Delete purchase order without lines\". Delete noNoteOrderId. parentId stays the first created order through the line walk.",
               "event": [
                 {
@@ -2473,192 +2658,7 @@
               }
             },
             {
-              "name": "Delete purchase order line",
-              "description": "Twin of unit test \"Delete purchase order line\". Delete childId.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 200', () => {",
-                      "    pm.response.to.have.status(200);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "const childId = pm.collectionVariables.get('childId');",
-                      "pm.test('acknowledgement success true and the deleted message', () => {",
-                      "    pm.expect(body).to.include('<success>true</success>');",
-                      "    pm.expect(body).to.include('Purchase order line ' + childId + ' deleted');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/DeletePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:DeletePurchaseOrderLineRequest>\n      <tns:id>{{childId}}</tns:id>\n    </tns:DeletePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Delete purchase order line\". Delete childId."
-              }
-            },
-            {
-              "name": "Get purchase order line after delete",
-              "description": "Twin of unit test \"Get purchase order line after delete\". Get childId after delete. HTTP 400, soap:Sender, tns:NotFoundFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:NotFoundFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/GetPurchaseOrderLineById\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:GetPurchaseOrderLineByIdRequest>\n      <tns:id>{{childId}}</tns:id>\n    </tns:GetPurchaseOrderLineByIdRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Get purchase order line after delete\". Get childId after delete. HTTP 400, soap:Sender, tns:NotFoundFault."
-              }
-            },
-            {
-              "name": "Delete purchase order",
-              "description": "Twin of unit test \"Delete purchase order\". Delete parentId after its line is gone.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 200', () => {",
-                      "    pm.response.to.have.status(200);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "const parentId = pm.collectionVariables.get('parentId');",
-                      "pm.test('acknowledgement success true and the deleted message', () => {",
-                      "    pm.expect(body).to.include('<success>true</success>');",
-                      "    pm.expect(body).to.include('Purchase order ' + parentId + ' deleted');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/DeletePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:DeletePurchaseOrderRequest>\n      <tns:id>{{parentId}}</tns:id>\n    </tns:DeletePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Delete purchase order\". Delete parentId after its line is gone."
-              }
-            },
-            {
-              "name": "Get purchase order after delete",
-              "description": "Twin of unit test \"Get purchase order after delete\". Get parentId after delete. HTTP 400, tns:NotFoundFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.include('tns:NotFoundFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/GetPurchaseOrderById\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:GetPurchaseOrderByIdRequest>\n      <tns:id>{{parentId}}</tns:id>\n    </tns:GetPurchaseOrderByIdRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Get purchase order after delete\". Get parentId after delete. HTTP 400, tns:NotFoundFault."
-              }
-            },
-            {
-              "name": "Create purchase order trims the buyer order number",
+              "name": "4_Create_purchase_order_trims_the_buyer_order_number",
               "description": "Twin of unit test \"Create purchase order trims the buyer order number\". Send \"  PO-2026-1046  \". The following get shows PO-2026-1046 without the spaces. Delete it before the request ends.",
               "event": [
                 {
@@ -2748,7 +2748,7 @@
               }
             },
             {
-              "name": "Get seeded purchase order",
+              "name": "5_Get_seeded_purchase_order",
               "description": "Twin of unit test \"Get seeded purchase order\". Id 1 is HTTP 200 and still PO-2026-1001. The seed survived.",
               "event": [
                 {
@@ -2796,10 +2796,10 @@
           "description": "Fetch the WSDL, then walk a purchase order from create through withdraw. Every request succeeds, except the two Get requests after a delete, which expect NotFoundFault to show that the row is gone."
         },
         {
-          "name": "2 Negative",
+          "name": "Negative",
           "item": [
             {
-              "name": "Get purchase order that does not exist",
+              "name": "1_Get_purchase_order_that_does_not_exist",
               "description": "Twin of unit test \"Get purchase order that does not exist\". Get missingId. HTTP 400, soap:Sender, tns:NotFoundFault, message contains \"does not exist\".",
               "event": [
                 {
@@ -2848,7 +2848,7 @@
               }
             },
             {
-              "name": "Get purchase order with a non-integer id",
+              "name": "2_Get_purchase_order_with_a_non_integer_id",
               "description": "Twin of unit test \"Get purchase order with a non-integer id\". The id element is abc. HTTP 400, tns:ValidationFault.",
               "event": [
                 {
@@ -2894,7 +2894,7 @@
               }
             },
             {
-              "name": "Create purchase order with a missing buyer order number",
+              "name": "3_Create_purchase_order_with_a_missing_buyer_order_number",
               "description": "Twin of unit test \"Create purchase order with a missing buyer order number\". The request omits buyerOrderNumber. ValidationFault.",
               "event": [
                 {
@@ -2940,7 +2940,7 @@
               }
             },
             {
-              "name": "Create purchase order with a blank buyer order number",
+              "name": "4_Create_purchase_order_with_a_blank_buyer_order_number",
               "description": "Twin of unit test \"Create purchase order with a blank buyer order number\". Blank buyerOrderNumber. ValidationFault.",
               "event": [
                 {
@@ -2986,7 +2986,7 @@
               }
             },
             {
-              "name": "Create purchase order with a blank ship-to site",
+              "name": "5_Create_purchase_order_with_a_blank_ship_to_site",
               "description": "Twin of unit test \"Create purchase order with a blank ship-to site\". Blank shipToSite. ValidationFault.",
               "event": [
                 {
@@ -3032,7 +3032,7 @@
               }
             },
             {
-              "name": "Create purchase order with a whitespace-only buyer order number",
+              "name": "6_Create_purchase_order_with_a_whitespace_only_buyer_order_number",
               "description": "Twin of unit test \"Create purchase order with a whitespace-only buyer order number\". Whitespace-only buyerOrderNumber. ValidationFault.",
               "event": [
                 {
@@ -3078,7 +3078,7 @@
               }
             },
             {
-              "name": "Create purchase order with a buyer order number that is too long",
+              "name": "7_Create_purchase_order_with_a_buyer_order_number_that_is_too_long",
               "description": "Twin of unit test \"Create purchase order with a buyer order number that is too long\". 31 characters. ValidationFault.",
               "event": [
                 {
@@ -3124,7 +3124,7 @@
               }
             },
             {
-              "name": "Create purchase order with a ship-to site that is too long",
+              "name": "8_Create_purchase_order_with_a_ship_to_site_that_is_too_long",
               "description": "Twin of unit test \"Create purchase order with a ship-to site that is too long\". 21 characters. ValidationFault.",
               "event": [
                 {
@@ -3170,7 +3170,7 @@
               }
             },
             {
-              "name": "Create purchase order with a delivery note that is too long",
+              "name": "9_Create_purchase_order_with_a_delivery_note_that_is_too_long",
               "description": "Twin of unit test \"Create purchase order with a delivery note that is too long\". 201 characters. ValidationFault.",
               "event": [
                 {
@@ -3216,7 +3216,7 @@
               }
             },
             {
-              "name": "Update purchase order that does not exist",
+              "name": "10_Update_purchase_order_that_does_not_exist",
               "description": "Twin of unit test \"Update purchase order that does not exist\". Update missingId. NotFoundFault.",
               "event": [
                 {
@@ -3262,7 +3262,7 @@
               }
             },
             {
-              "name": "Update purchase order with a blank buyer order number",
+              "name": "11_Update_purchase_order_with_a_blank_buyer_order_number",
               "description": "Twin of unit test \"Update purchase order with a blank buyer order number\". Seed id 1, blank buyerOrderNumber. ValidationFault. A following get still shows PO-2026-1001.",
               "event": [
                 {
@@ -3336,7 +3336,7 @@
               }
             },
             {
-              "name": "Update purchase order with a non-integer id",
+              "name": "12_Update_purchase_order_with_a_non_integer_id",
               "description": "Twin of unit test \"Update purchase order with a non-integer id\". The id element is abc. HTTP 400, tns:ValidationFault.",
               "event": [
                 {
@@ -3382,7 +3382,7 @@
               }
             },
             {
-              "name": "Delete purchase order that does not exist",
+              "name": "13_Delete_purchase_order_that_does_not_exist",
               "description": "Twin of unit test \"Delete purchase order that does not exist\". Delete missingId. NotFoundFault.",
               "event": [
                 {
@@ -3428,7 +3428,7 @@
               }
             },
             {
-              "name": "Delete purchase order with a non-integer id",
+              "name": "14_Delete_purchase_order_with_a_non_integer_id",
               "description": "Twin of unit test \"Delete purchase order with a non-integer id\". The id element is abc. HTTP 400, tns:ValidationFault.",
               "event": [
                 {
@@ -3474,7 +3474,7 @@
               }
             },
             {
-              "name": "Delete purchase order that still has lines",
+              "name": "15_Delete_purchase_order_that_still_has_lines",
               "description": "Twin of unit test \"Delete purchase order that still has lines\". Seed id 1. HTTP 400, tns:ConflictFault. The message names id 1 and one line.",
               "event": [
                 {
@@ -3523,7 +3523,7 @@
               }
             },
             {
-              "name": "Get purchase order after a refused withdraw",
+              "name": "16_Get_purchase_order_after_a_refused_withdraw",
               "description": "Twin of unit test \"Get purchase order after a refused withdraw\". Id 1 is still HTTP 200 and still PO-2026-1001.",
               "event": [
                 {
@@ -3568,7 +3568,7 @@
               }
             },
             {
-              "name": "Create purchase order with a duplicate buyer order number",
+              "name": "17_Create_purchase_order_with_a_duplicate_buyer_order_number",
               "description": "Twin of unit test \"Create purchase order with a duplicate buyer order number\". PO-2026-1001 again. ValidationFault. A list still contains that number once.",
               "event": [
                 {
@@ -3643,7 +3643,7 @@
               }
             },
             {
-              "name": "Create line with a blank article number",
+              "name": "18_Create_line_with_a_blank_article_number",
               "description": "Twin of unit test \"Create line with a blank article number\". Seed order 2. ValidationFault.",
               "event": [
                 {
@@ -3689,7 +3689,7 @@
               }
             },
             {
-              "name": "Create line with an article number that is too long",
+              "name": "19_Create_line_with_an_article_number_that_is_too_long",
               "description": "Twin of unit test \"Create line with an article number that is too long\". 33 characters. ValidationFault.",
               "event": [
                 {
@@ -3735,7 +3735,7 @@
               }
             },
             {
-              "name": "Create line with quantity 0",
+              "name": "20_Create_line_with_quantity_0",
               "description": "Twin of unit test \"Create line with quantity 0\". Quantity 0. ValidationFault.",
               "event": [
                 {
@@ -3781,7 +3781,7 @@
               }
             },
             {
-              "name": "Create line with quantity 10000",
+              "name": "21_Create_line_with_quantity_10000",
               "description": "Twin of unit test \"Create line with quantity 10000\". Quantity 10000. ValidationFault.",
               "event": [
                 {
@@ -3827,7 +3827,7 @@
               }
             },
             {
-              "name": "Create line with a quantity that is not an integer",
+              "name": "22_Create_line_with_a_quantity_that_is_not_an_integer",
               "description": "Twin of unit test \"Create line with a quantity that is not an integer\". The quantity element is ten. ValidationFault.",
               "event": [
                 {
@@ -3873,7 +3873,7 @@
               }
             },
             {
-              "name": "Create line for a purchase order that does not exist",
+              "name": "23_Create_line_for_a_purchase_order_that_does_not_exist",
               "description": "Twin of unit test \"Create line for a purchase order that does not exist\". purchaseOrderId missingId. ValidationFault. The message says the purchase order does not exist. The body does not contain tns:NotFoundFault.",
               "event": [
                 {
@@ -3925,7 +3925,7 @@
               }
             },
             {
-              "name": "Create line with a non-integer purchase order id",
+              "name": "24_Create_line_with_a_non_integer_purchase_order_id",
               "description": "Twin of unit test \"Create line with a non-integer purchase order id\". The purchaseOrderId element is abc. ValidationFault.",
               "event": [
                 {
@@ -3971,7 +3971,7 @@
               }
             },
             {
-              "name": "Get line that does not exist",
+              "name": "25_Get_line_that_does_not_exist",
               "description": "Twin of unit test \"Get line that does not exist\". Get missingId. NotFoundFault.",
               "event": [
                 {
@@ -4017,7 +4017,7 @@
               }
             },
             {
-              "name": "Get line with a non-integer id",
+              "name": "26_Get_line_with_a_non_integer_id",
               "description": "Twin of unit test \"Get line with a non-integer id\". The id element is abc. ValidationFault.",
               "event": [
                 {
@@ -4063,7 +4063,7 @@
               }
             },
             {
-              "name": "Update line that does not exist",
+              "name": "27_Update_line_that_does_not_exist",
               "description": "Twin of unit test \"Update line that does not exist\". Update missingId. NotFoundFault.",
               "event": [
                 {
@@ -4109,7 +4109,7 @@
               }
             },
             {
-              "name": "Update line for a purchase order that does not exist",
+              "name": "28_Update_line_for_a_purchase_order_that_does_not_exist",
               "description": "Twin of unit test \"Update line for a purchase order that does not exist\". Seed line 1 with purchaseOrderId missingId. ValidationFault, and the body does not contain tns:NotFoundFault. A following get still shows article 6204-2RSH and order 1.",
               "event": [
                 {
@@ -4187,7 +4187,7 @@
               }
             },
             {
-              "name": "Update purchase order line with a non-integer id",
+              "name": "29_Update_purchase_order_line_with_a_non_integer_id",
               "description": "Twin of unit test \"Update purchase order line with a non-integer id\". The id element is abc. ValidationFault.",
               "event": [
                 {
@@ -4233,7 +4233,7 @@
               }
             },
             {
-              "name": "Update line with a non-integer purchase order id",
+              "name": "30_Update_line_with_a_non_integer_purchase_order_id",
               "description": "Twin of unit test \"Update line with a non-integer purchase order id\". The purchaseOrderId element is abc. ValidationFault.",
               "event": [
                 {
@@ -4279,7 +4279,7 @@
               }
             },
             {
-              "name": "Delete line that does not exist",
+              "name": "31_Delete_line_that_does_not_exist",
               "description": "Twin of unit test \"Delete line that does not exist\". Delete missingId. NotFoundFault.",
               "event": [
                 {
@@ -4325,7 +4325,7 @@
               }
             },
             {
-              "name": "Delete line with a non-integer id",
+              "name": "32_Delete_line_with_a_non_integer_id",
               "description": "Twin of unit test \"Delete line with a non-integer id\". The id element is abc. HTTP 400, tns:ValidationFault.",
               "event": [
                 {
@@ -4371,7 +4371,7 @@
               }
             },
             {
-              "name": "Malformed XML",
+              "name": "33_Malformed_XML",
               "description": "POST a body that is not XML. HTTP 400, soap:Sender.",
               "event": [
                 {
@@ -4420,7 +4420,7 @@
               }
             },
             {
-              "name": "Unknown operation",
+              "name": "34_Unknown_operation",
               "description": "The body names an operation that is not in the WSDL. HTTP 400, soap:Sender.",
               "event": [
                 {
@@ -4469,7 +4469,7 @@
               }
             },
             {
-              "name": "GET without wsdl",
+              "name": "35_GET_without_wsdl",
               "description": "Twin of unit test \"GET without wsdl\". GET /soap without ?wsdl. HTTP 404.",
               "event": [
                 {
@@ -4495,7 +4495,7 @@
               }
             },
             {
-              "name": "GET an unknown path",
+              "name": "36_GET_an_unknown_path",
               "description": "Twin of unit test \"GET an unknown path\". GET /other. HTTP 404.",
               "event": [
                 {
@@ -4521,10 +4521,10 @@
           "description": "Declared faults and protocol failures. Uses the seed and does not change it."
         },
         {
-          "name": "3 Security",
+          "name": "Security",
           "item": [
             {
-              "name": "SQL injection in buyer order number",
+              "name": "1_SQL_injection_in_buyer_order_number",
               "description": "Twin of unit test \"SQL injection in buyer order number\". Create returns HTTP 200. Get returns that exact text. List still has one element per real order. Delete the created order at the end so the seed is unchanged.",
               "event": [
                 {
@@ -4651,7 +4651,7 @@
               }
             },
             {
-              "name": "SQL injection in purchase order id",
+              "name": "2_SQL_injection_in_purchase_order_id",
               "description": "Twin of unit test \"SQL injection in purchase order id\". Get whose id element is the sqlPurchaseOrderId payload from the folder script. node-soap converts that text to 1. HTTP 200. The body contains PO-2026-1001 and no SQL error text. A following get still shows PO-2026-1001.",
               "event": [
                 {
@@ -4744,7 +4744,7 @@
               }
             },
             {
-              "name": "SQL injection in article number",
+              "name": "3_SQL_injection_in_article_number",
               "description": "Twin of unit test \"SQL injection in article number\". Create a line on seed order 2. HTTP 200. Get returns that exact article text. Delete the line at the end of the test script.",
               "event": [
                 {
@@ -4857,7 +4857,7 @@
               }
             },
             {
-              "name": "Script tag in delivery note",
+              "name": "4_Script_tag_in_delivery_note",
               "description": "Twin of unit test \"Script tag in delivery note\". Create returns HTTP 200. Get returns the note. The body contains &lt;script and does not contain a raw <script element. A list shows the new order before the delete.",
               "event": [
                 {
@@ -4973,7 +4973,7 @@
               }
             },
             {
-              "name": "Img onerror in ship-to site",
+              "name": "5_Img_onerror_in_ship_to_site",
               "description": "Twin of unit test \"Img onerror in ship-to site\". Create returns HTTP 200. Get returns the site. The body contains &lt;img and does not contain a raw <img element. A list shows the new order before the delete.",
               "event": [
                 {
@@ -5089,7 +5089,7 @@
               }
             },
             {
-              "name": "Script tag in article number",
+              "name": "6_Script_tag_in_article_number",
               "description": "Twin of unit test \"Script tag in article number\". Create a line returns HTTP 200. Get returns the article. The body contains &lt;script and does not contain a raw <script element. Delete the line at the end so the seed is unchanged.",
               "event": [
                 {
@@ -5194,7 +5194,7 @@
               }
             },
             {
-              "name": "Call from a web page",
+              "name": "7_Call_from_a_web_page",
               "description": "Expects HTTP 415. A form on another website tries to create a purchase order. A browser form can only send text/plain or a form content type, never application/soap+xml, so the API refuses the call before it reads the XML (CSRF protection). The response has no Access-Control-Allow-Origin header, so a script on that website gets no permission either.",
               "event": [
                 {
@@ -5271,16 +5271,16 @@
           ]
         }
       ],
-      "description": "Tests for the Guldberg Teknik purchase-order SOAP API (soap/ in this repository).\n\nStart Postgres, migrate, seed, and start the server first.\n\n\"1 Positive\" creates its own rows and deletes them, so the collection can run\nagain without reseeding. \"2 Negative\" uses the seed and does not change it.\n\"3 Security\" writes short-lived rows and deletes them, so the seed is unchanged\nat the end."
+      "description": "Tests for the Guldberg Teknik purchase-order SOAP API (soap/ in this repository).\n\nStart Postgres, migrate, seed, and start the server first.\n\n\"Positive\" creates its own rows and deletes them, so the collection can run\nagain without reseeding. \"Negative\" uses the seed and does not change it.\n\"Security\" writes short-lived rows and deletes them, so the seed is unchanged\nat the end."
     },
     {
       "name": "SSE",
       "item": [
         {
-          "name": "1 Positive",
+          "name": "Positive",
           "item": [
             {
-              "name": "Place order",
+              "name": "1_Delivery_A_Place_order",
               "description": "POST /orders for customer 2. HTTP 201, status PREPARING. Saves orderId and courierId.",
               "event": [
                 {
@@ -5328,7 +5328,7 @@
               }
             },
             {
-              "name": "Open event stream",
+              "name": "1_Delivery_B_Open_event_stream",
               "description": "GET /orders/{{orderId}}/events?closeAfter=2. HTTP 200, text/event-stream, event: snapshot. Saves lastEventId. The server ends the stream after 2 seconds.",
               "event": [
                 {
@@ -5371,7 +5371,7 @@
               }
             },
             {
-              "name": "Courier marks picked up",
+              "name": "1_Delivery_C_Courier_marks_picked_up",
               "description": "POST /orders/{{orderId}}/status with the assigned courier and PICKED_UP. HTTP 200.",
               "event": [
                 {
@@ -5412,7 +5412,7 @@
               }
             },
             {
-              "name": "Customer chat",
+              "name": "1_Delivery_D_Customer_chat",
               "description": "POST /orders/{{orderId}}/messages as customer 2. HTTP 201.",
               "event": [
                 {
@@ -5454,7 +5454,7 @@
               }
             },
             {
-              "name": "Courier chat",
+              "name": "1_Delivery_E_Courier_chat",
               "description": "POST /orders/{{orderId}}/messages as the assigned courier. HTTP 201.",
               "event": [
                 {
@@ -5496,7 +5496,7 @@
               }
             },
             {
-              "name": "Recover missed events",
+              "name": "1_Delivery_F_Recover_missed_events",
               "description": "GET /orders/{{orderId}}/events?closeAfter=2 with Last-Event-ID from the snapshot. Body contains event: status and event: chat. The server ends the stream after 2 seconds.",
               "event": [
                 {
@@ -5537,10 +5537,10 @@
           "description": "Place a new order, open its stream, record status and store chat. Every request succeeds.\nStream requests use closeAfter=2, so the server ends them after 2 seconds."
         },
         {
-          "name": "2 Negative",
+          "name": "Negative",
           "item": [
             {
-              "name": "Place empty order",
+              "name": "1_Place_empty_order",
               "event": [
                 {
                   "listen": "test",
@@ -5578,7 +5578,7 @@
               }
             },
             {
-              "name": "Place order with blank item",
+              "name": "2_Place_order_with_blank_item",
               "event": [
                 {
                   "listen": "test",
@@ -5616,7 +5616,7 @@
               }
             },
             {
-              "name": "Place order for unknown customer",
+              "name": "3_Place_order_for_unknown_customer",
               "event": [
                 {
                   "listen": "test",
@@ -5654,7 +5654,7 @@
               }
             },
             {
-              "name": "Place order with a non-integer customer id",
+              "name": "4_Place_order_with_a_non_integer_customer_id",
               "event": [
                 {
                   "listen": "test",
@@ -5692,7 +5692,7 @@
               }
             },
             {
-              "name": "Status on unknown order",
+              "name": "5_Status_on_unknown_order",
               "event": [
                 {
                   "listen": "test",
@@ -5730,7 +5730,7 @@
               }
             },
             {
-              "name": "Status as wrong courier",
+              "name": "6_Status_as_wrong_courier",
               "description": "Seed order 1 is assigned to courier 1. Courier 2 is refused.",
               "event": [
                 {
@@ -5770,7 +5770,7 @@
               }
             },
             {
-              "name": "Status with illegal transition",
+              "name": "7_Status_with_illegal_transition",
               "description": "Seed order 1 is already PICKED_UP. POST PREPARING is refused.",
               "event": [
                 {
@@ -5810,7 +5810,7 @@
               }
             },
             {
-              "name": "Chat as wrong customer",
+              "name": "8_Chat_as_wrong_customer",
               "event": [
                 {
                   "listen": "test",
@@ -5848,7 +5848,7 @@
               }
             },
             {
-              "name": "Chat as wrong courier",
+              "name": "9_Chat_as_wrong_courier",
               "event": [
                 {
                   "listen": "test",
@@ -5886,7 +5886,7 @@
               }
             },
             {
-              "name": "Chat with invalid role",
+              "name": "10_Chat_with_invalid_role",
               "event": [
                 {
                   "listen": "test",
@@ -5924,7 +5924,7 @@
               }
             },
             {
-              "name": "Chat with blank message",
+              "name": "11_Chat_with_blank_message",
               "event": [
                 {
                   "listen": "test",
@@ -5962,7 +5962,7 @@
               }
             },
             {
-              "name": "Events for unknown order",
+              "name": "12_Events_for_unknown_order",
               "event": [
                 {
                   "listen": "test",
@@ -5991,7 +5991,7 @@
               }
             },
             {
-              "name": "Events with a non-integer id",
+              "name": "13_Events_with_a_non_integer_id",
               "event": [
                 {
                   "listen": "test",
@@ -6020,7 +6020,7 @@
               }
             },
             {
-              "name": "Events with a bad Last-Event-ID",
+              "name": "14_Events_with_a_bad_Last_Event_ID",
               "event": [
                 {
                   "listen": "test",
@@ -6053,7 +6053,7 @@
               }
             },
             {
-              "name": "POST without JSON content type",
+              "name": "15_POST_without_JSON_content_type",
               "event": [
                 {
                   "listen": "test",
@@ -6091,7 +6091,7 @@
               }
             },
             {
-              "name": "GET an unknown path",
+              "name": "16_GET_an_unknown_path",
               "event": [
                 {
                   "listen": "test",
@@ -6115,7 +6115,7 @@
               }
             },
             {
-              "name": "Events with a bad closeAfter",
+              "name": "17_Events_with_a_bad_closeAfter",
               "event": [
                 {
                   "listen": "test",
@@ -6144,7 +6144,7 @@
               }
             },
             {
-              "name": "Chat on unknown order",
+              "name": "18_Chat_on_unknown_order",
               "description": "Expects HTTP 404 ORDER_NOT_FOUND. The same case as in the gRPC and WebSockets collections.",
               "event": [
                 {
@@ -6184,7 +6184,7 @@
               }
             },
             {
-              "name": "Chat without role and participant",
+              "name": "19_Chat_without_role_and_participant",
               "description": "Expects HTTP 400 INVALID_REQUEST. The same case as Chat without metadata in gRPC and Join without fields in WebSockets.",
               "event": [
                 {
@@ -6227,10 +6227,10 @@
           "description": "Invalid input, missing rows, wrong participants and illegal status transitions.\nChat and status tests use seed order 1 (customer 1, courier 1, PICKED_UP)."
         },
         {
-          "name": "3 Security",
+          "name": "Security",
           "item": [
             {
-              "name": "SQL injection in delivery address",
+              "name": "1_SQL_injection_in_delivery_address",
               "description": "The address contains SQL. HTTP 201. The address comes back as that exact text. A later PlaceOrder still succeeds.",
               "event": [
                 {
@@ -6282,7 +6282,7 @@
               }
             },
             {
-              "name": "SQL injection in order id",
+              "name": "2_SQL_injection_in_order_id",
               "event": [
                 {
                   "listen": "test",
@@ -6311,7 +6311,7 @@
               }
             },
             {
-              "name": "Script tag in order item",
+              "name": "3_Script_tag_in_order_item",
               "event": [
                 {
                   "listen": "test",
@@ -6349,7 +6349,7 @@
               }
             },
             {
-              "name": "Script tag in chat message",
+              "name": "4_Script_tag_in_chat_message",
               "event": [
                 {
                   "listen": "test",
@@ -6387,7 +6387,7 @@
               }
             },
             {
-              "name": "Call from a web page",
+              "name": "5_Call_from_a_web_page",
               "event": [
                 {
                   "listen": "test",
@@ -6424,7 +6424,7 @@
               }
             },
             {
-              "name": "Img onerror in delivery address",
+              "name": "6_Img_onerror_in_delivery_address",
               "event": [
                 {
                   "listen": "test",
@@ -6490,10 +6490,10 @@
           ]
         },
         {
-          "name": "4 Protocol",
+          "name": "Protocol",
           "item": [
             {
-              "name": "Stream only goes one way",
+              "name": "1_Stream_only_goes_one_way",
               "description": "Expects HTTP 405. A chat message is posted to the stream itself. SSE only sends from server to client, so writing needs a separate POST to /orders/1/messages. gRPC and WebSockets send and receive on the same stream.",
               "event": [
                 {
@@ -6533,7 +6533,7 @@
               }
             },
             {
-              "name": "Message is pushed to an open stream",
+              "name": "2_Message_is_pushed_to_an_open_stream",
               "description": "Reads the stream of order 2 once. The test script then opens it again for 4 seconds, posts a chat message on a second connection after 1.5 seconds, and expects that message as event: chat on the stream that was already open.",
               "event": [
                 {
@@ -6585,7 +6585,7 @@
               }
             },
             {
-              "name": "Stream tells the client how to resume",
+              "name": "3_Stream_tells_the_client_how_to_resume",
               "description": "The stream sets the reconnect delay (retry: 3000) and gives each event an id. The test script reconnects with that id as Last-Event-ID, as EventSource does by itself, and expects nothing to be sent twice. gRPC and WebSockets leave reconnecting to the application.",
               "event": [
                 {
@@ -6633,7 +6633,7 @@
               }
             },
             {
-              "name": "Allowed web page opens the stream",
+              "name": "4_Allowed_web_page_opens_the_stream",
               "description": "Sends the Origin of a page listed in ALLOWED_ORIGINS (by default the API's own address). Expects HTTP 200 with that origin in Access-Control-Allow-Origin, so EventSource works from that page. SSE is plain HTTP, so CORS applies; it does not apply to WebSockets, and browsers cannot make native gRPC calls.",
               "event": [
                 {
@@ -6668,10 +6668,10 @@
               }
             }
           ],
-          "description": "What SSE does differently from gRPC and WebSockets: the stream is one-way over ordinary HTTP, the client can resume it, and web pages can open it.\nThe gRPC and WebSockets collections have a \"4 Protocol\" folder too."
+          "description": "What SSE does differently from gRPC and WebSockets: the stream is one-way over ordinary HTTP, the client can resume it, and web pages can open it.\nThe gRPC and WebSockets collections have a \"Protocol\" folder too."
         }
       ],
-      "description": "Positive and negative tests for the food delivery SSE API (sse/ in this repository).\nWrites are ordinary HTTP. The feed is GET /orders/{id}/events as text/event-stream.\n\nStart Postgres, migrate, seed and start the server first (see sse/README.md).\n\n\"1 Positive\" places a new order, opens its stream, records status and stores chat,\nso it can run again without reseeding.\n\"2 Negative\" uses seed order 1 (customer 1, courier 1, PICKED_UP) and leaves it unchanged,\nexcept that a refused call writes nothing.\n\"3 Security\" writes one short-lived order for the SQL-address case. The other security calls write nothing.\n\n\"4 Protocol\" shows what SSE does differently from gRPC and WebSockets. It posts one chat message to seed order 2.\n\nStream requests use closeAfter, so the server ends them after a few seconds.\nRemove it to watch a stream live.\npostman/screenshots.pdf records the live stream demo."
+      "description": "Positive and negative tests for the food delivery SSE API (sse/ in this repository).\nWrites are ordinary HTTP. The feed is GET /orders/{id}/events as text/event-stream.\n\nStart Postgres, migrate, seed and start the server first (see sse/README.md).\n\n\"Positive\" places a new order, opens its stream, records status and stores chat,\nso it can run again without reseeding.\n\"Negative\" uses seed order 1 (customer 1, courier 1, PICKED_UP) and leaves it unchanged,\nexcept that a refused call writes nothing.\n\"Security\" writes one short-lived order for the SQL-address case. The other security calls write nothing.\n\n\"Protocol\" shows what SSE does differently from gRPC and WebSockets. It posts one chat message to seed order 2.\n\nStream requests use closeAfter, so the server ends them after a few seconds.\nRemove it to watch a stream live.\npostman/screenshots.pdf records the live stream demo."
     }
   ],
   "variable": [

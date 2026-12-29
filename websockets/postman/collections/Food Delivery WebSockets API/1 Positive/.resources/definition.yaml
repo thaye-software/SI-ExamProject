@@ -1,4 +1,0 @@
-$kind: collection
-name: '1 Positive'
-description: 'Place an order, then chat as the customer and as the courier. Keep Customer chat and Courier chat open together to see each message arrive on both sockets.'
-order: 1000

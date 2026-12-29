@@ -1,0 +1,6 @@
+$kind: websocket-request
+name: '1_Place_order'
+description: 'Unary-style. Connect, then send 1 placeOrder. Expects one placeOrderResult with the same requestId (p1), customer 2, both items and a courierId. Placing an order does not join its chat.'
+url: '{{websocketsUrl}}'
+messages: './.resources/1_Place_order.resources/messages'
+order: 1000

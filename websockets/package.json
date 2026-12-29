@@ -13,7 +13,7 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
-    "test:postman": "postman collection run \"postman/collections/Food Delivery WebSockets API\" -e \"postman/environments/Local.environment.yaml\" -i \"GET /ws without upgrade\" -i \"GET an unknown path\" -i \"Prepare attack strings\" -i \"Call from a web page\"",
+    "test:postman": "postman collection run \"postman/collections/Food_Delivery_WebSockets_API\" -e \"postman/environments/Local.environment.yaml\" -i \"13_GET_ws_without_upgrade\" -i \"14_GET_an_unknown_path\" -i \"1_Attack_strings_A_Prepare_attack_strings\" -i \"2_Call_from_a_web_page\"",
     "build:postman": "tsx ../postman/buildCollection.ts",
     "up": "docker compose up -d --build --wait",
     "down": "docker compose down",

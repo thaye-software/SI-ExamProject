@@ -1,0 +1,39 @@
+$kind: collection
+name: Guldberg_Teknik_Purchase_Orders
+description: |-
+  Tests for the Guldberg Teknik purchase-order SOAP API (soap/ in this repository).
+
+  Start Postgres, migrate, seed, and start the server first.
+
+  "Positive" creates its own rows and deletes them, so the collection can run
+  again without reseeding. "Negative" uses the seed and does not change it.
+  "Security" writes short-lived rows and deletes them, so the seed is unchanged
+  at the end.
+variables:
+  - key: missingId
+    value: '999999'
+    description: An id that is not in the database
+  - key: parentId
+    value: ''
+    description: Set by "2_Purchase_order_A_Create_purchase_order"
+  - key: childId
+    value: ''
+    description: Set by "2_Purchase_order_F_Create_purchase_order_line"
+  - key: noNoteOrderId
+    value: ''
+    description: Set by "3_Optional_note_A_Create_purchase_order_without_delivery_note"
+  - key: sqlBuyerOrderNumberXml
+    value: '(filled in by a script when you press Send)'
+    description: An attack string. Set by the request script in "Security" when the request runs
+  - key: sqlPurchaseOrderIdXml
+    value: '(filled in by a script when you press Send)'
+    description: An attack string. Set by the request script in "Security" when the request runs
+  - key: sqlArticleNumberXml
+    value: '(filled in by a script when you press Send)'
+    description: An attack string. Set by the request script in "Security" when the request runs
+  - key: scriptTagXml
+    value: '(filled in by a script when you press Send)'
+    description: An attack string. Set by the request script in "Security" when the request runs
+  - key: imgOnerrorXml
+    value: '(filled in by a script when you press Send)'
+    description: An attack string. Set by the request script in "Security" when the request runs

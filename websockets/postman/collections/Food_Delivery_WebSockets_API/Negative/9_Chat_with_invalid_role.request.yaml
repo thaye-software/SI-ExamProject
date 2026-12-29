@@ -1,0 +1,6 @@
+$kind: websocket-request
+name: '9_Chat_with_invalid_role'
+description: 'Expects error INVALID_REQUEST. role must be customer or courier.'
+url: '{{websocketsUrl}}'
+messages: './.resources/9_Chat_with_invalid_role.resources/messages'
+order: 9000

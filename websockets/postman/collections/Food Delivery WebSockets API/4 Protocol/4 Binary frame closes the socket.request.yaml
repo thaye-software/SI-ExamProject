@@ -1,6 +1,0 @@
-$kind: websocket-request
-name: 'Binary frame closes the socket'
-description: 'Sends a binary frame. Expects error INVALID_REQUEST, then the server closes the socket with code 1003. WebSockets carry text and binary frames, but this API only accepts JSON text. gRPC is always binary (protobuf) and SSE is always text.'
-url: '{{websocketsUrl}}'
-messages: './.resources/4 Binary frame closes the socket.resources/messages'
-order: 4000

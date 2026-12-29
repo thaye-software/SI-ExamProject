@@ -1,6 +1,0 @@
-$kind: websocket-request
-name: 'Chat on unknown order'
-description: 'Expects error ORDER_NOT_FOUND. Order {{missingId}} does not exist.'
-url: '{{websocketsUrl}}'
-messages: './.resources/6 Chat on unknown order.resources/messages'
-order: 6000

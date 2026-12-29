@@ -1,6 +1,0 @@
-$kind: collection
-name: '4 Protocol'
-description: |-
-  What SSE does differently from gRPC and WebSockets: the stream is one-way over ordinary HTTP, the client can resume it, and web pages can open it.
-  The gRPC and WebSockets collections have a "4 Protocol" folder too.
-order: 4000

@@ -113,14 +113,14 @@ Select **Football League Local** and run folders in order:
 2. **Negative** checks wrong credentials, invalid pagination, unknown IDs, missing auth, ownership, and lifecycle conflicts.
 3. **Security** checks SQL injection, stored XSS, and CSRF.
 4. **Logout** blacklists the JWT and proves that the same signed token immediately receives 401.
-5. **Login demo** logs in both ways and shows a message naming the method that was used.
+5. **Login_demo** logs in both ways and shows a message naming the method that was used.
 
-### Login demo
+### Login_demo
 
-Send a request from folder 5 and open the **Visualize** tab of the response.
+Send a request from the Login_demo folder and open the **Visualize** tab of the response.
 
-- **1 Normal login** sends the username and password to `POST /auth/tokens`.
-- **2 Login with OAuth2** uses Authorization Code with PKCE. Open **Authorization**, press **Get New Access Token**, log in on the Keycloak page as `mette.holm` / `Referee-Mette-2027`, press **Use Token**, and send the request. Without a token the API answers 401 and the message stays locked.
+- **1_Normal_login** sends the username and password to `POST /auth/tokens`.
+- **2_Login_with_OAuth2** uses Authorization Code with PKCE. Open **Authorization**, press **Get New Access Token**, log in on the Keycloak page as `mette.holm` / `Referee-Mette-2027`, press **Use Token**, and send the request. Without a token the API answers 401 and the message stays locked.
 
 The message reads the method from the JWT. Keycloak adds the `auth_time` claim only when the user logs in on its own page. Use the Postman desktop app, because the realm does not allow the web app's callback URL. An automated run skips the OAuth2 test, because that login needs a person.
 

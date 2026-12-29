@@ -1,6 +1,0 @@
-$kind: websocket-request
-name: 'Img onerror in delivery address'
-description: 'Expects error INVALID_REQUEST. The address is an img tag whose onerror handler calls alert.'
-url: '{{websocketsUrl}}'
-messages: './.resources/6 Img onerror in delivery address.resources/messages'
-order: 6000

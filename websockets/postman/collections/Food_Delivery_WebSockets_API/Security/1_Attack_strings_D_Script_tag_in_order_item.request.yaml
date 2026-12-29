@@ -1,0 +1,6 @@
+$kind: websocket-request
+name: '1_Attack_strings_D_Script_tag_in_order_item'
+description: 'Expects error INVALID_REQUEST. The item is a script tag that calls alert. Free text must not contain HTML markup, so stored XSS is refused.'
+url: '{{websocketsUrl}}'
+messages: './.resources/1_Attack_strings_D_Script_tag_in_order_item.resources/messages'
+order: 3000

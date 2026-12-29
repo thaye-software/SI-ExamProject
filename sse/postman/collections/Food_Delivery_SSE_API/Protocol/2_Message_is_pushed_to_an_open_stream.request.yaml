@@ -1,0 +1,40 @@
+$kind: http-request
+name: '2_Message_is_pushed_to_an_open_stream'
+description: 'Reads the stream of order 2 once. The test script then opens it again for 4 seconds, posts a chat message on a second connection after 1.5 seconds, and expects that message as event: chat on the stream that was already open.'
+method: GET
+url: '{{sseUrl}}/orders/2/events?closeAfter=1'
+headers:
+  - key: Accept
+    value: text/event-stream
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 200', () => {
+          pm.response.to.have.status(200);
+      });
+      const orderUrl = pm.variables.get('sseUrl') + '/orders/2';
+      const text = 'Pushed live ' + Date.now();
+      pm.test('a message posted on another connection arrives on the open stream', (done) => {
+          pm.sendRequest(orderUrl + '/events?closeAfter=4', (error, response) => {
+              try {
+                  pm.expect(error).to.eql(null);
+                  const [snapshot, live] = response.text().split('event: chat');
+                  pm.expect(snapshot).to.include('event: snapshot');
+                  pm.expect(snapshot).to.not.include(text);
+                  pm.expect(live).to.include(text);
+                  done();
+              } catch (failure) {
+                  done(failure);
+              }
+          });
+          setTimeout(() => {
+              pm.sendRequest({
+                  url: orderUrl + '/messages',
+                  method: 'POST',
+                  header: { 'Content-Type': 'application/json' },
+                  body: { mode: 'raw', raw: JSON.stringify({ role: 'customer', participantId: 5, text }) },
+              }, () => {});
+          }, 1500);
+      });
+order: 2000
