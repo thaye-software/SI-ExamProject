@@ -1,0 +1,11 @@
+$kind: websocket-message
+name: '1 joinChat'
+contentType: json
+content: |-
+  {
+    "type": "joinChat",
+    "orderId": 1,
+    "role": "customer",
+    "participantId": 2
+  }
+order: 1000

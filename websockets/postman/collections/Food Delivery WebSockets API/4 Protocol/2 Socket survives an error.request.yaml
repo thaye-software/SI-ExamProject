@@ -1,0 +1,6 @@
+$kind: websocket-request
+name: 'Socket survives an error'
+description: 'Send 1, which is invalid: expects error INVALID_REQUEST. Send 2 on the same socket: expects placeOrderResult after-error. A WebSocket error is just another message. In gRPC an error status ends the stream (see Error ends the stream there).'
+url: '{{websocketsUrl}}'
+messages: './.resources/2 Socket survives an error.resources/messages'
+order: 2000

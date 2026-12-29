@@ -52,6 +52,9 @@ Never add `--push-strategy force-sync`: it deletes everything else in the worksp
 - **1 Positive:** *Place order* saves `orderId` and `courierId`. Invoke *Customer chat* and *Courier chat* (each shows the history), press **Send** in either, and the message appears in both. **End Streaming** runs the tests.
 - **2 Negative:** 9 requests, each expecting a specific status code.
 - **3 Security:** SQL injection, XSS and CSRF. The attack strings are base64-encoded in the folder script, because Postman's firewall blocks them in plain text.
+- **4 Protocol:** what gRPC does differently from WebSockets and SSE. *Error ends the stream*: Invoke, then **Send**. *Client ends the stream*: Invoke, then **End Streaming** without sending.
+
+The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching WebSockets and SSE tests.
 
 Fields are camelCase (`customerId`, `deliveryAddress`); Postman ignores snake_case.
 

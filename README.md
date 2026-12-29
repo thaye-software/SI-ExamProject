@@ -14,7 +14,7 @@ The gRPC folder also holds the three PostgreSQL shards and the ETL process that 
 
 REST login and logout are token resources: `POST /api/v1/auth/tokens` and `DELETE /api/v1/auth/tokens/{tokenId}`. Token create, token delete, and match-report DELETE return contextual `_links`.
 
-The REST, GraphQL, SOAP, and SSE requests are also exported as one Postman collection in [postman/SI-ExamProject.postman_collection.json](postman/SI-ExamProject.postman_collection.json). The gRPC suite stays in [grpc/postman](grpc/postman), because that export format has no gRPC requests. The WebSockets suite stays in [websockets/postman](websockets/postman), with the exported run in [websockets/postman/screenshots.pdf](websockets/postman/screenshots.pdf). SSE also keeps a live-stream record in [sse/postman/screenshots.pdf](sse/postman/screenshots.pdf).
+The REST, GraphQL, SOAP, and SSE requests are also exported as one Postman collection in [postman/SI-ExamProject.postman_collection.json](postman/SI-ExamProject.postman_collection.json). The gRPC suite stays in [grpc/postman](grpc/postman), because that export format has no gRPC requests. The WebSockets suite stays in [websockets/postman](websockets/postman), with a recorded run in [websockets/postman/screenshots.pdf](websockets/postman/screenshots.pdf). SSE also keeps a live-stream record in [sse/postman/screenshots.pdf](sse/postman/screenshots.pdf).
 
 ## Start everything
 

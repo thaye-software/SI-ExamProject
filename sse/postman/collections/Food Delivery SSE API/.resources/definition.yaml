@@ -12,7 +12,9 @@ description: |-
   except that a refused call writes nothing.
   "3 Security" writes one short-lived order for the SQL-address case. The other security calls write nothing.
 
-  Stream requests use closeAfter=2, so the server ends them after 2 seconds.
+  "4 Protocol" shows what SSE does differently from gRPC and WebSockets. It posts one chat message to seed order 2.
+
+  Stream requests use closeAfter, so the server ends them after a few seconds.
   Remove it to watch a stream live.
   postman/screenshots.pdf records the live stream demo.
 variables:

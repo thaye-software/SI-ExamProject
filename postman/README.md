@@ -54,9 +54,35 @@ This folder does not replace those collections. The gRPC and WebSockets tests ar
 | REST | `1 Positive`, `2 Negative`, `3 Security`, `4 Logout`, `5 Login demo` |
 | GraphQL | `1 Positive`, `2 Negative`, `3 Security`, `4 Logout` |
 | SOAP | `createThroughWithdraw`, `declaredFaults`, `injectionAndMarkup` |
-| SSE | `1 Positive`, `2 Negative`, `3 Security` |
+| SSE | `1 Positive`, `2 Negative`, `3 Security`, `4 Protocol` |
 
 The SOAP folder starts with `Get WSDL`. GraphQL requests keep their GraphQL body. SOAP requests keep the XML body and the Content-Type action parameter.
+
+## Food delivery tests compared
+
+gRPC, WebSockets and SSE share the food delivery business, so their collections test the same cases. Each also has a `4 Protocol` folder for what only that protocol does.
+
+| Case | gRPC | WebSockets | SSE |
+|---|---|---|---|
+| Place order | `OK` | `placeOrderResult` | 201 |
+| Customer and courier chat | Bidirectional stream | Bidirectional socket | POST, then `event: chat` on the stream |
+| Empty order, blank item | `INVALID_ARGUMENT` | `INVALID_REQUEST` | 400 |
+| Unknown customer | `NOT_FOUND` | `CUSTOMER_NOT_FOUND` | 404 |
+| Non-integer customer id | Not possible: `int32` in the `.proto` | `INVALID_REQUEST` | 400 |
+| Chat without order, role or participant | `INVALID_ARGUMENT` | `INVALID_REQUEST` | 400 (the order is in the URL) |
+| Chat with invalid role, blank message | `INVALID_ARGUMENT` | `INVALID_REQUEST` | 400 |
+| Chat on unknown order | `NOT_FOUND` | `ORDER_NOT_FOUND` | 404 |
+| Chat as wrong customer, wrong courier | `PERMISSION_DENIED` | `NOT_A_CHAT_PARTICIPANT` | 403 |
+| SQL injection, script tag, img onerror | Stored as text or `INVALID_ARGUMENT` | Stored as text or `INVALID_REQUEST` | Stored as text or 400 |
+| Call from an unknown website | `PERMISSION_DENIED`, from the `original-origin` a backend passes on | 403 from the `Origin` header, no handshake | 403 from the `Origin` header |
+
+| What differs | gRPC | WebSockets | SSE |
+|---|---|---|---|
+| Direction | Both ways per call | Both ways, every operation on one socket | Server to client only; writes are separate POSTs |
+| After an error | The status ends the stream | An error message; the socket stays open | An HTTP status before the stream starts |
+| Ending | Client ends its side, server answers with a status | Close code, such as 1003 for a binary frame | The connection drops |
+| Reconnecting | Up to the application | Up to the application | Built in: `retry` and `Last-Event-ID` |
+| Tests in Postman | Scripts; streams need Send and End Streaming by hand | No scripts: compare replies with the description | Fully automated |
 
 ## Run a folder
 

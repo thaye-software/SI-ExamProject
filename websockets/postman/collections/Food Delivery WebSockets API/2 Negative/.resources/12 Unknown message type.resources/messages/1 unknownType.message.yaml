@@ -1,0 +1,8 @@
+$kind: websocket-message
+name: '1 unknownType'
+contentType: json
+content: |-
+  {
+    "type": "cancelOrder"
+  }
+order: 1000

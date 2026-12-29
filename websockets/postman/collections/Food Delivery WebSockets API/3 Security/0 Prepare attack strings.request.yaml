@@ -1,0 +1,37 @@
+$kind: http-request
+name: 'Prepare attack strings'
+description: 'Send this before the other requests in this folder. Its script decodes the attack strings into collection variables, which the WebSocket messages use. The call itself is a plain GET /ws, which answers 426.'
+method: GET
+url: '{{websocketsHttpUrl}}/ws'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      // The attack strings are base64-encoded, because Postman's cloud firewall
+      // refuses to save a collection that contains them in plain text. Each one is
+      // decoded into a variable named after it, plus one with a Json suffix,
+      // escaped for use inside a JSON message.
+      const payloads = {
+          sqlAddress: 'SXN0ZWRnYWRlIDE4JzsgRFJPUCBUQUJMRSAib3JkZXIiOyAtLQ==',
+          sqlOrderId: 'MSBPUiAxPTE=',
+          scriptTag: 'PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==',
+          imgOnerror: 'PGltZyBzcmM9eCBvbmVycm9yPWFsZXJ0KDEpPg==',
+      };
+      for (const [name, encoded] of Object.entries(payloads)) {
+          const decoded = atob(encoded);
+          pm.collectionVariables.set(name, decoded);
+          pm.collectionVariables.set(`${name}Json`, JSON.stringify(decoded).slice(1, -1));
+      }
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('the server is running (426 without an upgrade)', () => {
+          pm.response.to.have.status(426);
+      });
+      pm.test('the attack strings are decoded', () => {
+          pm.expect(pm.collectionVariables.get('sqlAddress')).to.include('DROP TABLE');
+          pm.expect(pm.collectionVariables.get('sqlOrderId')).to.include('OR');
+          pm.expect(pm.collectionVariables.get('scriptTagJson')).to.include('alert');
+          pm.expect(pm.collectionVariables.get('imgOnerrorJson')).to.include('onerror');
+      });
+order: 500

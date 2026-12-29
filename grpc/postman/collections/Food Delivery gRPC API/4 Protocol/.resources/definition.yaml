@@ -1,0 +1,6 @@
+$kind: collection
+name: '4 Protocol'
+description: |-
+  What gRPC does differently from WebSockets and SSE: every call ends with a status, and either side can finish the stream without dropping the connection.
+  The WebSockets and SSE collections have a "4 Protocol" folder too.
+order: 4000

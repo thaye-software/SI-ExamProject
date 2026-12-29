@@ -1,0 +1,6 @@
+$kind: websocket-message
+name: '1 invalid'
+contentType: text
+content: |-
+  {
+order: 1000
