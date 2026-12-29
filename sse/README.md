@@ -134,19 +134,22 @@ A failure before the stream starts is an HTTP status and a JSON body. Error mess
 
 ## Security
 
-**SQL injection.** Repositories use the Prisma client. Request values are query parameters. A delivery address that contains SQL is stored and returned as data. An id must be a positive integer, so `1 OR 1=1` is `INVALID_REQUEST` and never becomes a query. See [src/order/prismaOrderRepository.ts](src/order/prismaOrderRepository.ts) and [src/event/prismaEventRepository.ts](src/event/prismaEventRepository.ts).
+**SQL injection.** Every query goes through the Prisma client. Request values are query parameters. A delivery address that contains SQL is stored and returned as data. An id must be a positive integer, so `1 OR 1=1` is `INVALID_REQUEST` and never becomes a query. See [src/orders.ts](src/orders.ts) and [src/events.ts](src/events.ts).
 
-**XSS.** Free-text fields reject HTML markup and control characters in [src/shared/validation.ts](src/shared/validation.ts), the same rule as GraphQL and gRPC. `<script>` is never stored. `Sushi <3` is stored. Event data is JSON text on an HTTP stream. Error messages name the field, never the value. Every response also carries `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'` and `X-Content-Type-Options: nosniff`, so a browser that opens one directly runs no scripts and doesn't guess another content type.
+**XSS.** Free-text fields reject HTML markup and control characters in [src/input.ts](src/input.ts), the same rule as GraphQL and gRPC. `<script>` is never stored. `Sushi <3` is stored. Event data is JSON text on an HTTP stream. Error messages name the field, never the value. Every response also carries `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'` and `X-Content-Type-Options: nosniff`, so a browser that opens one directly runs no scripts and doesn't guess another content type.
 
-**CSRF.** No cookie and no session, so a browser has no credential to attach. [src/server.ts](src/server.ts) and [src/shared/browserCallGuard.ts](src/shared/browserCallGuard.ts) refuse a call from a web page that is not in `ALLOWED_ORIGINS` with HTTP 403 and `BROWSER_CALL_REJECTED`, before any handler runs. POST writes also require `Content-Type: application/json`, which a browser form cannot send. Only listed origins get an `Access-Control-Allow-Origin` header, so EventSource works from those pages and no others. Postman sends no Origin and is not affected.
+**CSRF.** No cookie and no session, so a browser has no credential to attach. [src/server.ts](src/server.ts) refuses a call from a web page that is not in `ALLOWED_ORIGINS` with HTTP 403 and `BROWSER_CALL_REJECTED`, before any handler runs. POST writes also require `Content-Type: application/json`, which a browser form cannot send. Only listed origins get an `Access-Control-Allow-Origin` header, so EventSource works from those pages and no others. Postman sends no Origin and is not affected.
 
 ## Code layout
 
 | Path | Contents |
 |---|---|
-| `src/<domain>/` | Types, repository interfaces, Prisma repositories; order, chat and event also have a service or handler |
-| [src/server.ts](src/server.ts) | Composition root, HTTP routes, CSRF guard |
-| [src/shared/](src/shared) | Validation, errors, HTTP helpers, SSE wire format, browser-call guard |
+| [src/server.ts](src/server.ts) | Start here. The route table, the CSRF check and shutdown |
+| [src/orders.ts](src/orders.ts) | `POST /orders` and `POST /orders/{id}/status`, each from request to response |
+| [src/chat.ts](src/chat.ts) | `POST /orders/{id}/messages` |
+| [src/events.ts](src/events.ts) | `GET /orders/{id}/events`, and `publish`, which the writes call to push an event to the open streams |
+| [src/input.ts](src/input.ts) | Reads and validates what the client sent |
+| [src/http.ts](src/http.ts) | `ApiError`, and writing JSON and error responses |
 | [database/](database) | Prisma schema, migration, seed and connection |
 
 ## Comparison with gRPC and WebSockets
