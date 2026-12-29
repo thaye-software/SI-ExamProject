@@ -9,6 +9,8 @@ message:
       "text": "Hello?"
     }
 metadata:
+  - key: original-origin
+    value: '{{websiteOrigin}}'
   - key: order-id
     value: '{{sqlOrderId}}'
   - key: role

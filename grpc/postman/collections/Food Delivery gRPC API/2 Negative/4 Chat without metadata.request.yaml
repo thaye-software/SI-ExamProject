@@ -8,6 +8,9 @@ message:
     {
       "text": "Hello?"
     }
+metadata:
+  - key: original-origin
+    value: '{{websiteOrigin}}'
 scripts:
   - type: afterResponse
     language: text/javascript

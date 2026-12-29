@@ -59,11 +59,13 @@ Fields are camelCase (`customerId`, `deliveryAddress`); Postman ignores snake_ca
 
 ```bash
 grpcurl -plaintext localhost:50051 list
-grpcurl -plaintext -d '{"customerId": 2, "items": ["Salmon nigiri"], "deliveryAddress": "Istedgade 18"}' localhost:50051 fooddelivery.v1.OrderService/PlaceOrder
-grpcurl -plaintext -H 'order-id: 1' -H 'role: customer' -H 'participant-id: 1' -d '{"text": "Hi"}' localhost:50051 fooddelivery.v1.ChatService/Chat
+grpcurl -plaintext -H 'original-origin: http://localhost:5173' -d '{"customerId": 2, "items": ["Salmon nigiri"], "deliveryAddress": "Istedgade 18"}' localhost:50051 fooddelivery.v1.OrderService/PlaceOrder
+grpcurl -plaintext -H 'original-origin: http://localhost:5173' -H 'order-id: 1' -H 'role: customer' -H 'participant-id: 1' -d '{"text": "Hi"}' localhost:50051 fooddelivery.v1.ChatService/Chat
 ```
 
 `Chat` takes the chat to join as metadata (`order-id`, `role` = `customer`/`courier`, `participant-id`), because it belongs to the whole stream; each request is one message, `{"text": "..."}`.
+
+Every call also needs `original-origin` metadata with an origin from `ALLOWED_ORIGINS` (`http://localhost:5173` unless you change it in `.env`). The Postman requests take it from `websiteOrigin` in the environment. See [Security](#security).
 
 ### Test data
 
@@ -80,11 +82,11 @@ Where data crosses a boundary between two systems:
 | # | Integration | Where | How |
 |---|---|---|---|
 | 1 | Client → API | [proto/fooddelivery/v1/food_delivery.proto](proto/fooddelivery/v1/food_delivery.proto) | The `.proto` file is the contract. Buf and ts-proto generate the TypeScript types and service definitions in `src/generated/` when the image is built |
-| 2 | gRPC server | [src/server.ts](src/server.ts) | Registers both services, server reflection and the browser-call interceptor, and listens on HTTP/2 |
-| 3 | RPC → domain | [src/order/orderController.ts](src/order/orderController.ts), [src/chat/chatController.ts](src/chat/chatController.ts) | Validate requests and metadata, call the services, map protobuf to domain types and back |
-| 4 | Streaming between clients | [src/chat/chatServiceImpl.ts](src/chat/chatServiceImpl.ts), [src/chat/inMemoryChatRoom.ts](src/chat/inMemoryChatRoom.ts) | Each open `Chat` stream subscribes to its order's room; a sent message is saved, then published to every stream in the room |
-| 5 | Errors → client | [src/shared/grpcErrors.ts](src/shared/grpcErrors.ts) | Domain errors become gRPC status codes with a `google.rpc.Status` in the `grpc-status-details-bin` trailer |
-| 6 | API → shards | [database/shards.ts](database/shards.ts), `src/*/prisma*Repository.ts` | `ShardRouter` picks the shard for each query; the repositories use Prisma on it |
+| 2 | gRPC server | [src/server.ts](src/server.ts) | Registers both services, server reflection and the origin check, and listens on HTTP/2 |
+| 3 | RPC → domain | [src/orders.ts](src/orders.ts), [src/chat.ts](src/chat.ts) | One function per RPC: validates the request or metadata, applies the rules, reads and writes the shard, and returns or streams the protobuf response |
+| 4 | Streaming between clients | [src/chat.ts](src/chat.ts) | `openChats` holds every open `Chat` stream; a sent message is saved, then written to every stream on the same order |
+| 5 | Errors → client | [src/errors.ts](src/errors.ts) | Every error is an `RpcError`: a gRPC status code with a `google.rpc.Status` in the `grpc-status-details-bin` trailer |
+| 6 | API → shards | [database/shards.ts](database/shards.ts) | `customerShard(id)` and `orderShard(id)` return the Prisma client of the right shard |
 | 7 | Schema → shards | [database/setupShards.ts](database/setupShards.ts) | Runs `prisma migrate deploy` once per shard, so all three get the same tables |
 | 8 | ETL extract: shards → ETL | [etl/extract.ts](etl/extract.ts) | Reads all tables of each shard in one `REPEATABLE READ` transaction |
 | 9 | ETL transform | [etl/transform.ts](etl/transform.ts) | Maps shard rows to the warehouse model with `<shard>-<id>` keys |
@@ -93,7 +95,7 @@ Where data crosses a boundary between two systems:
 
 ## Sharding
 
-Three PostgreSQL databases with the same tables. [database/shards.ts](database/shards.ts) routes every query.
+Three PostgreSQL databases with the same tables. [database/shards.ts](database/shards.ts) picks the shard for every query.
 
 | Data | Shard |
 |---|---|
@@ -123,16 +125,25 @@ Standard gRPC status codes, each with a `google.rpc.Status` in the `grpc-status-
 |---|---|---|
 | `INVALID_ARGUMENT` | A field or metadata value is missing, invalid, too long, or contains HTML or control characters | `BadRequest`, `ErrorInfo` |
 | `NOT_FOUND` | Customer or order doesn't exist | `ResourceInfo`, `ErrorInfo` |
-| `PERMISSION_DENIED` | Chat on someone else's order, or a call from a web page | `ErrorInfo` |
+| `PERMISSION_DENIED` | Chat on someone else's order, or `original-origin` is missing or not allowed | `ErrorInfo` |
 | `FAILED_PRECONDITION` | No couriers exist | `PreconditionFailure`, `ErrorInfo` |
 | `INTERNAL` | Anything unexpected (logged, not sent) | none |
 
 ## Security
 
 - **SQL injection:** Prisma sends every value as a query parameter. Ids must be positive int32 values, so `1 OR 1=1` and `3000000000` get `INVALID_ARGUMENT`.
-- **XSS:** free-text fields reject HTML markup and control characters ([src/shared/validation.ts](src/shared/validation.ts)), so `<script>` is never stored; `Sushi <3` is still allowed. Errors never echo input.
-- **CSRF:** no cookies or sessions to abuse, and browsers can't make native gRPC calls. [src/shared/browserCallGuard.ts](src/shared/browserCallGuard.ts) also rejects any call with an `Origin` or `Sec-Fetch-Site` header.
+- **XSS:** free-text fields reject HTML markup and control characters ([src/input.ts](src/input.ts)), so `<script>` is never stored; `Sushi <3` is still allowed. Errors never echo input.
+- **CSRF:** a browser never calls this API itself, a backend does it on the user's behalf. The contract is that this backend passes on the `Origin` header it got from the browser, as `original-origin` metadata. [src/originCheck.ts](src/originCheck.ts) rejects every call whose `original-origin` is missing or not in `ALLOWED_ORIGINS`, before the RPC runs. Only server reflection is exempt. The API can't verify what the backend passes on, so the backend must check the origin itself too, and in production only trusted backends should be able to connect (mTLS). The API has no cookies or sessions.
 
 ## Code layout
 
-`src/<domain>/` holds each domain's interfaces, types and Prisma repository; `order` and `chat` also have a service and controller. [src/server.ts](src/server.ts) is the only place that creates classes. `database/` holds the shard schema, migrations, seed and routing; `etl/` holds the ETL and the warehouse schema.
+| Path | Contents |
+|---|---|
+| [src/server.ts](src/server.ts) | Start here. Connects each RPC to its function, and handles reflection and shutdown |
+| [src/orders.ts](src/orders.ts) | `PlaceOrder`, from request to response |
+| [src/chat.ts](src/chat.ts) | `Chat`, from joining to the last message |
+| [src/input.ts](src/input.ts) | Validation |
+| [src/errors.ts](src/errors.ts) | gRPC errors with their details |
+| [src/originCheck.ts](src/originCheck.ts) | Rejects calls that did not start on an allowed website |
+
+`database/` holds the shard schema, migrations, seed and routing; `etl/` holds the ETL and the warehouse schema.

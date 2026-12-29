@@ -1,6 +1,6 @@
 $kind: grpc-request
-name: 'Call from a web page'
-description: 'Expects PERMISSION_DENIED. Sends the Origin and Sec-Fetch-Site headers a browser adds to a cross-site request. The API is not meant to be called from web pages, so it refuses the call before it reaches a handler (CSRF protection).'
+name: 'Call without an origin'
+description: 'Expects PERMISSION_DENIED. The original-origin metadata is missing. The contract says every call must carry it, so a backend that forgets it is refused instead of trusted.'
 url: '{{grpcUrl}}'
 methodPath: fooddelivery.v1.OrderService/PlaceOrder
 message:
@@ -12,11 +12,6 @@ message:
       ],
       "deliveryAddress": "Istedgade 18"
     }
-metadata:
-  - key: origin
-    value: 'https://evil.example'
-  - key: sec-fetch-site
-    value: 'cross-site'
 scripts:
   - type: afterResponse
     language: text/javascript
@@ -27,4 +22,4 @@ scripts:
       pm.test('error carries google.rpc.Status details in grpc-status-details-bin', () => {
           pm.expect(pm.response.trailers.has('grpc-status-details-bin')).to.eql(true);
       });
-order: 5000
+order: 6000

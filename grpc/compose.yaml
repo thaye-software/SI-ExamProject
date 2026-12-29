@@ -65,6 +65,7 @@ services:
       SHARD_2_URL: postgresql://fooddelivery:fooddelivery@shard-2:5432/fooddelivery
       WAREHOUSE_URL: postgresql://fooddelivery:fooddelivery@warehouse:5432/fooddelivery
       GRPC_PORT: ${GRPC_PORT:-50051}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}
     ports:
       - "${GRPC_PORT:-50051}:${GRPC_PORT:-50051}"
     restart: unless-stopped

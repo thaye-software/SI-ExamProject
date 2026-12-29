@@ -7,6 +7,9 @@ description: |-
   Start Postgres, seed it and start the server first (see grpc/README.md). The server has
   reflection enabled, so Postman discovers the services from localhost:50051.
 
+  Every request sends original-origin metadata, taken from websiteOrigin in the environment. The
+  server refuses a call without an allowed origin.
+
   "1 Positive" places a new order on every run, so the collection can be run again without
   reseeding. "2 Negative" uses the seeded order 1 (customer 1, courier 1) and never changes data.
 variables:

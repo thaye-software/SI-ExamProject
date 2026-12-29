@@ -9,6 +9,8 @@ message:
       "text": "Picked up, see you in 10 minutes!"
     }
 metadata:
+  - key: original-origin
+    value: '{{websiteOrigin}}'
   - key: order-id
     value: '{{orderId}}'
   - key: role
