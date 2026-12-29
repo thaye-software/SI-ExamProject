@@ -47,7 +47,7 @@ postman workspace create --visibility personal --name "SI Exam gRPC"
 postman workspace push -m "Add food delivery gRPC collection"
 ```
 
-Never add `--push-strategy force-sync`: it deletes everything else in the workspace. Then select the `SI-ExamProject-2026` environment and invoke the folders in order:
+Never add `--push-strategy force-sync`: it deletes everything else in the workspace. Then select the `SI-ExamProject-2026` environment, which the [WebSockets collection](../websockets/README.md#postman) shares, and invoke the folders in order:
 
 - **1 Positive:** *Place order* saves `orderId` and `courierId`. Invoke *Customer chat* and *Courier chat* (each shows the history), press **Send** in either, and the message appears in both. **End Streaming** runs the tests.
 - **2 Negative:** 9 requests, each expecting a specific status code.

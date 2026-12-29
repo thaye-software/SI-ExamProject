@@ -32,7 +32,7 @@ cp .env.example .env
 | `ALLOWED_ORIGINS` | `http://localhost:8081` | Web pages that may call the API, separated by commas |
 | `POSTGRES_PORT` | `5435` | PostgreSQL on `localhost` |
 
-If you change `WEBSOCKETS_PORT`, also change `websocketsUrl` and `websocketsHttpUrl` in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml).
+If you change `WEBSOCKETS_PORT`, also change `websocketsUrl` and `websocketsHttpUrl` in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml) and in the [gRPC copy](../grpc/postman/environments/Local.environment.yaml) of that file.
 
 This database is not the gRPC shards on 5440–5443. Port 8080 stays with Keycloak. Port 8090 stays with SSE. Other APIs in this repo:
 
@@ -74,7 +74,7 @@ On bash, use `cp .env.example .env` instead of `copy`.
 
 ## Postman
 
-The collection is in [postman/collections/Food Delivery WebSockets API](postman/collections/Food%20Delivery%20WebSockets%20API), with the `Food Delivery WebSockets Local` environment in [postman/environments](postman/environments). Open the collection in the Postman app and select the environment.
+The collection is in [postman/collections/Food Delivery WebSockets API](postman/collections/Food%20Delivery%20WebSockets%20API), with the `SI-ExamProject-2026` environment in [postman/environments](postman/environments). gRPC uses the same environment, so keep both copies of the file identical: a push from either folder overwrites it in Postman. Open the collection in the Postman app and select the environment.
 
 Postman runs no scripts on WebSocket requests, so they have no automated tests. For each request: **Connect**, send the saved messages in numbered order, and compare the replies with the expected result in the request's description. The four HTTP requests do have tests.
 

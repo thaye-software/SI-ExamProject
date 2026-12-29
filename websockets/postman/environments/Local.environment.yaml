@@ -1,5 +1,15 @@
-name: Food Delivery WebSockets Local
+name: SI-ExamProject-2026
 values:
+  - key: grpcUrl
+    value: 'localhost:50051'
+    enabled: true
+    type: default
+    description: Address of the gRPC server started with npm start
+  - key: websiteOrigin
+    value: 'http://localhost:5173'
+    enabled: true
+    type: default
+    description: The website the calls are made for. Must be in ALLOWED_ORIGINS in .env
   - key: websocketsUrl
     value: 'ws://localhost:8081/ws'
     enabled: true
