@@ -113,10 +113,15 @@ The collection sends the token saved by **Login as sofie.berg** as a bearer toke
 - **3 Security** (5 requests) SQL injection, XSS and CSRF; see [Security](#security).
 - **4 Logout** (3 requests) logs out, then checks that the revoked token is refused.
 
+To run this collection from the CLI, without pushing it to a workspace, install the CLI once, start the API, then:
+
 ```bash
+npm install -g postman-cli
 postman login           # the Postman CLI only runs GraphQL requests when logged in
 npm run test:postman
 ```
+
+A successful run ends with `failed` equal to 0.
 
 ## Code layout
 

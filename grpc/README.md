@@ -54,6 +54,15 @@ Never add `--push-strategy force-sync`: it deletes everything else in the worksp
 - **3 Security:** SQL injection, XSS and CSRF. The attack strings are base64-encoded in the folder script, because Postman's firewall blocks them in plain text.
 - **4 Protocol:** what gRPC does differently from WebSockets and SSE. *Error ends the stream*: Invoke, then **Send**. *Client ends the stream*: Invoke, then **End Streaming** without sending.
 
+To run this collection from the CLI, without pushing it to a workspace, start the API, then:
+
+```bash
+npm install -g postman-cli
+npm run test:postman
+```
+
+The CLI runs unary `PlaceOrder` requests. Bidirectional `Chat` streams still need **Send** and **End Streaming** in the Postman app. A successful run of the unary requests ends with `failed` equal to 0.
+
 The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching WebSockets and SSE tests.
 
 Fields are camelCase (`customerId`, `deliveryAddress`); Postman ignores snake_case.

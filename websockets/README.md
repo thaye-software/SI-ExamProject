@@ -78,6 +78,15 @@ The collection is in [postman/collections/Food Delivery WebSockets API](postman/
 
 Postman runs no scripts on WebSocket requests, so they have no automated tests. For each request: **Connect**, send the saved messages in numbered order, and compare the replies with the expected result in the request's description. The four HTTP requests do have tests.
 
+To run those four HTTP tests from the CLI, without importing the collection into the Postman app, install the CLI once, start the API, then:
+
+```bash
+npm install -g postman-cli
+npm run test:postman
+```
+
+A successful run ends with `failed` equal to 0. The WebSocket requests still have to be checked in the Postman app.
+
 - **1 Positive:** Place order, then Customer chat and Courier chat on seed order 3. To chat about the order you just placed, enter its `id` and `courierId` in the collection variables `orderId` and `courierId`.
 - **2 Negative:** 15 requests. Chat tests use seed order 1 (customer 1, courier 1).
 - **3 Security:** SQL injection, XSS and CSRF. Send *Prepare attack strings* first: it decodes the attack strings, which are base64-encoded because Postman's cloud firewall refuses them in plain text.

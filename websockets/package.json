@@ -13,6 +13,7 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
+    "test:postman": "postman collection run \"postman/collections/Food Delivery WebSockets API\" -e \"postman/environments/Local.environment.yaml\" -i \"GET /ws without upgrade\" -i \"GET an unknown path\" -i \"Prepare attack strings\" -i \"Call from a web page\"",
     "build:postman": "tsx ../postman/buildCollection.ts",
     "up": "docker compose up -d --build --wait",
     "down": "docker compose down",

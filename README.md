@@ -43,3 +43,28 @@ docker compose down                            # stop everything; add -v to also
 ```
 
 [compose.yaml](compose.yaml) reuses the `compose.yaml` in each API's folder, so ports and settings are still changed there. Each folder can also be started on its own, but not at the same time as the root file, because both use the same container names and ports. Run `docker compose down` in one before starting the other. The two ways of starting keep separate data.
+
+## Run the Postman tests from the CLI
+
+Install the Postman CLI once:
+
+```bash
+npm install -g postman-cli
+```
+
+The CLI runs GraphQL requests only when logged in:
+
+```bash
+postman login
+```
+
+Start the APIs, then run the combined collection from the [postman](postman) folder. That file covers REST, GraphQL, SOAP, and SSE. No import into the Postman app is needed.
+
+```bash
+cd postman
+npm run test:postman
+```
+
+A successful run ends with `failed` equal to 0. The REST OAuth2 login demo is skipped, because that login needs a person.
+
+gRPC and WebSockets are not in the combined collection. Run those from their own folders; see [grpc/README.md](grpc/README.md#test-it) and [websockets/README.md](websockets/README.md#postman).

@@ -124,11 +124,14 @@ Send a request from folder 5 and open the **Visualize** tab of the response.
 
 The message reads the method from the JWT. Keycloak adds the `auth_time` claim only when the user logs in on its own page. Use the Postman desktop app, because the realm does not allow the web app's callback URL. An automated run skips the OAuth2 test, because that login needs a person.
 
-With the Postman CLI installed, the complete collection can also be run with:
+To run this collection from the CLI, without importing it into the Postman app, install the CLI once, start the API, then:
 
 ```bash
+npm install -g postman-cli
 npm run test:postman
 ```
+
+A successful run ends with `failed` equal to 0.
 
 ## Test data
 

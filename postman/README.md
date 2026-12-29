@@ -97,6 +97,16 @@ Start the server for a folder before running that folder.
 
 Import `SI-ExamProject.postman_collection.json` in the Postman app. Collection variables already hold the local URLs, authentication tokens, and ids that later requests need.
 
+To run the combined collection from the CLI, without importing it, start the four APIs, then:
+
+```bash
+npm install -g postman-cli
+postman login
+npm run test:postman
+```
+
+`postman login` is needed because the collection includes GraphQL requests. A successful run ends with `failed` equal to 0. gRPC and WebSockets are not in this file; run those from their own folders.
+
 ## Rebuild the JSON
 
 From this folder:

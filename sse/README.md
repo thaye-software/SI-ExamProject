@@ -88,6 +88,15 @@ On bash, use `cp .env.example .env` instead of `copy`.
 
 The collection is in [postman/collections/Food Delivery SSE API](postman/collections/Food%20Delivery%20SSE%20API), with the `Food Delivery SSE Local` environment in [postman/environments](postman/environments). Open the collection in the Postman app. The stream requests use `closeAfter`, so the whole collection can run without stopping. [postman/screenshots.pdf](postman/screenshots.pdf) records the live demo.
 
+To run this collection from the CLI, without importing it into the Postman app, install the CLI once, start the API, then:
+
+```bash
+npm install -g postman-cli
+npm run test:postman
+```
+
+A successful run ends with `failed` equal to 0.
+
 - **1 Positive:** Place order saves `orderId` and `courierId`. Open event stream saves `lastEventId`. Then status, customer chat, courier chat, and Last-Event-ID recovery. The collection can run again without reseeding.
 - **2 Negative:** 19 requests. Status and chat tests use seed order 1 (customer 1, courier 1, `PICKED_UP`).
 - **3 Security:** SQL injection, XSS and CSRF. Attack strings are base64-encoded in the folder script, because Postman's cloud firewall refuses them in plain text.

@@ -180,19 +180,23 @@ The collection has three folders, and they must run in this order:
 
 Run the whole collection twice. The second run shows that the first run cleaned up after itself.
 
+To run this collection from the CLI, without importing it into the Postman app, install the CLI once, start the API, then:
+
 PowerShell:
 
 ```powershell
+npm install -g postman-cli
 npm run test:postman
 ```
 
 bash:
 
 ```bash
+npm install -g postman-cli
 npm run test:postman
 ```
 
-The Postman CLI must be on your PATH. A successful run ends with `failed` equal to 0.
+A successful run ends with `failed` equal to 0.
 
 ## Code layout
 
