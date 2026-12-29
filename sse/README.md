@@ -120,7 +120,7 @@ A failure before the stream starts is an HTTP status and a JSON body. Error mess
 | HTTP | Code | When | gRPC counterpart |
 |---|---|---|---|
 | 400 | `INVALID_REQUEST` | Missing, blank, wrong type, too long, HTML markup, control characters, invalid JSON, bad Last-Event-ID | `INVALID_ARGUMENT` |
-| 403 | `BROWSER_CALL_REJECTED` | The call comes from a web page that is not in `ALLOWED_ORIGINS` | none |
+| 403 | `BROWSER_CALL_REJECTED` | The call comes from a web page that is not in `ALLOWED_ORIGINS` | `PERMISSION_DENIED` |
 | 403 | `NOT_A_CHAT_PARTICIPANT` | Chat write as a customer or courier who is not on that order | `PERMISSION_DENIED` |
 | 403 | `NOT_THE_ASSIGNED_COURIER` | Status write whose courierId is not that order's courier | `PERMISSION_DENIED` |
 | 404 | `CUSTOMER_NOT_FOUND` | PlaceOrder customerId does not exist | `NOT_FOUND` |
@@ -159,7 +159,7 @@ A failure before the stream starts is an HTTP status and a JSON body. Error mess
 
 SSE is part of HTML5. The server uses `text/event-stream`. The browser client uses EventSource. `readyState` is 0 CONNECTING, 1 OPEN, or 2 CLOSED. There is no CLOSING state. `close()` ends the connection and sets CLOSED. `open` fires on success, `error` fires if the connection fails, `message` fires for unnamed events, and `addEventListener('chat', ...)` handles a named event. EventSource reconnects automatically and sends Last-Event-ID. Without HTTP/2, Chrome and Firefox limit SSE to 6 connections per browser and domain.
 
-This API refuses that browser call, the same way the other HTTP APIs in this repo refuse web pages. The snippet is still the EventSource interface the conceptual question asks for. The exam demo uses Postman or curl against the same URL.
+This API refuses that browser call, the same way the other exam APIs refuse web pages. The snippet is still the EventSource interface the conceptual question asks for. The exam demo uses Postman or curl against the same URL.
 
 ```js
 const source = new EventSource('http://localhost:8090/orders/1/events');

@@ -13,6 +13,9 @@ message:
       ],
       "deliveryAddress": "Istedgade 18, 1650 København V"
     }
+metadata:
+  - key: original-origin
+    value: '{{websiteOrigin}}'
 scripts:
   - type: afterResponse
     language: text/javascript

@@ -16,6 +16,7 @@ import {
     OrderServiceService,
 } from './generated/fooddelivery/v1/food_delivery.js';
 import { placeOrder } from './orders.js';
+import { requireAllowedOrigin } from './originCheck.js';
 
 const PORT = Number(process.env.GRPC_PORT) || 50051;
 
@@ -44,7 +45,7 @@ const chatService: ChatServiceServer = {
     },
 };
 
-const server = new grpc.Server();
+const server = new grpc.Server({ interceptors: [requireAllowedOrigin] });
 server.addService(OrderServiceService, orderService);
 server.addService(ChatServiceService, chatService);
 

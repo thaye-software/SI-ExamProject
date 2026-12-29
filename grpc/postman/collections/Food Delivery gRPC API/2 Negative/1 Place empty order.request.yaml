@@ -6,6 +6,9 @@ methodPath: fooddelivery.v1.OrderService/PlaceOrder
 message:
   content: |-
     {}
+metadata:
+  - key: original-origin
+    value: '{{websiteOrigin}}'
 scripts:
   - type: afterResponse
     language: text/javascript

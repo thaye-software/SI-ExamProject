@@ -4,6 +4,12 @@ package fooddelivery.v1;
 
 import "google/protobuf/timestamp.proto";
 
+// Every call must carry this metadata:
+//   original-origin:  the Origin header the calling backend got from the browser,
+//                     for example http://localhost:5173
+// The server rejects a call whose original-origin is missing or not on its list
+// of allowed origins with PERMISSION_DENIED (CSRF protection).
+
 // Errors use the standard gRPC status codes. Every error also carries a
 // google.rpc.Status in the grpc-status-details-bin trailer, with
 // google.rpc.BadRequest, PreconditionFailure, ResourceInfo or ErrorInfo

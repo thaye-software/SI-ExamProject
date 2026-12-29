@@ -13,6 +13,9 @@ message:
       ],
       "deliveryAddress": "Jagtvej 69, 2200 København N"
     }
+metadata:
+  - key: original-origin
+    value: '{{websiteOrigin}}'
 scripts:
   - type: afterResponse
     language: text/javascript
