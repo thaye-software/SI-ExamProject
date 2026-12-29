@@ -1,11 +1,7 @@
 import 'dotenv/config';
 
-import { connectDatabase } from './connection.js';
-import type { Prisma } from './generated/prisma/client.js';
-import { chatPayload } from '../src/chat/chatTypes.js';
-import { orderPayload, type Order, type OrderStatus } from '../src/order/orderTypes.js';
-
-const db = connectDatabase();
+import { db } from './connection.js';
+import type { OrderStatus } from './generated/prisma/client.js';
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000);
 
@@ -113,21 +109,11 @@ async function main(): Promise<void> {
             },
         });
 
-        const preparing: Order = {
-            id: created.id,
-            customerId: created.customerId,
-            courierId: created.courierId,
-            items: created.items,
-            deliveryAddress: created.deliveryAddress,
-            status: 'PREPARING',
-            createdAt: created.createdAt,
-        };
-
         await db.orderEvent.create({
             data: {
                 orderId: created.id,
                 eventType: 'ORDER',
-                payload: orderPayload(preparing) as Prisma.InputJsonValue,
+                payload: { ...created, status: 'PREPARING' },
                 createdAt: seed.createdAt,
             },
         });
@@ -162,14 +148,7 @@ async function main(): Promise<void> {
                 data: {
                     orderId: created.id,
                     eventType: 'CHAT',
-                    payload: chatPayload({
-                        id: saved.id,
-                        orderId: saved.orderId,
-                        role: saved.role,
-                        senderId: saved.senderId,
-                        text: saved.text,
-                        sentAt: saved.sentAt,
-                    }) as Prisma.InputJsonValue,
+                    payload: saved,
                     createdAt: message.sentAt,
                 },
             });
