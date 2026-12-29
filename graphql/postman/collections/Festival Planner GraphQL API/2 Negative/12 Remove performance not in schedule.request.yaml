@@ -1,6 +1,6 @@
 $kind: graphql-request
 name: 'Remove performance not in schedule'
-description: 'Expects NOT_FOUND, since performance 5 is not in the schedule of alice.'
+description: 'Expects NOT_FOUND, since performance 5 is not in the schedule of sofie.berg.'
 url: '{{graphqlUrl}}'
 query: |-
   mutation Remove($performanceId: ID!) {

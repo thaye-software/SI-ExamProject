@@ -72,7 +72,7 @@ HATEOAS is contextual. A draft report has `update` and `delete` links. A submitt
 
 The OAuth2 participants are:
 
-- Resource owner: Alice or Bob, the referee.
+- Resource owner: Mette Holm or Jonas Krogh, the referee.
 - Client: Postman (client ID `football-league-postman`).
 - Authorization server: Keycloak on port 8080.
 - Resource server: this REST API on port 3000.
@@ -87,8 +87,8 @@ Local users:
 
 | User | Password | Roles |
 |---|---|---|
-| `alice` | `football-alice` | referee |
-| `bob` | `football-bob` | referee, league-admin |
+| `mette.holm` | `Referee-Mette-2027` | referee |
+| `jonas.krogh` | `Admin-Jonas-2027` | referee, league-admin |
 
 ## Security
 
@@ -120,7 +120,7 @@ Select **Football League Local** and run folders in order:
 Send a request from folder 5 and open the **Visualize** tab of the response.
 
 - **1 Normal login** sends the username and password to `POST /auth/tokens`.
-- **2 Login with OAuth2** uses Authorization Code with PKCE. Open **Authorization**, press **Get New Access Token**, log in on the Keycloak page as `alice` / `football-alice`, press **Use Token**, and send the request. Without a token the API answers 401 and the message stays locked.
+- **2 Login with OAuth2** uses Authorization Code with PKCE. Open **Authorization**, press **Get New Access Token**, log in on the Keycloak page as `mette.holm` / `Referee-Mette-2027`, press **Use Token**, and send the request. Without a token the API answers 401 and the message stays locked.
 
 The message reads the method from the JWT. Keycloak adds the `auth_time` claim only when the user logs in on its own page. Use the Postman desktop app, because the realm does not allow the web app's callback URL. An automated run skips the OAuth2 test, because that login needs a person.
 
@@ -134,8 +134,8 @@ npm run test:postman
 
 - Five clubs from København, Aarhus, Odense, and Aalborg.
 - Five fixtures: three completed and two scheduled.
-- Alice owns draft report 1 for fixture 1.
-- Bob owns submitted report 2 for fixture 2.
+- Mette Holm owns draft report 1 for fixture 1.
+- Jonas Krogh owns submitted report 2 for fixture 2.
 - Completed fixture 5 has no report and is used by the create/replace/delete tests.
 
 ## Code layout

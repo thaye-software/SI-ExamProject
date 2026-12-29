@@ -1,6 +1,6 @@
 $kind: graphql-request
 name: 'Add performance to schedule'
-description: 'Authenticated mutation. Adds performance 4, which overlaps nothing in the schedule of alice, with a note.'
+description: 'Authenticated mutation. Adds performance 4, which overlaps nothing in the schedule of sofie.berg, with a note.'
 url: '{{graphqlUrl}}'
 query: |-
   mutation Add($performanceId: ID!, $note: String) {

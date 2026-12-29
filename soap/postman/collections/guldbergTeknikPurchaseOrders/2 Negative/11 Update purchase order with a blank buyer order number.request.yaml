@@ -1,6 +1,6 @@
 $kind: http-request
 name: 'Update purchase order with a blank buyer order number'
-description: Twin of unit test "Update purchase order with a blank buyer order number". Seed id 1, blank buyerOrderNumber. ValidationFault. A following get still shows PO-SEED-1001.
+description: Twin of unit test "Update purchase order with a blank buyer order number". Seed id 1, blank buyerOrderNumber. ValidationFault. A following get still shows PO-2026-1001.
 method: POST
 url: '{{soapUrl}}'
 headers:
@@ -56,10 +56,10 @@ scripts:
           'GetPurchaseOrderById',
           '<tns:GetPurchaseOrderByIdRequest><tns:id>1</tns:id></tns:GetPurchaseOrderByIdRequest>',
       ), (getError, getResponse) => {
-          pm.test('a following get still shows PO-SEED-1001', () => {
+          pm.test('a following get still shows PO-2026-1001', () => {
               pm.expect(getError).to.equal(null);
               pm.expect(getResponse.code).to.eql(200);
-              pm.expect(getResponse.text()).to.include('PO-SEED-1001');
+              pm.expect(getResponse.text()).to.include('PO-2026-1001');
           });
       });
 order: 11000

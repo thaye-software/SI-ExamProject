@@ -50,7 +50,7 @@ const orders: SeedOrder[] = [
         createdAt: minutesAgo(20),
         messages: [
             { role: 'COURIER', senderId: 1, text: 'Picked up your order, about 10 minutes away.', sentAt: minutesAgo(8) },
-            { role: 'CUSTOMER', senderId: 1, text: 'Great, the door code is 1234.', sentAt: minutesAgo(7) },
+            { role: 'CUSTOMER', senderId: 1, text: 'Great, the door code is 4821.', sentAt: minutesAgo(7) },
         ],
     },
     {

@@ -17,6 +17,7 @@ import {
 } from './generated/fooddelivery/v1/food_delivery.js';
 import { placeOrder } from './orders.js';
 import { requireAllowedOrigin } from './originCheck.js';
+import { withReflectionDependencies } from './reflection.js';
 
 const PORT = Number(process.env.GRPC_PORT) || 50051;
 
@@ -54,7 +55,7 @@ const protos = protoLoader.loadSync(
     ['fooddelivery/v1/food_delivery.proto', 'google/rpc/status.proto', 'google/rpc/error_details.proto'],
     { includeDirs: [path.join(import.meta.dirname, '..', 'proto')] },
 );
-new ReflectionService(protos).addToServer(server);
+new ReflectionService(withReflectionDependencies(protos)).addToServer(server);
 
 server.bindAsync(`0.0.0.0:${PORT}`, grpc.ServerCredentials.createInsecure(), (error, port) => {
     if (error) {

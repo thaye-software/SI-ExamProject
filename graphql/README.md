@@ -58,7 +58,7 @@ GraphiQL is turned off. Use Postman or curl:
 
 ```bash
 curl -s localhost:4000/graphql -H 'content-type: application/json' \
-  -d '{"query":"mutation { login(username: \"alice\", password: \"festival-alice\") }"}'
+  -d '{"query":"mutation { login(username: \"sofie.berg\", password: \"Festival-Sofie-2027\") }"}'
 curl -s localhost:4000/graphql -H 'content-type: application/json' -H 'authorization: Bearer <token>' \
   -d '{"query":"{ mySchedule { note performance { id startsAt artist { name } } } }"}'
 ```
@@ -100,13 +100,13 @@ The **3 Security** folder in the Postman collection tries each attack. Like the 
 | Stages 1, 2, 3 | Dock Stage and Warehouse Tent at festival 1, Clearing at festival 2 |
 | Artists 1-4 | The Low Tides, Neon Fjord, Kasper Moss, Birch & Ash |
 | Performances 1-6 | 1 and 2 overlap on 24 June; 5 and 6 are at Forest Beats |
-| Users | `alice` / `festival-alice` (performance 1 in the schedule), `bob` / `festival-bob` |
+| Users | `sofie.berg` / `Festival-Sofie-2027` (performance 1 in the schedule), `lars.holm` / `Festival-Lars-2027` |
 
 ## Postman
 
 The collection is in [postman/collections/Festival Planner GraphQL API](postman/collections/Festival%20Planner%20GraphQL%20API), in Postman's v3 format, with the `Festival Planner Local` environment in [postman/environments](postman/environments). Get it into the app by pushing it to a workspace, the same way as the gRPC collection (see [grpc/README.md](../grpc/README.md#test-it)).
 
-The collection sends the token saved by **Login as alice** as a bearer token on every request that doesn't set its own auth.
+The collection sends the token saved by **Login as sofie.berg** as a bearer token on every request that doesn't set its own auth.
 
 - **1 Positive** (7 requests) logs in, browses festivals and artists, adds performance 4 to the schedule, reads it and removes it again, so the collection can be rerun without reseeding.
 - **2 Negative** (12 requests) wrong credentials, missing and invalid tokens, unknown and malformed ids, a field that isn't in the schema, and overlapping performances. It never changes data.

@@ -92,8 +92,8 @@ scripts:
                   pm.expect(listResponse.code).to.eql(200);
                   const listed = xmlUnescape(listResponse.text());
                   pm.expect(listed.split(payload).length - 1).to.eql(1);
-                  pm.expect(listed.split('PO-SEED-1001').length - 1).to.eql(1);
-                  pm.expect(listed.split('PO-SEED-1002').length - 1).to.eql(1);
+                  pm.expect(listed.split('PO-2026-1001').length - 1).to.eql(1);
+                  pm.expect(listed.split('PO-2026-1002').length - 1).to.eql(1);
                   pm.expect(listed.split('<purchaseOrder>').length - 1).to.eql(3);
               });
               pm.sendRequest(soapRequest(

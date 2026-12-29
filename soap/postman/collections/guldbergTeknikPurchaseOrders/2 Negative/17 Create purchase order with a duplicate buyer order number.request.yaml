@@ -1,6 +1,6 @@
 $kind: http-request
 name: 'Create purchase order with a duplicate buyer order number'
-description: Twin of unit test "Create purchase order with a duplicate buyer order number". PO-SEED-1001 again. ValidationFault. A list still contains that number once.
+description: Twin of unit test "Create purchase order with a duplicate buyer order number". PO-2026-1001 again. ValidationFault. A list still contains that number once.
 method: POST
 url: '{{soapUrl}}'
 headers:
@@ -15,7 +15,7 @@ body:
     <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
       <soap:Body>
         <tns:CreatePurchaseOrderRequest>
-          <tns:buyerOrderNumber>PO-SEED-1001</tns:buyerOrderNumber>
+          <tns:buyerOrderNumber>PO-2026-1001</tns:buyerOrderNumber>
           <tns:shipToSite>AAR-01</tns:shipToSite>
           <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>
         </tns:CreatePurchaseOrderRequest>
@@ -55,11 +55,11 @@ scripts:
           'ListPurchaseOrders',
           '<tns:ListPurchaseOrdersRequest/>',
       ), (listError, listResponse) => {
-          pm.test('a list still contains PO-SEED-1001 once', () => {
+          pm.test('a list still contains PO-2026-1001 once', () => {
               pm.expect(listError).to.equal(null);
               pm.expect(listResponse.code).to.eql(200);
               const listed = listResponse.text();
-              pm.expect(listed.split('PO-SEED-1001').length - 1).to.eql(1);
+              pm.expect(listed.split('PO-2026-1001').length - 1).to.eql(1);
           });
       });
 order: 17000

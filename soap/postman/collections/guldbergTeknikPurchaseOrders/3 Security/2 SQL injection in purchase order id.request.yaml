@@ -1,6 +1,6 @@
 $kind: http-request
 name: 'SQL injection in purchase order id'
-description: Twin of unit test "SQL injection in purchase order id". Get whose id element is the sqlPurchaseOrderId payload from the folder script. node-soap converts that text to 1. HTTP 200. The body contains PO-SEED-1001 and no SQL error text. A following get still shows PO-SEED-1001.
+description: Twin of unit test "SQL injection in purchase order id". Get whose id element is the sqlPurchaseOrderId payload from the folder script. node-soap converts that text to 1. HTTP 200. The body contains PO-2026-1001 and no SQL error text. A following get still shows PO-2026-1001.
 method: POST
 url: '{{soapUrl}}'
 headers:
@@ -37,8 +37,8 @@ scripts:
           pm.response.to.have.status(200);
       });
       const body = pm.response.text();
-      pm.test('the body contains PO-SEED-1001', () => {
-          pm.expect(body).to.include('PO-SEED-1001');
+      pm.test('the body contains PO-2026-1001', () => {
+          pm.expect(body).to.include('PO-2026-1001');
       });
       pm.test('the body contains no SQL error text', () => {
           pm.expect(body).to.not.include('syntax error');
@@ -67,10 +67,10 @@ scripts:
           'GetPurchaseOrderById',
           '<tns:GetPurchaseOrderByIdRequest><tns:id>1</tns:id></tns:GetPurchaseOrderByIdRequest>',
       ), (getError, getResponse) => {
-          pm.test('a following get still shows PO-SEED-1001', () => {
+          pm.test('a following get still shows PO-2026-1001', () => {
               pm.expect(getError).to.equal(null);
               pm.expect(getResponse.code).to.eql(200);
-              pm.expect(getResponse.text()).to.include('PO-SEED-1001');
+              pm.expect(getResponse.text()).to.include('PO-2026-1001');
           });
       });
 order: 2000

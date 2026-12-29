@@ -55,8 +55,8 @@ async function main(): Promise<void> {
     // Test users for local development and the Postman collection.
     await db.user.createMany({
         data: [
-            { id: 1, username: 'alice', passwordHash: await hashPassword('festival-alice') },
-            { id: 2, username: 'bob', passwordHash: await hashPassword('festival-bob') },
+            { id: 1, username: 'sofie.berg', passwordHash: await hashPassword('Festival-Sofie-2027') },
+            { id: 2, username: 'lars.holm', passwordHash: await hashPassword('Festival-Lars-2027') },
         ],
     });
 
@@ -70,7 +70,7 @@ async function main(): Promise<void> {
     await db.$executeRaw`SELECT setval(pg_get_serial_sequence('performance', 'id'), (SELECT MAX(id) FROM performance))`;
     await db.$executeRaw`SELECT setval(pg_get_serial_sequence('"user"', 'id'), (SELECT MAX(id) FROM "user"))`;
 
-    console.log('Seeded 2 festivals, 3 stages, 4 artists, 6 performances, users alice and bob; performance 1 is in the schedule of alice');
+    console.log('Seeded 2 festivals, 3 stages, 4 artists, 6 performances, users sofie.berg and lars.holm; performance 1 is in the schedule of sofie.berg');
 }
 
 main()

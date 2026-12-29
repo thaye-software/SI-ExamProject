@@ -13,7 +13,7 @@
           "name": "1 Positive",
           "item": [
             {
-              "name": "1 Login as Alice",
+              "name": "1 Login as Mette Holm",
               "request": {
                 "method": "POST",
                 "header": [
@@ -24,7 +24,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"football-alice\"\n}"
+                  "raw": "{\n  \"username\": \"mette.holm\",\n  \"password\": \"Referee-Mette-2027\"\n}"
                 },
                 "url": "{{baseUrl}}/auth/tokens"
               },
@@ -125,7 +125,7 @@
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test('200 with private report page', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.page.totalItems).to.eql(1); pm.expect(json._embedded.matchReports[0].referee.displayName).to.eql('Alice Jensen'); });"
+                      "pm.test('200 with private report page', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.page.totalItems).to.eql(1); pm.expect(json._embedded.matchReports[0].referee.displayName).to.eql('Mette Holm'); });"
                     ]
                   }
                 }
@@ -256,7 +256,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"wrong-password\"\n}"
+                  "raw": "{\n  \"username\": \"mette.holm\",\n  \"password\": \"wrong-password\"\n}"
                 },
                 "url": "{{baseUrl}}/auth/tokens"
               },
@@ -569,7 +569,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"football-alice\"\n}"
+                  "raw": "{\n  \"username\": \"mette.holm\",\n  \"password\": \"Referee-Mette-2027\"\n}"
                 },
                 "url": "{{baseUrl}}/auth/tokens"
               },
@@ -587,7 +587,7 @@
             {
               "name": "2 Login with OAuth2",
               "request": {
-                "description": "Open the Authorization tab, press Get New Access Token, log in as alice / football-alice, press Use Token, then Send. Without a token the API answers 401 and the test is skipped, so the collection can still run unattended.",
+                "description": "Open the Authorization tab, press Get New Access Token, log in as mette.holm / Referee-Mette-2027, press Use Token, then Send. Without a token the API answers 401 and the test is skipped, so the collection can still run unattended.",
                 "auth": {
                   "type": "oauth2",
                   "oauth2": [
@@ -697,7 +697,7 @@
           "name": "1 Positive",
           "item": [
             {
-              "name": "Login as alice",
+              "name": "Login as sofie.berg",
               "description": "Returns a bearer token and saves it in the token collection variable. Only its SHA-256 hash is stored on the server.",
               "event": [
                 {
@@ -726,7 +726,7 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"alice\",\n    \"password\": \"festival-alice\"\n}"
+                    "variables": "{\n    \"username\": \"sofie.berg\",\n    \"password\": \"Festival-Sofie-2027\"\n}"
                   }
                 },
                 "auth": {
@@ -860,7 +860,7 @@
             },
             {
               "name": "Add performance to schedule",
-              "description": "Authenticated mutation. Adds performance 4, which overlaps nothing in the schedule of alice, with a note.",
+              "description": "Authenticated mutation. Adds performance 4, which overlaps nothing in the schedule of sofie.berg, with a note.",
               "event": [
                 {
                   "listen": "test",
@@ -892,7 +892,7 @@
                     "variables": "{\n    \"performanceId\": \"4\",\n    \"note\": \"Bring earplugs\"\n}"
                   }
                 },
-                "description": "Authenticated mutation. Adds performance 4, which overlaps nothing in the schedule of alice, with a note."
+                "description": "Authenticated mutation. Adds performance 4, which overlaps nothing in the schedule of sofie.berg, with a note."
               }
             },
             {
@@ -1000,7 +1000,7 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"alice\",\n    \"password\": \"wrong-password\"\n}"
+                    "variables": "{\n    \"username\": \"sofie.berg\",\n    \"password\": \"wrong-password\"\n}"
                   }
                 },
                 "auth": {
@@ -1040,7 +1040,7 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"mallory\",\n    \"password\": \"festival-alice\"\n}"
+                    "variables": "{\n    \"username\": \"mallory\",\n    \"password\": \"Festival-Sofie-2027\"\n}"
                   }
                 },
                 "auth": {
@@ -1077,7 +1077,7 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"   \",\n    \"password\": \"festival-alice\"\n}"
+                    "variables": "{\n    \"username\": \"   \",\n    \"password\": \"Festival-Sofie-2027\"\n}"
                   }
                 },
                 "auth": {
@@ -1280,7 +1280,7 @@
             },
             {
               "name": "Add overlapping performance",
-              "description": "Expects SCHEDULE_CONFLICT. Performance 2 (21:00-22:30) overlaps performance 1 (20:00-21:30), which is already in the schedule of alice.",
+              "description": "Expects SCHEDULE_CONFLICT. Performance 2 (21:00-22:30) overlaps performance 1 (20:00-21:30), which is already in the schedule of sofie.berg.",
               "event": [
                 {
                   "listen": "test",
@@ -1312,12 +1312,12 @@
                     "variables": "{\n    \"performanceId\": \"2\"\n}"
                   }
                 },
-                "description": "Expects SCHEDULE_CONFLICT. Performance 2 (21:00-22:30) overlaps performance 1 (20:00-21:30), which is already in the schedule of alice."
+                "description": "Expects SCHEDULE_CONFLICT. Performance 2 (21:00-22:30) overlaps performance 1 (20:00-21:30), which is already in the schedule of sofie.berg."
               }
             },
             {
               "name": "Add performance already in schedule",
-              "description": "Expects SCHEDULE_CONFLICT, since performance 1 is already in the schedule of alice and overlaps itself.",
+              "description": "Expects SCHEDULE_CONFLICT, since performance 1 is already in the schedule of sofie.berg and overlaps itself.",
               "event": [
                 {
                   "listen": "test",
@@ -1346,7 +1346,7 @@
                     "variables": "{\n    \"performanceId\": \"1\"\n}"
                   }
                 },
-                "description": "Expects SCHEDULE_CONFLICT, since performance 1 is already in the schedule of alice and overlaps itself."
+                "description": "Expects SCHEDULE_CONFLICT, since performance 1 is already in the schedule of sofie.berg and overlaps itself."
               }
             },
             {
@@ -1385,7 +1385,7 @@
             },
             {
               "name": "Remove performance not in schedule",
-              "description": "Expects NOT_FOUND, since performance 5 is not in the schedule of alice.",
+              "description": "Expects NOT_FOUND, since performance 5 is not in the schedule of sofie.berg.",
               "event": [
                 {
                   "listen": "test",
@@ -1414,7 +1414,7 @@
                     "variables": "{\n    \"performanceId\": \"5\"\n}"
                   }
                 },
-                "description": "Expects NOT_FOUND, since performance 5 is not in the schedule of alice."
+                "description": "Expects NOT_FOUND, since performance 5 is not in the schedule of sofie.berg."
               }
             }
           ],
@@ -1748,10 +1748,10 @@
               }
             }
           ],
-          "description": "Revokes the token saved by \"Login as alice\" and checks that it can no longer be used."
+          "description": "Revokes the token saved by \"Login as sofie.berg\" and checks that it can no longer be used."
         }
       ],
-      "description": "Positive and negative tests for the festival planner GraphQL API (graphql/ in this repository).\n\nStart Postgres, seed it and start the server first (see graphql/README.md).\n\nEvery request sends the bearer token saved by \"1 Positive / Login as alice\", unless it sets its own auth.\n\"1 Positive\" adds performance 4 to the schedule of alice and removes it again, so the collection can be\nrun again without reseeding. \"2 Negative\" and \"3 Security\" only use seed data and change nothing.\n\"4 Logout\" revokes the token and checks that it no longer works, so it runs last.\n\nErrors come back with HTTP 200 and a code in errors[0].extensions.code, so the tests check that code.",
+      "description": "Positive and negative tests for the festival planner GraphQL API (graphql/ in this repository).\n\nStart Postgres, seed it and start the server first (see graphql/README.md).\n\nEvery request sends the bearer token saved by \"1 Positive / Login as sofie.berg\", unless it sets its own auth.\n\"1 Positive\" adds performance 4 to the schedule of sofie.berg and removes it again, so the collection can be\nrun again without reseeding. \"2 Negative\" and \"3 Security\" only use seed data and change nothing.\n\"4 Logout\" revokes the token and checks that it no longer works, so it runs last.\n\nErrors come back with HTTP 200 and a code in errors[0].extensions.code, so the tests check that code.",
       "auth": {
         "type": "bearer",
         "bearer": [
@@ -1905,7 +1905,7 @@
             },
             {
               "name": "List purchase orders",
-              "description": "Twin of unit test \"List purchase orders\". Empty ListPurchaseOrdersRequest. PO-2026-1044 and PO-SEED-1001 are both present, once each.",
+              "description": "Twin of unit test \"List purchase orders\". Empty ListPurchaseOrdersRequest. PO-2026-1044 and PO-2026-1001 are both present, once each.",
               "event": [
                 {
                   "listen": "test",
@@ -1919,9 +1919,9 @@
                       "function count(text, value) {",
                       "    return text.split(value).length - 1;",
                       "}",
-                      "pm.test('PO-2026-1044 and PO-SEED-1001 are both present, once each', () => {",
+                      "pm.test('PO-2026-1044 and PO-2026-1001 are both present, once each', () => {",
                       "    pm.expect(count(body, 'PO-2026-1044')).to.eql(1);",
-                      "    pm.expect(count(body, 'PO-SEED-1001')).to.eql(1);",
+                      "    pm.expect(count(body, 'PO-2026-1001')).to.eql(1);",
                       "});"
                     ]
                   }
@@ -1949,7 +1949,7 @@
                     }
                   }
                 },
-                "description": "Twin of unit test \"List purchase orders\". Empty ListPurchaseOrdersRequest. PO-2026-1044 and PO-SEED-1001 are both present, once each."
+                "description": "Twin of unit test \"List purchase orders\". Empty ListPurchaseOrdersRequest. PO-2026-1044 and PO-2026-1001 are both present, once each."
               }
             },
             {
@@ -2749,7 +2749,7 @@
             },
             {
               "name": "Get seeded purchase order",
-              "description": "Twin of unit test \"Get seeded purchase order\". Id 1 is HTTP 200 and still PO-SEED-1001. The seed survived.",
+              "description": "Twin of unit test \"Get seeded purchase order\". Id 1 is HTTP 200 and still PO-2026-1001. The seed survived.",
               "event": [
                 {
                   "listen": "test",
@@ -2760,8 +2760,8 @@
                       "    pm.response.to.have.status(200);",
                       "});",
                       "const body = pm.response.text();",
-                      "pm.test('id 1 is still PO-SEED-1001', () => {",
-                      "    pm.expect(body).to.include('PO-SEED-1001');",
+                      "pm.test('id 1 is still PO-2026-1001', () => {",
+                      "    pm.expect(body).to.include('PO-2026-1001');",
                       "});"
                     ]
                   }
@@ -2789,7 +2789,7 @@
                     }
                   }
                 },
-                "description": "Twin of unit test \"Get seeded purchase order\". Id 1 is HTTP 200 and still PO-SEED-1001. The seed survived."
+                "description": "Twin of unit test \"Get seeded purchase order\". Id 1 is HTTP 200 and still PO-2026-1001. The seed survived."
               }
             }
           ],
@@ -3263,7 +3263,7 @@
             },
             {
               "name": "Update purchase order with a blank buyer order number",
-              "description": "Twin of unit test \"Update purchase order with a blank buyer order number\". Seed id 1, blank buyerOrderNumber. ValidationFault. A following get still shows PO-SEED-1001.",
+              "description": "Twin of unit test \"Update purchase order with a blank buyer order number\". Seed id 1, blank buyerOrderNumber. ValidationFault. A following get still shows PO-2026-1001.",
               "event": [
                 {
                   "listen": "test",
@@ -3300,10 +3300,10 @@
                       "    'GetPurchaseOrderById',",
                       "    '<tns:GetPurchaseOrderByIdRequest><tns:id>1</tns:id></tns:GetPurchaseOrderByIdRequest>',",
                       "), (getError, getResponse) => {",
-                      "    pm.test('a following get still shows PO-SEED-1001', () => {",
+                      "    pm.test('a following get still shows PO-2026-1001', () => {",
                       "        pm.expect(getError).to.equal(null);",
                       "        pm.expect(getResponse.code).to.eql(200);",
-                      "        pm.expect(getResponse.text()).to.include('PO-SEED-1001');",
+                      "        pm.expect(getResponse.text()).to.include('PO-2026-1001');",
                       "    });",
                       "});"
                     ]
@@ -3332,7 +3332,7 @@
                     }
                   }
                 },
-                "description": "Twin of unit test \"Update purchase order with a blank buyer order number\". Seed id 1, blank buyerOrderNumber. ValidationFault. A following get still shows PO-SEED-1001."
+                "description": "Twin of unit test \"Update purchase order with a blank buyer order number\". Seed id 1, blank buyerOrderNumber. ValidationFault. A following get still shows PO-2026-1001."
               }
             },
             {
@@ -3524,7 +3524,7 @@
             },
             {
               "name": "Get purchase order after a refused withdraw",
-              "description": "Twin of unit test \"Get purchase order after a refused withdraw\". Id 1 is still HTTP 200 and still PO-SEED-1001.",
+              "description": "Twin of unit test \"Get purchase order after a refused withdraw\". Id 1 is still HTTP 200 and still PO-2026-1001.",
               "event": [
                 {
                   "listen": "test",
@@ -3535,8 +3535,8 @@
                       "    pm.response.to.have.status(200);",
                       "});",
                       "const body = pm.response.text();",
-                      "pm.test('id 1 is still PO-SEED-1001', () => {",
-                      "    pm.expect(body).to.include('PO-SEED-1001');",
+                      "pm.test('id 1 is still PO-2026-1001', () => {",
+                      "    pm.expect(body).to.include('PO-2026-1001');",
                       "});"
                     ]
                   }
@@ -3564,12 +3564,12 @@
                     }
                   }
                 },
-                "description": "Twin of unit test \"Get purchase order after a refused withdraw\". Id 1 is still HTTP 200 and still PO-SEED-1001."
+                "description": "Twin of unit test \"Get purchase order after a refused withdraw\". Id 1 is still HTTP 200 and still PO-2026-1001."
               }
             },
             {
               "name": "Create purchase order with a duplicate buyer order number",
-              "description": "Twin of unit test \"Create purchase order with a duplicate buyer order number\". PO-SEED-1001 again. ValidationFault. A list still contains that number once.",
+              "description": "Twin of unit test \"Create purchase order with a duplicate buyer order number\". PO-2026-1001 again. ValidationFault. A list still contains that number once.",
               "event": [
                 {
                   "listen": "test",
@@ -3606,11 +3606,11 @@
                       "    'ListPurchaseOrders',",
                       "    '<tns:ListPurchaseOrdersRequest/>',",
                       "), (listError, listResponse) => {",
-                      "    pm.test('a list still contains PO-SEED-1001 once', () => {",
+                      "    pm.test('a list still contains PO-2026-1001 once', () => {",
                       "        pm.expect(listError).to.equal(null);",
                       "        pm.expect(listResponse.code).to.eql(200);",
                       "        const listed = listResponse.text();",
-                      "        pm.expect(listed.split('PO-SEED-1001').length - 1).to.eql(1);",
+                      "        pm.expect(listed.split('PO-2026-1001').length - 1).to.eql(1);",
                       "    });",
                       "});"
                     ]
@@ -3632,14 +3632,14 @@
                 "url": "{{soapUrl}}",
                 "body": {
                   "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-SEED-1001</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-2026-1001</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
                   "options": {
                     "raw": {
                       "language": "xml"
                     }
                   }
                 },
-                "description": "Twin of unit test \"Create purchase order with a duplicate buyer order number\". PO-SEED-1001 again. ValidationFault. A list still contains that number once."
+                "description": "Twin of unit test \"Create purchase order with a duplicate buyer order number\". PO-2026-1001 again. ValidationFault. A list still contains that number once."
               }
             },
             {
@@ -4604,8 +4604,8 @@
                       "            pm.expect(listResponse.code).to.eql(200);",
                       "            const listed = xmlUnescape(listResponse.text());",
                       "            pm.expect(listed.split(payload).length - 1).to.eql(1);",
-                      "            pm.expect(listed.split('PO-SEED-1001').length - 1).to.eql(1);",
-                      "            pm.expect(listed.split('PO-SEED-1002').length - 1).to.eql(1);",
+                      "            pm.expect(listed.split('PO-2026-1001').length - 1).to.eql(1);",
+                      "            pm.expect(listed.split('PO-2026-1002').length - 1).to.eql(1);",
                       "            pm.expect(listed.split('<purchaseOrder>').length - 1).to.eql(3);",
                       "        });",
                       "        pm.sendRequest(soapRequest(",
@@ -4652,7 +4652,7 @@
             },
             {
               "name": "SQL injection in purchase order id",
-              "description": "Twin of unit test \"SQL injection in purchase order id\". Get whose id element is the sqlPurchaseOrderId payload from the folder script. node-soap converts that text to 1. HTTP 200. The body contains PO-SEED-1001 and no SQL error text. A following get still shows PO-SEED-1001.",
+              "description": "Twin of unit test \"SQL injection in purchase order id\". Get whose id element is the sqlPurchaseOrderId payload from the folder script. node-soap converts that text to 1. HTTP 200. The body contains PO-2026-1001 and no SQL error text. A following get still shows PO-2026-1001.",
               "event": [
                 {
                   "listen": "prerequest",
@@ -4678,8 +4678,8 @@
                       "    pm.response.to.have.status(200);",
                       "});",
                       "const body = pm.response.text();",
-                      "pm.test('the body contains PO-SEED-1001', () => {",
-                      "    pm.expect(body).to.include('PO-SEED-1001');",
+                      "pm.test('the body contains PO-2026-1001', () => {",
+                      "    pm.expect(body).to.include('PO-2026-1001');",
                       "});",
                       "pm.test('the body contains no SQL error text', () => {",
                       "    pm.expect(body).to.not.include('syntax error');",
@@ -4708,10 +4708,10 @@
                       "    'GetPurchaseOrderById',",
                       "    '<tns:GetPurchaseOrderByIdRequest><tns:id>1</tns:id></tns:GetPurchaseOrderByIdRequest>',",
                       "), (getError, getResponse) => {",
-                      "    pm.test('a following get still shows PO-SEED-1001', () => {",
+                      "    pm.test('a following get still shows PO-2026-1001', () => {",
                       "        pm.expect(getError).to.equal(null);",
                       "        pm.expect(getResponse.code).to.eql(200);",
-                      "        pm.expect(getResponse.text()).to.include('PO-SEED-1001');",
+                      "        pm.expect(getResponse.text()).to.include('PO-2026-1001');",
                       "    });",
                       "});"
                     ]
@@ -4740,7 +4740,7 @@
                     }
                   }
                 },
-                "description": "Twin of unit test \"SQL injection in purchase order id\". Get whose id element is the sqlPurchaseOrderId payload from the folder script. node-soap converts that text to 1. HTTP 200. The body contains PO-SEED-1001 and no SQL error text. A following get still shows PO-SEED-1001."
+                "description": "Twin of unit test \"SQL injection in purchase order id\". Get whose id element is the sqlPurchaseOrderId payload from the folder script. node-soap converts that text to 1. HTTP 200. The body contains PO-2026-1001 and no SQL error text. A following get still shows PO-2026-1001."
               }
             },
             {
@@ -6725,7 +6725,7 @@
     },
     {
       "key": "ns",
-      "value": "http://guldbergteknik.example/purchase-order/v1"
+      "value": "http://guldbergteknik.dk/purchase-order/v1"
     },
     {
       "key": "missingId",

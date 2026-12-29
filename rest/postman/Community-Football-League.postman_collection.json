@@ -10,11 +10,11 @@
       "name": "1 Positive",
       "item": [
         {
-          "name": "1 Login as Alice",
+          "name": "1 Login as Mette Holm",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"football-alice\"\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"mette.holm\",\n  \"password\": \"Referee-Mette-2027\"\n}" },
             "url": "{{baseUrl}}/auth/tokens"
           },
           "event": [{ "listen": "test", "script": { "exec": [
@@ -58,7 +58,7 @@
             "url": "{{baseUrl}}/match-reports?q=counterattack&page=1&size=1&status=draft"
           },
           "event": [{ "listen": "test", "script": { "exec": [
-            "pm.test('200 with private report page', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.page.totalItems).to.eql(1); pm.expect(json._embedded.matchReports[0].referee.displayName).to.eql('Alice Jensen'); });"
+            "pm.test('200 with private report page', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.page.totalItems).to.eql(1); pm.expect(json._embedded.matchReports[0].referee.displayName).to.eql('Mette Holm'); });"
           ] } }]
         },
         {
@@ -123,7 +123,7 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"wrong-password\"\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"mette.holm\",\n  \"password\": \"wrong-password\"\n}" },
             "url": "{{baseUrl}}/auth/tokens"
           },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('401 without user enumeration', function () { pm.response.to.have.status(401); pm.expect(pm.response.json().detail).to.eql('Wrong username or password'); });"] } }]
@@ -282,7 +282,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"football-alice\"\n}"
+              "raw": "{\n  \"username\": \"mette.holm\",\n  \"password\": \"Referee-Mette-2027\"\n}"
             },
             "url": "{{baseUrl}}/auth/tokens"
           },
@@ -300,7 +300,7 @@
         {
           "name": "2 Login with OAuth2",
           "request": {
-            "description": "Open the Authorization tab, press Get New Access Token, log in as alice / football-alice, press Use Token, then Send. Without a token the API answers 401 and the test is skipped, so the collection can still run unattended.",
+            "description": "Open the Authorization tab, press Get New Access Token, log in as mette.holm / Referee-Mette-2027, press Use Token, then Send. Without a token the API answers 401 and the test is skipped, so the collection can still run unattended.",
             "auth": {
               "type": "oauth2",
               "oauth2": [

@@ -6,7 +6,7 @@ values:
     type: default
     description: SOAP endpoint of the server started with npm start
   - key: ns
-    value: 'http://guldbergteknik.example/purchase-order/v1'
+    value: 'http://guldbergteknik.dk/purchase-order/v1'
     enabled: true
     type: default
     description: Target namespace of PurchaseOrderService

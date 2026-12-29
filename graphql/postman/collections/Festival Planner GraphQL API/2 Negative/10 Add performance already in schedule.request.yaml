@@ -1,6 +1,6 @@
 $kind: graphql-request
 name: 'Add performance already in schedule'
-description: 'Expects SCHEDULE_CONFLICT, since performance 1 is already in the schedule of alice and overlaps itself.'
+description: 'Expects SCHEDULE_CONFLICT, since performance 1 is already in the schedule of sofie.berg and overlaps itself.'
 url: '{{graphqlUrl}}'
 query: |-
   mutation Add($performanceId: ID!) {
