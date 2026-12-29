@@ -1,5 +1,5 @@
 $kind: http-request
-name: '19_GET_without_wsdl'
+name: '13_GET_without_wsdl'
 description: Twin of unit test "GET without wsdl". GET /soap without ?wsdl. HTTP 404.
 method: GET
 url: '{{soapUrl}}'
@@ -13,4 +13,4 @@ scripts:
       pm.test('the body tells the caller to use ?wsdl', () => {
           pm.expect(pm.response.text()).to.include('?wsdl');
       });
-order: 19000
+order: 13000

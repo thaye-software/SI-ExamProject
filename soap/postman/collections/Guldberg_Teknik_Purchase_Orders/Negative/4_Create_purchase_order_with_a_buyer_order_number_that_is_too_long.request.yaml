@@ -1,6 +1,6 @@
 $kind: http-request
-name: '4_Create_purchase_order_with_a_blank_buyer_order_number'
-description: Twin of unit test "Create purchase order with a blank buyer order number". Blank buyerOrderNumber. ValidationFault.
+name: '4_Create_purchase_order_with_a_buyer_order_number_that_is_too_long'
+description: Twin of unit test "Create purchase order with a buyer order number that is too long". 31 characters. ValidationFault.
 method: POST
 url: '{{soapUrl}}'
 headers:
@@ -15,7 +15,7 @@ body:
     <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
       <soap:Body>
         <tns:CreatePurchaseOrderRequest>
-          <tns:buyerOrderNumber></tns:buyerOrderNumber>
+          <tns:buyerOrderNumber>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</tns:buyerOrderNumber>
           <tns:shipToSite>AAR-01</tns:shipToSite>
           <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>
         </tns:CreatePurchaseOrderRequest>

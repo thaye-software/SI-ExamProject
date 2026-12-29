@@ -1,5 +1,5 @@
 $kind: http-request
-name: '9_Delete_purchase_order_that_still_has_lines'
+name: '6_Delete_purchase_order_that_still_has_lines'
 description: Twin of unit test "Delete purchase order that still has lines". Seed id 1. HTTP 400, tns:ConflictFault. The message names id 1 and one line.
 method: POST
 url: '{{soapUrl}}'
@@ -34,4 +34,4 @@ scripts:
       pm.test('the message names id 1 and one line', () => {
           pm.expect(body).to.include('Purchase order 1 is referenced by 1 line(s)');
       });
-order: 9000
+order: 6000

@@ -1,0 +1,30 @@
+$kind: http-request
+name: '11_Malformed_XML'
+description: POST a body that is not XML. HTTP 400, soap:Sender.
+method: POST
+url: '{{soapUrl}}'
+headers:
+  - key: Content-Type
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/ListPurchaseOrders"'
+  - key: Accept
+    value: application/soap+xml
+body:
+  type: xml
+  content: |-
+    this is not xml
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 400', () => {
+          pm.response.to.have.status(400);
+      });
+      const body = pm.response.text();
+      pm.test('soap:Sender fault', () => {
+          pm.expect(body).to.include('<soap:Fault>');
+          pm.expect(body).to.include('soap:Sender');
+      });
+      pm.test('reason names the problem', () => {
+          pm.expect(body).to.include('not well-formed XML');
+      });
+order: 11000

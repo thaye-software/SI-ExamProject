@@ -1,5 +1,5 @@
 $kind: http-request
-name: '12_Create_line_for_a_purchase_order_that_does_not_exist'
+name: '9_Create_line_for_a_purchase_order_that_does_not_exist'
 description: Twin of unit test "Create line for a purchase order that does not exist". purchaseOrderId missingId. ValidationFault. The message says the purchase order does not exist. The body does not contain tns:NotFoundFault.
 method: POST
 url: '{{soapUrl}}'
@@ -39,4 +39,4 @@ scripts:
       pm.test('the body does not contain tns:NotFoundFault', () => {
           pm.expect(body).to.not.include('tns:NotFoundFault');
       });
-order: 12000
+order: 9000

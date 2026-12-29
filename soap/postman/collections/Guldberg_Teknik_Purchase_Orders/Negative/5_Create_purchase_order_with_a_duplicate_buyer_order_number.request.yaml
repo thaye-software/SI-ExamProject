@@ -1,5 +1,5 @@
 $kind: http-request
-name: '6_Create_purchase_order_with_a_duplicate_buyer_order_number'
+name: '5_Create_purchase_order_with_a_duplicate_buyer_order_number'
 description: Twin of unit test "Create purchase order with a duplicate buyer order number". PO-2026-1001 again. ValidationFault. A list still contains that number once.
 method: POST
 url: '{{soapUrl}}'
@@ -62,4 +62,4 @@ scripts:
               pm.expect(listed.split('PO-2026-1001').length - 1).to.eql(1);
           });
       });
-order: 6000
+order: 5000

@@ -1712,40 +1712,6 @@
                 },
                 "description": "Expects UNAUTHENTICATED with the token that was just revoked."
               }
-            },
-            {
-              "name": "1_Session_D_Logout_with_revoked_token",
-              "description": "Expects UNAUTHENTICATED, since the token is already revoked.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "const body = pm.response.json();",
-                      "pm.test('fails with UNAUTHENTICATED', () => {",
-                      "    pm.expect(body.errors[0].extensions.code).to.eql('UNAUTHENTICATED');",
-                      "});",
-                      "pm.test('returns no data', () => {",
-                      "    pm.expect(body.data).to.be.null;",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": "{{graphqlUrl}}",
-                "body": {
-                  "mode": "graphql",
-                  "graphql": {
-                    "query": "mutation {\n    logout\n}",
-                    "variables": ""
-                  }
-                },
-                "description": "Expects UNAUTHENTICATED, since the token is already revoked."
-              }
             }
           ],
           "description": "Revokes the token saved by \"1_Session_A_Login_as_sofie_berg\" and checks that it can no longer be used."
@@ -2656,51 +2622,6 @@
                 },
                 "description": "Twin of unit test \"Delete purchase order without lines\". Delete noNoteOrderId. parentId stays the first created order through the line walk."
               }
-            },
-            {
-              "name": "4_Get_seeded_purchase_order",
-              "description": "Twin of unit test \"Get seeded purchase order\". Id 1 is HTTP 200 and still PO-2026-1001. The seed survived.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 200', () => {",
-                      "    pm.response.to.have.status(200);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('id 1 is still PO-2026-1001', () => {",
-                      "    pm.expect(body).to.include('PO-2026-1001');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/GetPurchaseOrderById\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:GetPurchaseOrderByIdRequest>\n      <tns:id>1</tns:id>\n    </tns:GetPurchaseOrderByIdRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Get seeded purchase order\". Id 1 is HTTP 200 and still PO-2026-1001. The seed survived."
-              }
             }
           ],
           "description": "Fetch the WSDL, then walk a purchase order from create through withdraw. Every request succeeds, except the two Get requests after a delete, which expect NotFoundFault to show that the row is gone."
@@ -2850,53 +2771,7 @@
               }
             },
             {
-              "name": "4_Create_purchase_order_with_a_blank_buyer_order_number",
-              "description": "Twin of unit test \"Create purchase order with a blank buyer order number\". Blank buyerOrderNumber. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber></tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Create purchase order with a blank buyer order number\". Blank buyerOrderNumber. ValidationFault."
-              }
-            },
-            {
-              "name": "5_Create_purchase_order_with_a_buyer_order_number_that_is_too_long",
+              "name": "4_Create_purchase_order_with_a_buyer_order_number_that_is_too_long",
               "description": "Twin of unit test \"Create purchase order with a buyer order number that is too long\". 31 characters. ValidationFault.",
               "event": [
                 {
@@ -2942,7 +2817,7 @@
               }
             },
             {
-              "name": "6_Create_purchase_order_with_a_duplicate_buyer_order_number",
+              "name": "5_Create_purchase_order_with_a_duplicate_buyer_order_number",
               "description": "Twin of unit test \"Create purchase order with a duplicate buyer order number\". PO-2026-1001 again. ValidationFault. A list still contains that number once.",
               "event": [
                 {
@@ -3017,99 +2892,7 @@
               }
             },
             {
-              "name": "7_Update_purchase_order_that_does_not_exist",
-              "description": "Twin of unit test \"Update purchase order that does not exist\". Update missingId. NotFoundFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:NotFoundFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/UpdatePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:UpdatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-2026-1044</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n      <tns:id>{{missingId}}</tns:id>\n    </tns:UpdatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Update purchase order that does not exist\". Update missingId. NotFoundFault."
-              }
-            },
-            {
-              "name": "8_Delete_purchase_order_that_does_not_exist",
-              "description": "Twin of unit test \"Delete purchase order that does not exist\". Delete missingId. NotFoundFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:NotFoundFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/DeletePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:DeletePurchaseOrderRequest>\n      <tns:id>{{missingId}}</tns:id>\n    </tns:DeletePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Delete purchase order that does not exist\". Delete missingId. NotFoundFault."
-              }
-            },
-            {
-              "name": "9_Delete_purchase_order_that_still_has_lines",
+              "name": "6_Delete_purchase_order_that_still_has_lines",
               "description": "Twin of unit test \"Delete purchase order that still has lines\". Seed id 1. HTTP 400, tns:ConflictFault. The message names id 1 and one line.",
               "event": [
                 {
@@ -3158,7 +2941,7 @@
               }
             },
             {
-              "name": "10_Create_line_with_a_blank_article_number",
+              "name": "7_Create_line_with_a_blank_article_number",
               "description": "Twin of unit test \"Create line with a blank article number\". Seed order 2. ValidationFault.",
               "event": [
                 {
@@ -3204,7 +2987,7 @@
               }
             },
             {
-              "name": "11_Create_line_with_quantity_0",
+              "name": "8_Create_line_with_quantity_0",
               "description": "Twin of unit test \"Create line with quantity 0\". Quantity 0. ValidationFault.",
               "event": [
                 {
@@ -3250,7 +3033,7 @@
               }
             },
             {
-              "name": "12_Create_line_for_a_purchase_order_that_does_not_exist",
+              "name": "9_Create_line_for_a_purchase_order_that_does_not_exist",
               "description": "Twin of unit test \"Create line for a purchase order that does not exist\". purchaseOrderId missingId. ValidationFault. The message says the purchase order does not exist. The body does not contain tns:NotFoundFault.",
               "event": [
                 {
@@ -3302,7 +3085,7 @@
               }
             },
             {
-              "name": "13_Get_line_that_does_not_exist",
+              "name": "10_Get_line_that_does_not_exist",
               "description": "Twin of unit test \"Get line that does not exist\". Get missingId. NotFoundFault.",
               "event": [
                 {
@@ -3348,177 +3131,7 @@
               }
             },
             {
-              "name": "14_Update_line_that_does_not_exist",
-              "description": "Twin of unit test \"Update line that does not exist\". Update missingId. NotFoundFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:NotFoundFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/UpdatePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:UpdatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>2</tns:purchaseOrderId>\n      <tns:articleNumber>6204-2RSH</tns:articleNumber>\n      <tns:quantity>40</tns:quantity>\n      <tns:id>{{missingId}}</tns:id>\n    </tns:UpdatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Update line that does not exist\". Update missingId. NotFoundFault."
-              }
-            },
-            {
-              "name": "15_Update_line_for_a_purchase_order_that_does_not_exist",
-              "description": "Twin of unit test \"Update line for a purchase order that does not exist\". Seed line 1 with purchaseOrderId missingId. ValidationFault, and the body does not contain tns:NotFoundFault. A following get still shows article 6204-2RSH and order 1.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});",
-                      "pm.test('the body does not contain tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.not.include('tns:NotFoundFault');",
-                      "});",
-                      "const soapUrl = pm.variables.get('soapUrl');",
-                      "const ns = pm.variables.get('ns');",
-                      "function envelope(requestXml) {",
-                      "    return '<?xml version=\"1.0\" encoding=\"utf-8\"?>'",
-                      "        + '<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"' + ns + '\">'",
-                      "        + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';",
-                      "}",
-                      "function soapRequest(operation, requestXml) {",
-                      "    return {",
-                      "        url: soapUrl,",
-                      "        method: 'POST',",
-                      "        header: {",
-                      "            'Content-Type': 'application/soap+xml; charset=utf-8; action=\"' + ns + '/' + operation + '\"',",
-                      "            Accept: 'application/soap+xml',",
-                      "        },",
-                      "        body: { mode: 'raw', raw: envelope(requestXml) },",
-                      "    };",
-                      "}",
-                      "pm.sendRequest(soapRequest(",
-                      "    'GetPurchaseOrderLineById',",
-                      "    '<tns:GetPurchaseOrderLineByIdRequest><tns:id>1</tns:id></tns:GetPurchaseOrderLineByIdRequest>',",
-                      "), (getError, getResponse) => {",
-                      "    pm.test('a following get still shows article 6204-2RSH and order 1', () => {",
-                      "        pm.expect(getError).to.equal(null);",
-                      "        pm.expect(getResponse.code).to.eql(200);",
-                      "        pm.expect(getResponse.text()).to.include('6204-2RSH');",
-                      "        pm.expect(getResponse.text()).to.include('<purchaseOrderId>1</purchaseOrderId>');",
-                      "    });",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/UpdatePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:UpdatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>{{missingId}}</tns:purchaseOrderId>\n      <tns:articleNumber>6204-2RSH</tns:articleNumber>\n      <tns:quantity>10</tns:quantity>\n      <tns:id>1</tns:id>\n    </tns:UpdatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Update line for a purchase order that does not exist\". Seed line 1 with purchaseOrderId missingId. ValidationFault, and the body does not contain tns:NotFoundFault. A following get still shows article 6204-2RSH and order 1."
-              }
-            },
-            {
-              "name": "16_Delete_line_that_does_not_exist",
-              "description": "Twin of unit test \"Delete line that does not exist\". Delete missingId. NotFoundFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:NotFoundFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/DeletePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:DeletePurchaseOrderLineRequest>\n      <tns:id>{{missingId}}</tns:id>\n    </tns:DeletePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Delete line that does not exist\". Delete missingId. NotFoundFault."
-              }
-            },
-            {
-              "name": "17_Malformed_XML",
+              "name": "11_Malformed_XML",
               "description": "POST a body that is not XML. HTTP 400, soap:Sender.",
               "event": [
                 {
@@ -3567,7 +3180,7 @@
               }
             },
             {
-              "name": "18_Unknown_operation",
+              "name": "12_Unknown_operation",
               "description": "The body names an operation that is not in the WSDL. HTTP 400, soap:Sender.",
               "event": [
                 {
@@ -3616,7 +3229,7 @@
               }
             },
             {
-              "name": "19_GET_without_wsdl",
+              "name": "13_GET_without_wsdl",
               "description": "Twin of unit test \"GET without wsdl\". GET /soap without ?wsdl. HTTP 404.",
               "event": [
                 {

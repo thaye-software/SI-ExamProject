@@ -1,17 +1,22 @@
 $kind: http-request
-name: '17_Malformed_XML'
-description: POST a body that is not XML. HTTP 400, soap:Sender.
+name: '12_Unknown_operation'
+description: The body names an operation that is not in the WSDL. HTTP 400, soap:Sender.
 method: POST
 url: '{{soapUrl}}'
 headers:
   - key: Content-Type
-    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/ListPurchaseOrders"'
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/NotAnOperation"'
   - key: Accept
     value: application/soap+xml
 body:
   type: xml
   content: |-
-    this is not xml
+    <?xml version="1.0" encoding="utf-8"?>
+    <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
+      <soap:Body>
+        <tns:NotAnOperationRequest/>
+      </soap:Body>
+    </soap:Envelope>
 scripts:
   - type: afterResponse
     language: text/javascript
@@ -25,6 +30,6 @@ scripts:
           pm.expect(body).to.include('soap:Sender');
       });
       pm.test('reason names the problem', () => {
-          pm.expect(body).to.include('not well-formed XML');
+          pm.expect(body).to.include('does not contain an operation from the WSDL');
       });
-order: 17000
+order: 12000

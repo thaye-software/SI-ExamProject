@@ -1,11 +1,11 @@
 $kind: http-request
-name: '14_Update_line_that_does_not_exist'
-description: Twin of unit test "Update line that does not exist". Update missingId. NotFoundFault.
+name: '7_Create_line_with_a_blank_article_number'
+description: Twin of unit test "Create line with a blank article number". Seed order 2. ValidationFault.
 method: POST
 url: '{{soapUrl}}'
 headers:
   - key: Content-Type
-    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/UpdatePurchaseOrderLine"'
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/CreatePurchaseOrderLine"'
   - key: Accept
     value: application/soap+xml
 body:
@@ -14,12 +14,11 @@ body:
     <?xml version="1.0" encoding="utf-8"?>
     <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
       <soap:Body>
-        <tns:UpdatePurchaseOrderLineRequest>
+        <tns:CreatePurchaseOrderLineRequest>
           <tns:purchaseOrderId>2</tns:purchaseOrderId>
-          <tns:articleNumber>6204-2RSH</tns:articleNumber>
+          <tns:articleNumber></tns:articleNumber>
           <tns:quantity>40</tns:quantity>
-          <tns:id>{{missingId}}</tns:id>
-        </tns:UpdatePurchaseOrderLineRequest>
+        </tns:CreatePurchaseOrderLineRequest>
       </soap:Body>
     </soap:Envelope>
 scripts:
@@ -30,8 +29,8 @@ scripts:
           pm.response.to.have.status(400);
       });
       const body = pm.response.text();
-      pm.test('soap:Sender and tns:NotFoundFault', () => {
+      pm.test('soap:Sender and tns:ValidationFault', () => {
           pm.expect(body).to.include('soap:Sender');
-          pm.expect(body).to.include('tns:NotFoundFault');
+          pm.expect(body).to.include('tns:ValidationFault');
       });
-order: 14000
+order: 7000

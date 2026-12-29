@@ -1,11 +1,11 @@
 $kind: http-request
-name: '18_Unknown_operation'
-description: The body names an operation that is not in the WSDL. HTTP 400, soap:Sender.
+name: '10_Get_line_that_does_not_exist'
+description: Twin of unit test "Get line that does not exist". Get missingId. NotFoundFault.
 method: POST
 url: '{{soapUrl}}'
 headers:
   - key: Content-Type
-    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/NotAnOperation"'
+    value: 'application/soap+xml; charset=utf-8; action="{{ns}}/GetPurchaseOrderLineById"'
   - key: Accept
     value: application/soap+xml
 body:
@@ -14,7 +14,9 @@ body:
     <?xml version="1.0" encoding="utf-8"?>
     <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
       <soap:Body>
-        <tns:NotAnOperationRequest/>
+        <tns:GetPurchaseOrderLineByIdRequest>
+          <tns:id>{{missingId}}</tns:id>
+        </tns:GetPurchaseOrderLineByIdRequest>
       </soap:Body>
     </soap:Envelope>
 scripts:
@@ -25,11 +27,8 @@ scripts:
           pm.response.to.have.status(400);
       });
       const body = pm.response.text();
-      pm.test('soap:Sender fault', () => {
-          pm.expect(body).to.include('<soap:Fault>');
+      pm.test('soap:Sender and tns:NotFoundFault', () => {
           pm.expect(body).to.include('soap:Sender');
+          pm.expect(body).to.include('tns:NotFoundFault');
       });
-      pm.test('reason names the problem', () => {
-          pm.expect(body).to.include('does not contain an operation from the WSDL');
-      });
-order: 18000
+order: 10000

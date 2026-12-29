@@ -1,5 +1,5 @@
 $kind: http-request
-name: '11_Create_line_with_quantity_0'
+name: '8_Create_line_with_quantity_0'
 description: Twin of unit test "Create line with quantity 0". Quantity 0. ValidationFault.
 method: POST
 url: '{{soapUrl}}'
@@ -33,4 +33,4 @@ scripts:
           pm.expect(body).to.include('soap:Sender');
           pm.expect(body).to.include('tns:ValidationFault');
       });
-order: 11000
+order: 8000

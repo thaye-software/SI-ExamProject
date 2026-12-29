@@ -111,7 +111,7 @@ The collection sends the token saved by **1_Session_A_Login_as_sofie_berg** as a
 - **Positive** (7 requests) logs in, browses festivals and artists, adds performance 4 to the schedule, reads it and removes it again, so the collection can be rerun without reseeding.
 - **Negative** (12 requests) wrong credentials, missing and invalid tokens, unknown and malformed ids, a field that isn't in the schema, and overlapping performances. It never changes data.
 - **Security** (5 requests) SQL injection, XSS and CSRF; see [Security](#security).
-- **Logout** (3 requests) logs out, then checks that the revoked token is refused.
+- **Logout** (2 requests) logs out, then checks that the revoked token is refused.
 
 To run this collection from the CLI, without pushing it to a workspace, install the CLI once, start the API, then:
 
