@@ -1,0 +1,8 @@
+$kind: websocket-message
+name: '1 placeOrder'
+contentType: json
+content: |-
+  {
+    "type": "placeOrder"
+  }
+order: 1000

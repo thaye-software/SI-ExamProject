@@ -1,0 +1,12 @@
+$kind: websocket-message
+name: '1 placeOrder'
+contentType: json
+content: |-
+  {
+    "type": "placeOrder",
+    "requestId": "s6",
+    "customerId": 2,
+    "items": ["Salmon nigiri"],
+    "deliveryAddress": "{{imgOnerrorJson}}"
+  }
+order: 1000

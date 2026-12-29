@@ -74,19 +74,21 @@ On bash, use `cp .env.example .env` instead of `copy`.
 
 ## Postman
 
-The collection is in [postman/collections/Food Delivery WebSockets API](postman/collections/Food%20Delivery%20WebSockets%20API), with the `Food Delivery WebSockets Local` environment in [postman/environments](postman/environments). Open the collection in the Postman app. A WebSocket collection cannot be exported from Postman, and the Postman CLI cannot drive WebSocket requests, so [postman/screenshots.pdf](postman/screenshots.pdf) is the exported suite.
+The collection is in [postman/collections/Food Delivery WebSockets API](postman/collections/Food%20Delivery%20WebSockets%20API), with the `Food Delivery WebSockets Local` environment in [postman/environments](postman/environments). Open the collection in the Postman app and select the environment.
 
-- **1 Positive:** Place order saves `orderId` and `courierId`. Then Customer chat and Courier chat join that order. The collection can run again without reseeding.
-- **2 Negative:** 14 requests. Chat tests use seed order 1 (customer 1, courier 1).
-- **3 Security:** SQL injection, XSS and CSRF. Attack strings are base64-encoded in the folder script, because Postman's cloud firewall refuses them in plain text.
+Postman runs no scripts on WebSocket requests, so they have no automated tests. For each request: **Connect**, send the saved messages in numbered order, and compare the replies with the expected result in the request's description. The four HTTP requests do have tests.
+
+- **1 Positive:** Place order, then Customer chat and Courier chat on seed order 3. To chat about the order you just placed, enter its `id` and `courierId` in the collection variables `orderId` and `courierId`.
+- **2 Negative:** 15 requests. Chat tests use seed order 1 (customer 1, courier 1).
+- **3 Security:** SQL injection, XSS and CSRF. Send *Prepare attack strings* first: it decodes the attack strings, which are base64-encoded because Postman's cloud firewall refuses them in plain text.
+- **4 Protocol:** what WebSockets do differently from gRPC and SSE: orders and chat on one socket, a socket that survives an error, one join per socket, and a binary frame that closes the socket with code 1003.
+
+[postman/screenshots.pdf](postman/screenshots.pdf) is a recorded run from 2026-12-25. It does not include *Join without fields* or the *4 Protocol* folder, and its *Place order with blank item* message has since changed. The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching gRPC and SSE tests.
 
 ### How to demo Chat
 
-1. Run **Place order**.
-2. Open **Customer chat** and **Courier chat** as two connections.
-3. Send from one. The `chatMessage` frame appears on both sockets.
-
-A single Postman request owns one socket, so the automated request asserts the sender's own echo. The oral demo keeps both sockets open.
+1. Connect **Customer chat** and **Courier chat** in two tabs, and send `1 joinChat` in each.
+2. Send `2 chatMessage` from one. The `chatMessage` frame appears on both sockets.
 
 ## Test data
 

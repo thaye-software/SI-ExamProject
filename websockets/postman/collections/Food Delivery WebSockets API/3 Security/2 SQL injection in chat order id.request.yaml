@@ -1,25 +1,6 @@
 $kind: websocket-request
 name: 'SQL injection in chat order id'
-description: 'Expects INVALID_REQUEST. orderId is the text 1 OR 1=1 (sqlOrderId in the folder script). orderId must be a positive integer, so the SQL never reaches a query. Seed order 1 is unchanged.'
+description: 'Expects error INVALID_REQUEST. orderId is an always-true SQL condition; it must be a positive integer, so it never reaches a query.'
 url: '{{websocketsUrl}}'
-messages:
-  - name: joinChat
-    type: json
-    payload: |-
-      {
-        "type": "joinChat",
-        "orderId": "{{sqlOrderId}}",
-        "role": "customer",
-        "participantId": 1
-      }
-scripts:
-  - type: afterResponse
-    language: text/javascript
-    code: |-
-      const frames = (pm.response && pm.response.messages ? pm.response.messages.all() : []).map((entry) => typeof entry.data === 'string' ? JSON.parse(entry.data) : entry.data);
-      const reply = frames[0] || {};
-      pm.test('type is error and code is INVALID_REQUEST', () => {
-          pm.expect(reply.type).to.eql('error');
-          pm.expect(reply.code).to.eql('INVALID_REQUEST');
-      });
+messages: './.resources/2 SQL injection in chat order id.resources/messages'
 order: 2000

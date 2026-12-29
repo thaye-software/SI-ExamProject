@@ -1,22 +1,6 @@
 $kind: websocket-request
 name: 'Unknown message type'
-description: 'Expects INVALID_REQUEST. type cancelOrder is not in the contract.'
+description: 'Expects error INVALID_REQUEST. cancelOrder is not a message type.'
 url: '{{websocketsUrl}}'
-messages:
-  - name: unknownType
-    type: json
-    payload: |-
-      {
-        "type": "cancelOrder"
-      }
-scripts:
-  - type: afterResponse
-    language: text/javascript
-    code: |-
-      const frames = (pm.response && pm.response.messages ? pm.response.messages.all() : []).map((entry) => typeof entry.data === 'string' ? JSON.parse(entry.data) : entry.data);
-      const reply = frames[0] || {};
-      pm.test('type is error and code is INVALID_REQUEST', () => {
-          pm.expect(reply.type).to.eql('error');
-          pm.expect(reply.code).to.eql('INVALID_REQUEST');
-      });
+messages: './.resources/12 Unknown message type.resources/messages'
 order: 12000

@@ -1,0 +1,9 @@
+$kind: websocket-message
+name: '2 chatMessage'
+contentType: json
+content: |-
+  {
+    "type": "chatMessage",
+    "text": " "
+  }
+order: 2000

@@ -1,0 +1,14 @@
+$kind: websocket-message
+name: '1 placeOrder'
+contentType: json
+content: |-
+  {
+    "type": "placeOrder",
+    "requestId": "a",
+    "customerId": 2,
+    "items": [
+      "Salmon nigiri"
+    ],
+    "deliveryAddress": "Istedgade 18, 1650 København V"
+  }
+order: 1000
