@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "generate:wsdl": "tsx src/wsdl.ts",
     "generate:prisma": "prisma generate",
+    "generate": "npm run generate:prisma && npm run generate:wsdl",
     "postinstall": "npm run generate:prisma",
     "db:up": "docker compose up -d --wait postgres",
     "db:migrate": "prisma migrate dev",
@@ -22,7 +24,8 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "dotenv": "^18.0.10",
-    "soap": "^1.6.2"
+    "soap": "^1.6.2",
+    "xmlbuilder2": "^3.1.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

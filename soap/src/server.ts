@@ -39,11 +39,8 @@ const operations = {
 
 const port = Number(process.env.SOAP_PORT ?? 8000);
 
-// The WSDL is the contract. Only the address in it depends on where the server runs.
-const wsdlText = readFileSync(new URL('guldbergteknik.wsdl', import.meta.url), 'utf8').replace(
-    'http://localhost:8000/soap',
-    `http://localhost:${port}/soap`,
-);
+// The contract. wsdl.ts creates this file.
+const wsdlText = readFileSync(new URL('guldbergteknik.wsdl', import.meta.url), 'utf8');
 const wsdl = new WSDL(wsdlText, '', { forceSoap12Headers: true });
 await promisify(wsdl.onReady.bind(wsdl))();
 

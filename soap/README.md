@@ -14,7 +14,7 @@ Guldberg Teknik takes purchase orders from one factory ERP over SOAP 1.2. A line
 | `UpdatePurchaseOrderLine` | Change: replace a line, including its parent order | `ValidationFault`, `NotFoundFault` |
 | `DeletePurchaseOrderLine` | Change: remove a line | `ValidationFault`, `NotFoundFault` |
 
-TypeScript on Node with [node-soap](https://github.com/vpulim/node-soap). The contract is [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl), which the server loads at startup and `node-soap` uses to read and write the XML. To add an operation, add it to the WSDL and to the `operations` list in [src/server.ts](src/server.ts). Data is stored in PostgreSQL through Prisma. The namespace is `http://guldbergteknik.example/purchase-order/v1`. The service is `PurchaseOrderService` and the port is `PurchaseOrderPort`.
+TypeScript on Node with [node-soap](https://github.com/vpulim/node-soap). The WSDL is generated from one operations list in [src/wsdl.ts](src/wsdl.ts) by `npm run generate:wsdl`, which uses [xmlbuilder2](https://github.com/oozcitak/xmlbuilder2). The server loads the result, [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl), at startup, and `node-soap` uses it to read and write the XML. To add an operation, add it to the list in [src/wsdl.ts](src/wsdl.ts), regenerate the WSDL, and add its function to the list in [src/server.ts](src/server.ts). Data is stored in PostgreSQL through Prisma. The namespace is `http://guldbergteknik.example/purchase-order/v1`. The service is `PurchaseOrderService` and the port is `PurchaseOrderPort`.
 
 `node-soap` does not enforce the XSD on input. The service repeats the length and range checks.
 
@@ -41,7 +41,7 @@ cp .env.example .env
 | `SOAP_PORT` | `8000` | The API on `http://localhost:8000/soap` |
 | `POSTGRES_PORT` | `5434` | PostgreSQL on `localhost` (not `5432` or `5433`, so it runs next to the gRPC and GraphQL databases) |
 
-If you change `SOAP_PORT`, also change `soapUrl` in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml). The server puts the port into the address in the WSDL.
+If you change `SOAP_PORT`, also change `soapUrl` in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml) and regenerate the WSDL with `npm run generate:wsdl`. The generated address uses that port.
 
 ## Run it with Docker
 
@@ -61,7 +61,7 @@ cd soap
 npm run up
 ```
 
-This starts PostgreSQL and the API. The image command migrates, seeds with `--if-empty`, and starts the server. Data therefore survives a restart. The POST URL is `http://localhost:8000/soap`. The WSDL URL is `http://localhost:8000/soap?wsdl`.
+This starts PostgreSQL and the API. The image command regenerates the WSDL, migrates, seeds with `--if-empty`, and starts the server. Data therefore survives a restart. The POST URL is `http://localhost:8000/soap`. The WSDL URL is `http://localhost:8000/soap?wsdl`.
 
 Stop it with `npm run down`. To also delete the data, so the next start seeds it again:
 
@@ -91,6 +91,7 @@ Copy-Item .env.example .env
 npm install
 npm run db:up
 npm run db:migrate
+npm run generate:wsdl
 npm run db:seed
 npm run dev
 ```
@@ -103,11 +104,12 @@ cp .env.example .env
 npm install
 npm run db:up
 npm run db:migrate
+npm run generate:wsdl
 npm run db:seed
 npm run dev
 ```
 
-`npm install` generates the Prisma client. `npm run db:seed` empties both tables, then inserts the seed rows below. `npm run dev` restarts on changes.
+`npm install` generates the Prisma client. `npm run generate:wsdl` writes [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl). `npm run db:seed` empties both tables, then inserts the seed rows below. `npm run dev` restarts on changes.
 
 Stop the API container first if it is running, because both use `SOAP_PORT`.
 
@@ -201,5 +203,6 @@ The Postman CLI must be on your PATH. A successful run ends with `failed` equal 
 | [src/purchaseOrderLines.ts](src/purchaseOrderLines.ts) | The four line operations, one function each |
 | [src/input.ts](src/input.ts) | Validation of ids and text |
 | [src/faults.ts](src/faults.ts) | SOAP faults |
-| [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl) | The WSDL, which is the contract |
+| [src/wsdl.ts](src/wsdl.ts) | Creates the WSDL: the list of operations and the five parts of the file |
+| [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl) | The generated WSDL |
 | [database/](database) | Prisma schema, migration, seed and connection |
