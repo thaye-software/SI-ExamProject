@@ -5,10 +5,10 @@ description: |-
 
   Start Postgres, migrate, seed, and start the server first.
 
-  createThroughWithdraw creates its own rows and deletes them, so the collection
-  can run again without reseeding. The later fault folder declaredFaults uses the
-  seed and does not change it. The later injection/markup folder injectionAndMarkup
-  writes short-lived rows and deletes them, so the seed is unchanged at the end.
+  "1 Positive" creates its own rows and deletes them, so the collection can run
+  again without reseeding. "2 Negative" uses the seed and does not change it.
+  "3 Security" writes short-lived rows and deletes them, so the seed is unchanged
+  at the end.
 variables:
   - key: missingId
     value: '999999'

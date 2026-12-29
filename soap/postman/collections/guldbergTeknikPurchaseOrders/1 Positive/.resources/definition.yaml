@@ -1,0 +1,5 @@
+$kind: collection
+name: '1 Positive'
+description: |-
+  Fetch the WSDL, then walk a purchase order from create through withdraw. Every request succeeds, except the two Get requests after a delete, which expect NotFoundFault to show that the row is gone.
+order: 1000

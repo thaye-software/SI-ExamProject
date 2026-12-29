@@ -1767,7 +1767,7 @@
       "name": "SOAP",
       "item": [
         {
-          "name": "createThroughWithdraw",
+          "name": "1 Positive",
           "item": [
             {
               "name": "Get WSDL",
@@ -2793,10 +2793,10 @@
               }
             }
           ],
-          "description": "Fetch the WSDL, then walk a purchase order from create through withdraw. Every request succeeds."
+          "description": "Fetch the WSDL, then walk a purchase order from create through withdraw. Every request succeeds, except the two Get requests after a delete, which expect NotFoundFault to show that the row is gone."
         },
         {
-          "name": "declaredFaults",
+          "name": "2 Negative",
           "item": [
             {
               "name": "Get purchase order that does not exist",
@@ -4521,7 +4521,7 @@
           "description": "Declared faults and protocol failures. Uses the seed and does not change it."
         },
         {
-          "name": "injectionAndMarkup",
+          "name": "3 Security",
           "item": [
             {
               "name": "SQL injection in buyer order number",
@@ -5220,7 +5220,7 @@
           ]
         }
       ],
-      "description": "Tests for the Guldberg Teknik purchase-order SOAP API (soap/ in this repository).\n\nStart Postgres, migrate, seed, and start the server first.\n\ncreateThroughWithdraw creates its own rows and deletes them, so the collection\ncan run again without reseeding. The later fault folder declaredFaults uses the\nseed and does not change it. The later injection/markup folder injectionAndMarkup\nwrites short-lived rows and deletes them, so the seed is unchanged at the end."
+      "description": "Tests for the Guldberg Teknik purchase-order SOAP API (soap/ in this repository).\n\nStart Postgres, migrate, seed, and start the server first.\n\n\"1 Positive\" creates its own rows and deletes them, so the collection can run\nagain without reseeding. \"2 Negative\" uses the seed and does not change it.\n\"3 Security\" writes short-lived rows and deletes them, so the seed is unchanged\nat the end."
     },
     {
       "name": "SSE",
