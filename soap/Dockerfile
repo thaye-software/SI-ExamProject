@@ -22,4 +22,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=5s --timeout=3s --start-period=30s --retries=5 \
     CMD node -e "require('net').connect(process.env.SOAP_PORT || 8000, '127.0.0.1').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"
 
-CMD ["sh", "-c", "npm run generate:wsdl && npx prisma migrate deploy && node --import tsx database/seed.ts --if-empty && exec node --import tsx src/server.ts"]
+CMD ["sh", "-c", "npx prisma migrate deploy && node --import tsx database/seed.ts --if-empty && exec node --import tsx src/server.ts"]
