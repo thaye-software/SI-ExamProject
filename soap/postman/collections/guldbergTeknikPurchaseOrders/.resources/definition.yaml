@@ -3,7 +3,7 @@ name: guldbergTeknikPurchaseOrders
 description: |-
   Tests for the Guldberg Teknik purchase-order SOAP API (soap/ in this repository).
 
-  Start Postgres, migrate, generate the WSDL, seed, and start the server first.
+  Start Postgres, migrate, seed, and start the server first.
 
   createThroughWithdraw creates its own rows and deletes them, so the collection
   can run again without reseeding. The later fault folder declaredFaults uses the
