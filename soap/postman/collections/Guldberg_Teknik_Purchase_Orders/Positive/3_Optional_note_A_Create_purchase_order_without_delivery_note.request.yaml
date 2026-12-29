@@ -37,4 +37,4 @@ scripts:
           pm.expect(Number(idMatch[1])).to.be.above(0);
       });
       pm.collectionVariables.set('noNoteOrderId', idMatch[1]);
-order: 16000
+order: 15000

@@ -32,4 +32,4 @@ scripts:
           pm.expect(body).to.include('<success>true</success>');
           pm.expect(body).to.include('Purchase order ' + noNoteOrderId + ' deleted');
       });
-order: 18000
+order: 17000

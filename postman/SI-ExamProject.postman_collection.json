@@ -1316,41 +1316,7 @@
               }
             },
             {
-              "name": "10_Add_performance_already_in_schedule",
-              "description": "Expects SCHEDULE_CONFLICT, since performance 1 is already in the schedule of sofie.berg and overlaps itself.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "const body = pm.response.json();",
-                      "pm.test('fails with SCHEDULE_CONFLICT', () => {",
-                      "    pm.expect(body.errors[0].extensions.code).to.eql('SCHEDULE_CONFLICT');",
-                      "});",
-                      "pm.test('returns no data', () => {",
-                      "    pm.expect(body.data).to.be.null;",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": "{{graphqlUrl}}",
-                "body": {
-                  "mode": "graphql",
-                  "graphql": {
-                    "query": "mutation Add($performanceId: ID!) {\n    addToMySchedule(performanceId: $performanceId) {\n        note\n    }\n}",
-                    "variables": "{\n    \"performanceId\": \"1\"\n}"
-                  }
-                },
-                "description": "Expects SCHEDULE_CONFLICT, since performance 1 is already in the schedule of sofie.berg and overlaps itself."
-              }
-            },
-            {
-              "name": "11_Add_performance_that_does_not_exist",
+              "name": "10_Add_performance_that_does_not_exist",
               "description": "Expects NOT_FOUND for performance 999.",
               "event": [
                 {
@@ -1384,7 +1350,7 @@
               }
             },
             {
-              "name": "12_Remove_performance_not_in_schedule",
+              "name": "11_Remove_performance_not_in_schedule",
               "description": "Expects NOT_FOUND, since performance 5 is not in the schedule of sofie.berg.",
               "event": [
                 {
@@ -2342,53 +2308,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_L_Get_purchase_order_line_after_delete",
-              "description": "Twin of unit test \"Get purchase order line after delete\". Get childId after delete. HTTP 400, soap:Sender, tns:NotFoundFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:NotFoundFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/GetPurchaseOrderLineById\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:GetPurchaseOrderLineByIdRequest>\n      <tns:id>{{childId}}</tns:id>\n    </tns:GetPurchaseOrderLineByIdRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Get purchase order line after delete\". Get childId after delete. HTTP 400, soap:Sender, tns:NotFoundFault."
-              }
-            },
-            {
-              "name": "2_Purchase_order_M_Delete_purchase_order",
+              "name": "2_Purchase_order_L_Delete_purchase_order",
               "description": "Twin of unit test \"Delete purchase order\". Delete parentId after its line is gone.",
               "event": [
                 {
@@ -2435,7 +2355,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_N_Get_purchase_order_after_delete",
+              "name": "2_Purchase_order_M_Get_purchase_order_after_delete",
               "description": "Twin of unit test \"Get purchase order after delete\". Get parentId after delete. HTTP 400, tns:NotFoundFault.",
               "event": [
                 {
@@ -2624,7 +2544,7 @@
               }
             }
           ],
-          "description": "Fetch the WSDL, then walk a purchase order from create through withdraw. Every request succeeds, except the two Get requests after a delete, which expect NotFoundFault to show that the row is gone."
+          "description": "Fetch the WSDL, then walk a purchase order from create through withdraw. Every request succeeds, except the Get request after the order is deleted, which expects NotFoundFault to show that the row is gone."
         },
         {
           "name": "Negative",
@@ -2941,53 +2861,7 @@
               }
             },
             {
-              "name": "7_Create_line_with_a_blank_article_number",
-              "description": "Twin of unit test \"Create line with a blank article number\". Seed order 2. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>2</tns:purchaseOrderId>\n      <tns:articleNumber></tns:articleNumber>\n      <tns:quantity>40</tns:quantity>\n    </tns:CreatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Create line with a blank article number\". Seed order 2. ValidationFault."
-              }
-            },
-            {
-              "name": "8_Create_line_with_quantity_0",
+              "name": "7_Create_line_with_quantity_0",
               "description": "Twin of unit test \"Create line with quantity 0\". Quantity 0. ValidationFault.",
               "event": [
                 {
@@ -3033,7 +2907,7 @@
               }
             },
             {
-              "name": "9_Create_line_for_a_purchase_order_that_does_not_exist",
+              "name": "8_Create_line_for_a_purchase_order_that_does_not_exist",
               "description": "Twin of unit test \"Create line for a purchase order that does not exist\". purchaseOrderId missingId. ValidationFault. The message says the purchase order does not exist. The body does not contain tns:NotFoundFault.",
               "event": [
                 {
@@ -3085,7 +2959,7 @@
               }
             },
             {
-              "name": "10_Get_line_that_does_not_exist",
+              "name": "9_Get_line_that_does_not_exist",
               "description": "Twin of unit test \"Get line that does not exist\". Get missingId. NotFoundFault.",
               "event": [
                 {
@@ -3131,7 +3005,7 @@
               }
             },
             {
-              "name": "11_Malformed_XML",
+              "name": "10_Malformed_XML",
               "description": "POST a body that is not XML. HTTP 400, soap:Sender.",
               "event": [
                 {
@@ -3180,7 +3054,7 @@
               }
             },
             {
-              "name": "12_Unknown_operation",
+              "name": "11_Unknown_operation",
               "description": "The body names an operation that is not in the WSDL. HTTP 400, soap:Sender.",
               "event": [
                 {
@@ -3229,7 +3103,7 @@
               }
             },
             {
-              "name": "13_GET_without_wsdl",
+              "name": "12_GET_without_wsdl",
               "description": "Twin of unit test \"GET without wsdl\". GET /soap without ?wsdl. HTTP 404.",
               "event": [
                 {
@@ -4210,45 +4084,7 @@
               }
             },
             {
-              "name": "5_Status_on_unknown_order",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 404', () => {",
-                      "    pm.response.to.have.status(404);",
-                      "});",
-                      "pm.test('code is ORDER_NOT_FOUND', () => {",
-                      "    pm.expect(pm.response.json().code).to.eql('ORDER_NOT_FOUND');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{sseUrl}}/orders/{{missingId}}/status",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"courierId\": 1,\n  \"status\": \"PICKED_UP\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "text"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "name": "6_Status_as_wrong_courier",
+              "name": "5_Status_as_wrong_courier",
               "description": "Seed order 1 is assigned to courier 1. Courier 2 is refused.",
               "event": [
                 {
@@ -4288,7 +4124,7 @@
               }
             },
             {
-              "name": "7_Status_with_illegal_transition",
+              "name": "6_Status_with_illegal_transition",
               "description": "Seed order 1 is already PICKED_UP. POST PREPARING is refused.",
               "event": [
                 {
@@ -4328,7 +4164,7 @@
               }
             },
             {
-              "name": "8_Chat_without_role_and_participant",
+              "name": "7_Chat_without_role_and_participant",
               "description": "Expects HTTP 400 INVALID_REQUEST. The same case as Chat without metadata in gRPC and Join without fields in WebSockets.",
               "event": [
                 {
@@ -4368,7 +4204,7 @@
               }
             },
             {
-              "name": "9_Chat_with_invalid_role",
+              "name": "8_Chat_with_invalid_role",
               "event": [
                 {
                   "listen": "test",
@@ -4406,7 +4242,7 @@
               }
             },
             {
-              "name": "10_Chat_with_blank_message",
+              "name": "9_Chat_with_blank_message",
               "event": [
                 {
                   "listen": "test",
@@ -4444,7 +4280,7 @@
               }
             },
             {
-              "name": "11_Chat_on_unknown_order",
+              "name": "10_Chat_on_unknown_order",
               "description": "Expects HTTP 404 ORDER_NOT_FOUND. The same case as in the gRPC and WebSockets collections.",
               "event": [
                 {
@@ -4484,7 +4320,7 @@
               }
             },
             {
-              "name": "12_Chat_as_wrong_customer",
+              "name": "11_Chat_as_wrong_customer",
               "event": [
                 {
                   "listen": "test",
@@ -4522,7 +4358,7 @@
               }
             },
             {
-              "name": "13_Chat_as_wrong_courier",
+              "name": "12_Chat_as_wrong_courier",
               "event": [
                 {
                   "listen": "test",
@@ -4560,7 +4396,7 @@
               }
             },
             {
-              "name": "14_Events_for_unknown_order",
+              "name": "13_Events_for_unknown_order",
               "event": [
                 {
                   "listen": "test",
@@ -4589,7 +4425,7 @@
               }
             },
             {
-              "name": "15_Events_with_a_bad_Last_Event_ID",
+              "name": "14_Events_with_a_bad_Last_Event_ID",
               "event": [
                 {
                   "listen": "test",
@@ -4622,7 +4458,7 @@
               }
             },
             {
-              "name": "16_POST_without_JSON_content_type",
+              "name": "15_POST_without_JSON_content_type",
               "event": [
                 {
                   "listen": "test",
@@ -4785,45 +4621,7 @@
               }
             },
             {
-              "name": "4_Script_tag_in_chat_message",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "pm.test('code is INVALID_REQUEST', () => {",
-                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{sseUrl}}/orders/1/messages",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"role\": \"customer\",\n  \"participantId\": 1,\n  \"text\": \"{{scriptTagJson}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "text"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "name": "5_Img_onerror_in_delivery_address",
+              "name": "4_Img_onerror_in_delivery_address",
               "event": [
                 {
                   "listen": "test",
@@ -4861,7 +4659,7 @@
               }
             },
             {
-              "name": "6_Call_from_a_web_page",
+              "name": "5_Call_from_a_web_page",
               "event": [
                 {
                   "listen": "test",

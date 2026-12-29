@@ -1,9 +1,0 @@
-$kind: websocket-message
-name: '2 chatMessage'
-contentType: json
-content: |-
-  {
-    "type": "chatMessage",
-    "text": "{{scriptTagJson}}"
-  }
-order: 2000

@@ -1,0 +1,28 @@
+$kind: grpc-request
+name: '5_Call_from_an_unknown_website'
+description: 'Expects PERMISSION_DENIED. A backend passes on the origin of a website that is not in ALLOWED_ORIGINS, as it would after a CSRF attack on that backend. The API refuses the call before it reaches a handler.'
+url: '{{grpcUrl}}'
+methodPath: fooddelivery.v1.OrderService/PlaceOrder
+message:
+  content: |-
+    {
+      "customerId": 2,
+      "items": [
+        "Salmon nigiri"
+      ],
+      "deliveryAddress": "Istedgade 18"
+    }
+metadata:
+  - key: original-origin
+    value: 'https://matchday-login.dk'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is PERMISSION_DENIED (7)', () => {
+          pm.expect(pm.response.statusCode).to.eql(7);
+      });
+      pm.test('error carries google.rpc.Status details in grpc-status-details-bin', () => {
+          pm.expect(pm.response.trailers.has('grpc-status-details-bin')).to.eql(true);
+      });
+order: 5000

@@ -31,4 +31,4 @@ scripts:
           pm.expect(body).to.include('PO-2026-1045');
           pm.expect(body).to.not.include('deliveryNote');
       });
-order: 17000
+order: 16000
