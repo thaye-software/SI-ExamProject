@@ -150,7 +150,7 @@ Any other method or path, including `GET /soap` without `?wsdl`, is HTTP 404 and
 
 ## Security
 
-The **3 Security** folder in the Postman collection tries SQL injection and markup. Its attack strings are base64-encoded in the folder's script, because Postman's cloud firewall refuses to save them in plain text.
+The **3 Security** folder in the Postman collection tries SQL injection, markup and a call from another website. Its attack strings are base64-encoded in the folder's script, because Postman's cloud firewall refuses to save them in plain text.
 
 **SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter. A buyer order number or article number that contains SQL is stored as plain text. An id field is `xsd:int`, so `node-soap` converts `1 OR 1=1` to `1` and Get returns `PO-SEED-1001`.
 
@@ -176,7 +176,7 @@ The collection has three folders, and they must run in this order:
 
 - **1 Positive** fetches the WSDL, then walks a purchase order from create through withdraw. It creates its own rows and deletes them, so the collection can run again without reseeding.
 - **2 Negative** checks every declared fault and the protocol failures. It uses the seed and does not change it.
-- **3 Security** shows that injection and markup are stored as data. It writes short-lived rows and deletes them.
+- **3 Security** shows that injection and markup are stored as data, and that a call from another website is refused. It writes short-lived rows and deletes them.
 
 Run the whole collection twice. The second run shows that the first run cleaned up after itself.
 

@@ -5192,9 +5192,60 @@
                 },
                 "description": "Twin of unit test \"Script tag in article number\". Create a line returns HTTP 200. Get returns the article. The body contains &lt;script and does not contain a raw <script element. Delete the line at the end so the seed is unchanged."
               }
+            },
+            {
+              "name": "Call from a web page",
+              "description": "Expects HTTP 415. A form on another website tries to create a purchase order. A browser form can only send text/plain or a form content type, never application/soap+xml, so the API refuses the call before it reads the XML (CSRF protection). The response has no Access-Control-Allow-Origin header, so a script on that website gets no permission either.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 415', () => {",
+                      "    pm.response.to.have.status(415);",
+                      "});",
+                      "pm.test('the content type is the reason', () => {",
+                      "    pm.expect(pm.response.text()).to.include('application/soap+xml');",
+                      "});",
+                      "pm.test('no other website gets CORS permission', () => {",
+                      "    pm.expect(pm.response.headers.has('Access-Control-Allow-Origin')).to.eql(false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "text/plain"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "https://evil.example"
+                  },
+                  {
+                    "key": "Sec-Fetch-Site",
+                    "value": "cross-site"
+                  }
+                ],
+                "url": "{{soapUrl}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-CSRF-1</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "description": "Expects HTTP 415. A form on another website tries to create a purchase order. A browser form can only send text/plain or a form content type, never application/soap+xml, so the API refuses the call before it reads the XML (CSRF protection). The response has no Access-Control-Allow-Origin header, so a script on that website gets no permission either."
+              }
             }
           ],
-          "description": "SQL injection and markup are stored as data. Writes short-lived rows and deletes them, so the seed is unchanged at the end. The attack strings are base64-encoded in this folder's script, because Postman's cloud firewall refuses to save them in plain text.",
+          "description": "SQL injection and markup are stored as data. Writes short-lived rows and deletes them, so the seed is unchanged at the end. A call from another website is refused (CSRF). The attack strings are base64-encoded in this folder's script, because Postman's cloud firewall refuses to save them in plain text.",
           "event": [
             {
               "listen": "prerequest",
