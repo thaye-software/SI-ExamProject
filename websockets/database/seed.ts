@@ -1,9 +1,7 @@
 import 'dotenv/config';
 
 import type { Prisma } from './generated/prisma/client.js';
-import { connectDatabase } from './connection.js';
-
-const db = connectDatabase();
+import { db } from './connection.js';
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000);
 

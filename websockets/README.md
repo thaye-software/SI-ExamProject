@@ -118,26 +118,28 @@ Every failure after the handshake is a JSON text frame. The socket stays open un
 
 ## Security
 
-**SQL injection.** Repositories use the Prisma client. Request values are query parameters. A delivery address that contains SQL is stored and returned as data. An id must be a positive integer, so `1 OR 1=1` is `INVALID_REQUEST` and never becomes a query. See [src/order/prismaOrderRepository.ts](src/order/prismaOrderRepository.ts) and [src/chat/prismaChatRepository.ts](src/chat/prismaChatRepository.ts).
+**SQL injection.** Every query goes through the Prisma client. Request values are query parameters. A delivery address that contains SQL is stored and returned as data. An id must be a positive integer, so `1 OR 1=1` is `INVALID_REQUEST` and never becomes a query. See [src/orders.ts](src/orders.ts) and [src/chat.ts](src/chat.ts).
 
-**XSS.** Free-text fields reject HTML markup and control characters in [src/shared/validation.ts](src/shared/validation.ts), the same rule as GraphQL and gRPC. `<script>` is never stored. `Sushi <3` is stored. Error messages name the field, never the value.
+**XSS.** Free-text fields reject HTML markup and control characters in [src/input.ts](src/input.ts), the same rule as GraphQL and gRPC. `<script>` is never stored. `Sushi <3` is stored. Error messages name the field, never the value.
 
-**CSRF.** No cookie and no session, so a browser has no credential to attach. [src/server.ts](src/server.ts) and [src/shared/browserCallGuard.ts](src/shared/browserCallGuard.ts) refuse a handshake from a web page that is not in `ALLOWED_ORIGINS` with HTTP 403 and `BROWSER_CALL_REJECTED`, before 101 Switching Protocols. CORS does not apply to WebSockets: a browser lets any page open a socket to any server, so the server has to check the Origin itself. Postman sends no Origin and is not affected.
+**CSRF.** No cookie and no session, so a browser has no credential to attach. `headerFromOtherWebPage` in [src/server.ts](src/server.ts) refuses a handshake from a web page that is not in `ALLOWED_ORIGINS` with HTTP 403 and `BROWSER_CALL_REJECTED`, before 101 Switching Protocols. CORS does not apply to WebSockets: a browser lets any page open a socket to any server, so the server has to check the Origin itself. Postman sends no Origin and is not affected.
 
 ## Code layout
 
 | Path | Contents |
 |---|---|
-| `src/<domain>/` | Types, repository interfaces, Prisma repositories; order and chat also have a service and handler |
-| [src/server.ts](src/server.ts) | Composition root, HTTP upgrade, CSRF guard, ping timer |
-| [src/shared/](src/shared) | Validation, errors, JSON messages, browser-call guard |
+| [src/server.ts](src/server.ts) | Start here. The handshake, the CSRF check, the life of one client, and shutdown |
+| [src/orders.ts](src/orders.ts) | `placeOrder`, from message to reply |
+| [src/chat.ts](src/chat.ts) | `joinChat` and `chatMessage`, and who is in which chat right now |
+| [src/input.ts](src/input.ts) | Reads and validates what the client sent |
+| [src/replies.ts](src/replies.ts) | `ApiError`, and sending JSON and error replies |
 | [database/](database) | Prisma schema, migration, seed and connection |
 
 ## Comparison with gRPC
 
-**Unary PlaceOrder.** gRPC has `food_delivery.proto`, a generated stub, one request message, one response message, protobuf and status codes. Show `grpc/src/order/orderController.ts` and `orderServiceImpl.ts`. WebSockets send one JSON `placeOrder` frame and one `placeOrderResult` or `error` frame, with `requestId` to match them, and the same `OrderServiceImpl` rules. Show [src/order/orderHandler.ts](src/order/orderHandler.ts) and [src/order/orderServiceImpl.ts](src/order/orderServiceImpl.ts). gRPC has an IDL and a typed unary RPC. WebSockets invent the JSON shape. gRPC is the better service-to-service call. WebSockets keep one connection open.
+**Unary PlaceOrder.** gRPC has `food_delivery.proto`, a generated stub, one request message, one response message, protobuf and status codes. Show `grpc/src/orders.ts`. WebSockets send one JSON `placeOrder` frame and one `placeOrderResult` or `error` frame, with `requestId` to match them, and the same business rules. Show [src/orders.ts](src/orders.ts). gRPC has an IDL and a typed unary RPC. WebSockets invent the JSON shape. gRPC is the better service-to-service call. WebSockets keep one connection open.
 
-**Bidirectional Chat.** gRPC Chat is a stream with metadata `order-id` / `role` / `participant-id`, history then messages, `ChatConnection` queue, `InMemoryChatRoom`. Show `grpc/src/chat/chatController.ts` and `chatServiceImpl.ts`. WebSockets send `joinChat`, receive `chatHistory`, then `chatMessage` in both directions on the same socket, with the same `ChatServiceImpl` and the same room. Show [src/chat/chatHandler.ts](src/chat/chatHandler.ts) and [src/chat/chatServiceImpl.ts](src/chat/chatServiceImpl.ts). A WebSocket is already full duplex, so one connection carries join, history and later messages. gRPC adds a schema, status codes, HTTP/2 multiplexing and easier load balancing. WebSockets have no IDL, keep a stateful TCP socket per client, and leave reconnection to the application.
+**Bidirectional Chat.** gRPC Chat is a stream with metadata `order-id` / `role` / `participant-id`, history then messages, all in one function that lasts as long as the stream. Show `grpc/src/chat.ts`. WebSockets send `joinChat`, receive `chatHistory`, then `chatMessage` in both directions on the same socket, with the same rules. Every message is its own function call, so the server remembers in `openChats` who joined on which socket. Show [src/chat.ts](src/chat.ts). A WebSocket is already full duplex, so one connection carries join, history and later messages. gRPC adds a schema, status codes, HTTP/2 multiplexing and easier load balancing. WebSockets have no IDL, keep a stateful TCP socket per client, and leave reconnection to the application.
 
 ## Polling, long polling, and WebSockets
 
