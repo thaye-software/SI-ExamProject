@@ -83,7 +83,7 @@ Postman runs no scripts on WebSocket requests, so they have no automated tests. 
 - **3 Security:** SQL injection, XSS and CSRF. Send *Prepare attack strings* first: it decodes the attack strings, which are base64-encoded because Postman's cloud firewall refuses them in plain text.
 - **4 Protocol:** what WebSockets do differently from gRPC and SSE: orders and chat on one socket, a socket that survives an error, one join per socket, and a binary frame that closes the socket with code 1003.
 
-[postman/screenshots.pdf](postman/screenshots.pdf) is a recorded run from 2026-12-25. It does not include *Join without fields* or the *4 Protocol* folder. The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching gRPC and SSE tests.
+[postman/screenshots.pdf](postman/screenshots.pdf) is a recorded run from 2026-12-25. It does not include *Join without fields* or the *4 Protocol* folder, and its *Place order with blank item* message has since changed. The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching gRPC and SSE tests.
 
 ### How to demo Chat
 

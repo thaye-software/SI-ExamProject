@@ -5220,7 +5220,7 @@
           ]
         }
       ],
-      "description": "Tests for the Guldberg Teknik purchase-order SOAP API (soap/ in this repository).\n\nStart Postgres, migrate, generate the WSDL, seed, and start the server first.\n\ncreateThroughWithdraw creates its own rows and deletes them, so the collection\ncan run again without reseeding. The later fault folder declaredFaults uses the\nseed and does not change it. The later injection/markup folder injectionAndMarkup\nwrites short-lived rows and deletes them, so the seed is unchanged at the end."
+      "description": "Tests for the Guldberg Teknik purchase-order SOAP API (soap/ in this repository).\n\nStart Postgres, migrate, seed, and start the server first.\n\ncreateThroughWithdraw creates its own rows and deletes them, so the collection\ncan run again without reseeding. The later fault folder declaredFaults uses the\nseed and does not change it. The later injection/markup folder injectionAndMarkup\nwrites short-lived rows and deletes them, so the seed is unchanged at the end."
     },
     {
       "name": "SSE",
