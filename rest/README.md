@@ -92,11 +92,11 @@ Local users:
 
 ## Security
 
-**SQL injection.** Prisma constructs parameterised queries; no input is concatenated into SQL. IDs, scores, pagination, status values, and text lengths are validated before the repository call. The security collection sends an SQL-injection string as `q` and verifies that it behaves only as search text.
+**SQL injection.** Prisma constructs parameterised queries; no input is concatenated into SQL. IDs, scores, pagination, status values, and text lengths are validated before the query. The security collection sends an SQL-injection string as `q` and verifies that it behaves only as search text.
 
 **XSS.** JSON is not rendered as HTML, and stored free text rejects HTML tags and control characters. API responses also include `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'` and `X-Content-Type-Options: nosniff`. Error messages identify fields without reflecting malicious input.
 
-**CSRF.** Authentication is in the `Authorization` header, never a browser cookie, so a forged form cannot carry credentials automatically. Mutations require `Content-Type: application/json`, which makes a browser ask for permission (a CORS preflight) before sending one from another site. On top of that, [src/shared/browserCallGuard.ts](src/shared/browserCallGuard.ts) checks where a browser call comes from: an `Origin` that is not in `ALLOWED_ORIGINS` gets HTTP 403, and so does a cross-site call without an `Origin`. Only listed origins get CORS headers, so only they can read a response. The default is the API's own address, `http://localhost:3000`, which lets Swagger UI call the API. Add a frontend's address to `ALLOWED_ORIGINS` in `.env`, separated by commas. Postman sends no `Origin` and is not affected. The Postman security folder tests this rule.
+**CSRF.** Authentication is in the `Authorization` header, never a browser cookie, so a forged form cannot carry credentials automatically. A request body must be `application/json`, or the API answers HTTP 415. That makes a browser ask for permission (a CORS preflight) before sending one from another site. On top of that, `refuseOtherWebPages` in [src/server.ts](src/server.ts) checks where a browser call comes from: an `Origin` that is not in `ALLOWED_ORIGINS` gets HTTP 403, and so does a cross-site call without an `Origin`. Only listed origins get CORS headers, so only they can read a response. The default is the API's own address, `http://localhost:3000`, which lets Swagger UI call the API. Add a frontend's address to `ALLOWED_ORIGINS` in `.env`, separated by commas. Postman sends no `Origin` and is not affected. The Postman security folder tests this rule.
 
 Other controls include a 32 KiB request-body limit, login rate limiting, generic credential errors, short-lived JWTs, no-store headers on token/private responses, strict RS256 validation, and RFC-style `application/problem+json` errors.
 
@@ -142,12 +142,13 @@ npm run test:postman
 
 | Path | Responsibility |
 |---|---|
-| `src/routes/clubRoutes.ts` | Club collection/item queries |
-| `src/routes/fixtureRoutes.ts` | Fixture search, filtering, collection/item queries |
-| `src/routes/matchReportRoutes.ts` | Ownership, lifecycle rules, CRUD, search and pagination |
-| `src/representations.ts` | Resource representations and contextual HATEOAS links |
-| `src/auth/` | OAuth2 proxy, JWT/JWKS verification and Redis blacklist |
-| `src/shared/` | Validation, problem errors, pagination and HATEOAS helpers |
+| [src/server.ts](src/server.ts) | Start here. Security rules, the list of all routes, startup and shutdown |
+| [src/clubs.ts](src/clubs.ts) | `GET /clubs` and `GET /clubs/{id}` |
+| [src/fixtures.ts](src/fixtures.ts) | `GET /fixtures` and `GET /fixtures/{id}`, with contextual HATEOAS links |
+| [src/matchReports.ts](src/matchReports.ts) | The five match-report endpoints, ownership and the draft/submitted rules |
+| [src/tokens.ts](src/tokens.ts) | Login, logout, and `authenticate`, which checks the JWT and the Redis blacklist |
+| [src/input.ts](src/input.ts) | Reads and validates what the client sent |
+| [src/replies.ts](src/replies.ts) | Problem errors, and pages of a collection with their links |
 | `database/` | Prisma schema, migration, seed and PostgreSQL connection |
 | `auth/realm-export.json` | Reproducible Keycloak realm, clients, roles and users |
 | `openapi.yaml` | Specification-first OpenAPI 3.1 contract |
@@ -157,11 +158,11 @@ npm run test:postman
 
 | Integration | Where | How |
 |---|---|---|
-| Client → REST API | `openapi.yaml`, `src/routes/` | HTTP and JSON under the versioned `/api/v1` path |
-| Routes → PostgreSQL | `database/`, `src/routes/` | Prisma validates the data model and sends parameterised queries |
-| Token create/delete → Keycloak | `src/auth/authService.ts` | OAuth2 token and end-session endpoints |
-| JWT → Keycloak keys | `src/auth/tokenVerifier.ts` | JOSE verifies RS256 tokens with Keycloak's JWKS |
-| Authentication → Redis | `src/auth/revocationStore.ts` | Revoked JWT IDs are stored with an expiry-based TTL |
-| OpenAPI → Swagger UI | `openapi.yaml`, `src/app.ts` | Fastify serves the static contract and documentation interface |
+| Client → REST API | `openapi.yaml`, `src/server.ts` | HTTP and JSON under the versioned `/api/v1` path |
+| Routes → PostgreSQL | `database/`, `src/clubs.ts`, `src/fixtures.ts`, `src/matchReports.ts` | Prisma validates the data model and sends parameterised queries |
+| Token create/delete → Keycloak | `src/tokens.ts` | OAuth2 token and end-session endpoints |
+| JWT → Keycloak keys | `src/tokens.ts` | JOSE verifies RS256 tokens with Keycloak's JWKS |
+| Authentication → Redis | `src/tokens.ts` | Revoked JWT IDs are stored with an expiry-based TTL |
+| OpenAPI → Swagger UI | `openapi.yaml`, `src/server.ts` | Fastify serves the static contract and documentation interface |
 | Containers | `compose.yaml`, `Dockerfile` | Docker Compose connects the API, PostgreSQL, Redis and Keycloak by service name |
 

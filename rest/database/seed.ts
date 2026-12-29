@@ -1,8 +1,7 @@
 import 'dotenv/config';
 
-import { connectDatabase } from './connection.js';
+import { db } from './connection.js';
 
-const db = connectDatabase();
 const at = (iso: string) => new Date(`${iso}:00Z`);
 
 async function main(): Promise<void> {
