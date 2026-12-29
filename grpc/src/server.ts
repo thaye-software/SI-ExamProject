@@ -1,48 +1,59 @@
 import 'dotenv/config';
 
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import * as grpc from '@grpc/grpc-js';
 import * as protoLoader from '@grpc/proto-loader';
 import { ReflectionService } from '@grpc/reflection';
 
-import { connectShards } from '../database/shards.js';
-import { ChatController } from './chat/chatController.js';
-import { ChatServiceImpl } from './chat/chatServiceImpl.js';
-import { InMemoryChatRoom } from './chat/inMemoryChatRoom.js';
-import { PrismaChatRepository } from './chat/prismaChatRepository.js';
-import { PrismaCourierRepository } from './courier/prismaCourierRepository.js';
-import { PrismaCustomerRepository } from './customer/prismaCustomerRepository.js';
-import { ChatServiceService, OrderServiceService } from './generated/fooddelivery/v1/food_delivery.js';
-import { OrderController } from './order/orderController.js';
-import { OrderServiceImpl } from './order/orderServiceImpl.js';
-import { PrismaOrderRepository } from './order/prismaOrderRepository.js';
-import { rejectBrowserCalls } from './shared/browserCallGuard.js';
+import { disconnectShards } from '../database/shards.js';
+import { chat } from './chat.js';
+import { toRpcError } from './errors.js';
+import {
+    type ChatServiceServer,
+    ChatServiceService,
+    type OrderServiceServer,
+    OrderServiceService,
+} from './generated/fooddelivery/v1/food_delivery.js';
+import { placeOrder } from './orders.js';
 
-const PROTO_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'proto');
 const PORT = Number(process.env.GRPC_PORT) || 50051;
 
-const shards = connectShards();
+// Unary: one request in, one response or error out.
+const orderService: OrderServiceServer = {
+    placeOrder: (call, callback) => {
+        placeOrder(call.request).then(
+            (response) => callback(null, response),
+            (error: unknown) => callback(toRpcError(error)),
+        );
+    },
+};
 
-const customerRepository = new PrismaCustomerRepository(shards);
-const courierRepository = new PrismaCourierRepository(shards);
-const orderRepository = new PrismaOrderRepository(shards);
-const chatRepository = new PrismaChatRepository(shards);
-const chatRoom = new InMemoryChatRoom();
+// Bidirectional stream: chat() reads and writes on the call until the client is done.
+const chatService: ChatServiceServer = {
+    chat: (call) => {
+        chat(call).then(
+            () => call.end(),
+            (error: unknown) => {
+                // A client that hung up also ends chat() with an error, but there is nobody left to tell.
+                if (!call.cancelled) {
+                    call.emit('error', toRpcError(error));
+                }
+            },
+        );
+    },
+};
 
-const orderService = new OrderServiceImpl(orderRepository, customerRepository, courierRepository);
-const chatService = new ChatServiceImpl(chatRepository, orderRepository, chatRoom);
+const server = new grpc.Server();
+server.addService(OrderServiceService, orderService);
+server.addService(ChatServiceService, chatService);
 
-const server = new grpc.Server({ interceptors: [rejectBrowserCalls] });
-server.addService(OrderServiceService, new OrderController(orderService).handlers);
-server.addService(ChatServiceService, new ChatController(chatService).handlers);
-
-const reflectedProtos = protoLoader.loadSync(
+// Reflection lets Postman and grpcurl ask the server which methods and messages it has.
+const protos = protoLoader.loadSync(
     ['fooddelivery/v1/food_delivery.proto', 'google/rpc/status.proto', 'google/rpc/error_details.proto'],
-    { includeDirs: [PROTO_DIR] },
+    { includeDirs: [path.join(import.meta.dirname, '..', 'proto')] },
 );
-new ReflectionService(reflectedProtos).addToServer(server);
+new ReflectionService(protos).addToServer(server);
 
 server.bindAsync(`0.0.0.0:${PORT}`, grpc.ServerCredentials.createInsecure(), (error, port) => {
     if (error) {
@@ -52,11 +63,12 @@ server.bindAsync(`0.0.0.0:${PORT}`, grpc.ServerCredentials.createInsecure(), (er
     console.log(`Food delivery gRPC API listening on localhost:${port} (server reflection enabled)`);
 });
 
-function shutdown(): void {
-    server.tryShutdown(() => {
-        void shards.disconnect().then(() => process.exit(0));
+function shutDown(): void {
+    server.tryShutdown(async () => {
+        await disconnectShards();
+        process.exit(0);
     });
 }
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutDown);
+process.on('SIGTERM', shutDown);

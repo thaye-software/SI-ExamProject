@@ -120,7 +120,7 @@ A failure before the stream starts is an HTTP status and a JSON body. Error mess
 | HTTP | Code | When | gRPC counterpart |
 |---|---|---|---|
 | 400 | `INVALID_REQUEST` | Missing, blank, wrong type, too long, HTML markup, control characters, invalid JSON, bad Last-Event-ID | `INVALID_ARGUMENT` |
-| 403 | `BROWSER_CALL_REJECTED` | The call comes from a web page that is not in `ALLOWED_ORIGINS` | `PERMISSION_DENIED` |
+| 403 | `BROWSER_CALL_REJECTED` | The call comes from a web page that is not in `ALLOWED_ORIGINS` | none |
 | 403 | `NOT_A_CHAT_PARTICIPANT` | Chat write as a customer or courier who is not on that order | `PERMISSION_DENIED` |
 | 403 | `NOT_THE_ASSIGNED_COURIER` | Status write whose courierId is not that order's courier | `PERMISSION_DENIED` |
 | 404 | `CUSTOMER_NOT_FOUND` | PlaceOrder customerId does not exist | `NOT_FOUND` |
@@ -151,7 +151,7 @@ A failure before the stream starts is an HTTP status and a JSON body. Error mess
 
 ## Comparison with gRPC and WebSockets
 
-**gRPC.** PlaceOrder is one unary RPC: protobuf request, protobuf response, status codes, HTTP/2. Show `grpc/src/order/orderController.ts`. SSE PlaceOrder is `POST /orders` with JSON, HTTP 201, then an `order` event on any open feed. gRPC Chat is bidirectional: both sides send on one stream. SSE cannot carry the chat write on the feed. The write is `POST /orders/{id}/messages`. The feed pushes chat events one way. gRPC is the service-to-service choice, with an IDL and four RPC kinds. SSE is the browser feed: HTTP, text, built-in reconnect.
+**gRPC.** PlaceOrder is one unary RPC: protobuf request, protobuf response, status codes, HTTP/2. Show `grpc/src/orders.ts`. SSE PlaceOrder is `POST /orders` with JSON, HTTP 201, then an `order` event on any open feed. gRPC Chat is bidirectional: both sides send on one stream. SSE cannot carry the chat write on the feed. The write is `POST /orders/{id}/messages`. The feed pushes chat events one way. gRPC is the service-to-service choice, with an IDL and four RPC kinds. SSE is the browser feed: HTTP, text, built-in reconnect.
 
 **WebSockets.** WebSockets start with HTTP Upgrade and 101 Switching Protocols, then keep one full-duplex connection. Either side can send. Show the WebSockets PlaceOrder and Chat handlers. SSE stays on HTTP. The client opens GET, the server pushes. The client writes with a separate POST. That is why chat on this API is POST plus a one-way chat event, while WebSockets Chat is join and chatMessage on one full-duplex socket. WebSockets carry text and binary. SSE carries text, usually JSON. WebSockets leave reconnection to the application and keep the socket alive with ping and pong. SSE EventSource reconnects and sends Last-Event-ID. This SSE server writes `: keepalive` comments. WebSockets fit chat and live interaction. SSE fits a one-way feed: notifications, dashboards, progress updates, monitoring.
 
@@ -159,7 +159,7 @@ A failure before the stream starts is an HTTP status and a JSON body. Error mess
 
 SSE is part of HTML5. The server uses `text/event-stream`. The browser client uses EventSource. `readyState` is 0 CONNECTING, 1 OPEN, or 2 CLOSED. There is no CLOSING state. `close()` ends the connection and sets CLOSED. `open` fires on success, `error` fires if the connection fails, `message` fires for unnamed events, and `addEventListener('chat', ...)` handles a named event. EventSource reconnects automatically and sends Last-Event-ID. Without HTTP/2, Chrome and Firefox limit SSE to 6 connections per browser and domain.
 
-This API refuses that browser call, the same way the other exam APIs refuse web pages. The snippet is still the EventSource interface the conceptual question asks for. The exam demo uses Postman or curl against the same URL.
+This API refuses that browser call, the same way the other HTTP APIs in this repo refuse web pages. The snippet is still the EventSource interface the conceptual question asks for. The exam demo uses Postman or curl against the same URL.
 
 ```js
 const source = new EventSource('http://localhost:8090/orders/1/events');

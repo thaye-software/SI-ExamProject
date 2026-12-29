@@ -1,16 +1,15 @@
 import 'dotenv/config';
 
-import { connectShards } from '../database/shards.js';
+import { disconnectShards, shards } from '../database/shards.js';
 import { connectWarehouse } from './connection.js';
 import { extractShard } from './extract.js';
 import { load } from './load.js';
 import { transform } from './transform.js';
 
-const shards = connectShards();
 const warehouse = connectWarehouse();
 
 async function main(): Promise<void> {
-    const snapshots = await Promise.all(shards.all.map(extractShard));
+    const snapshots = await Promise.all(shards.map(extractShard));
     await load(warehouse, snapshots.map(transform));
 
     // Run it twice: the warehouse counts stay the same. Customers, orders and
@@ -39,4 +38,4 @@ main()
         console.error(error);
         process.exitCode = 1;
     })
-    .finally(() => Promise.all([shards.disconnect(), warehouse.$disconnect()]));
+    .finally(() => Promise.all([disconnectShards(), warehouse.$disconnect()]));

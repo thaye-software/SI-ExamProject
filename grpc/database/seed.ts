@@ -2,9 +2,7 @@ import 'dotenv/config';
 
 import type { Database } from './connection.js';
 import type { Prisma } from './generated/prisma/client.js';
-import { connectShards, SHARD_COUNT } from './shards.js';
-
-const shards = connectShards();
+import { customerShard, disconnectShards, shards } from './shards.js';
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000);
 
@@ -57,25 +55,25 @@ const orders: Prisma.OrderUncheckedCreateInput[] = [
 ];
 
 // Empties a shard and starts its order ids in its own lane: shard s hands out
-// s + 1, then counts up by SHARD_COUNT (see shardForOrder).
+// s + 1, then counts up by the number of shards (see orderShard).
 async function resetShard(db: Database, shard: number): Promise<void> {
     await db.$executeRaw`TRUNCATE chat_message, "order", courier, customer RESTART IDENTITY CASCADE`;
-    // ALTER SEQUENCE takes no bind parameters. Both values are numbers from this file, not input.
-    await db.$executeRawUnsafe(`ALTER SEQUENCE order_id_seq INCREMENT BY ${SHARD_COUNT} RESTART WITH ${shard + 1}`);
+    // ALTER SEQUENCE takes no bind parameters. Both values are numbers from our own code, not input.
+    await db.$executeRawUnsafe(`ALTER SEQUENCE order_id_seq INCREMENT BY ${shards.length} RESTART WITH ${shard + 1}`);
 }
 
 async function main(): Promise<void> {
-    const counts = await Promise.all(shards.all.map((db) => db.customer.count()));
+    const counts = await Promise.all(shards.map((db) => db.customer.count()));
     if (process.argv.includes('--if-empty') && counts.some((count) => count > 0)) {
         console.log('Shards already have data; skipping seed');
         return;
     }
 
-    await Promise.all(shards.all.map(resetShard));
+    await Promise.all(shards.map(resetShard));
     // Couriers are copied to every shard, customers and orders go to the customer's shard.
-    await Promise.all(shards.all.map((db) => db.courier.createMany({ data: couriers })));
-    await Promise.all(customers.map((customer) => shards.forCustomer(customer.id).customer.create({ data: customer })));
-    await Promise.all(orders.map((order) => shards.forCustomer(order.customerId).order.create({ data: order })));
+    await Promise.all(shards.map((db) => db.courier.createMany({ data: couriers })));
+    await Promise.all(customers.map((customer) => customerShard(customer.id).customer.create({ data: customer })));
+    await Promise.all(orders.map((order) => customerShard(order.customerId).order.create({ data: order })));
 
     console.log('Seeded customers 1-6, couriers 1-2 on every shard, and orders 1-3 with chat messages');
 }
@@ -85,4 +83,4 @@ main()
         console.error(error);
         process.exitCode = 1;
     })
-    .finally(() => shards.disconnect());
+    .finally(disconnectShards);
