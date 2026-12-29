@@ -6704,6 +6704,22 @@
       "value": ""
     },
     {
+      "key": "sqlUsernameJson",
+      "value": "(filled in by a script when you press Send)"
+    },
+    {
+      "key": "sqlIdJson",
+      "value": "(filled in by a script when you press Send)"
+    },
+    {
+      "key": "scriptTagJson",
+      "value": "(filled in by a script when you press Send)"
+    },
+    {
+      "key": "imgOnerrorJson",
+      "value": "(filled in by a script when you press Send)"
+    },
+    {
       "key": "soapUrl",
       "value": "http://localhost:8000/soap"
     },
@@ -6726,6 +6742,26 @@
     {
       "key": "noNoteOrderId",
       "value": ""
+    },
+    {
+      "key": "sqlBuyerOrderNumberXml",
+      "value": "(filled in by a script when you press Send)"
+    },
+    {
+      "key": "sqlPurchaseOrderIdXml",
+      "value": "(filled in by a script when you press Send)"
+    },
+    {
+      "key": "sqlArticleNumberXml",
+      "value": "(filled in by a script when you press Send)"
+    },
+    {
+      "key": "scriptTagXml",
+      "value": "(filled in by a script when you press Send)"
+    },
+    {
+      "key": "imgOnerrorXml",
+      "value": "(filled in by a script when you press Send)"
     },
     {
       "key": "sseUrl",
@@ -6764,15 +6800,7 @@
       "value": ""
     },
     {
-      "key": "scriptTagJson",
-      "value": ""
-    },
-    {
       "key": "imgOnerror",
-      "value": ""
-    },
-    {
-      "key": "imgOnerrorJson",
       "value": ""
     }
   ]

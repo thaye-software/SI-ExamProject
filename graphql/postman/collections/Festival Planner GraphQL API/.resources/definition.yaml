@@ -20,3 +20,15 @@ variables:
   - key: token
     value: ''
     description: Set by "Login as alice"; revoked by "4 Logout"
+  - key: sqlUsernameJson
+    value: '(filled in by a script when you press Send)'
+    description: An attack string. Set by the collection script when a request runs
+  - key: sqlIdJson
+    value: '(filled in by a script when you press Send)'
+    description: An attack string. Set by the collection script when a request runs
+  - key: scriptTagJson
+    value: '(filled in by a script when you press Send)'
+    description: An attack string. Set by the collection script when a request runs
+  - key: imgOnerrorJson
+    value: '(filled in by a script when you press Send)'
+    description: An attack string. Set by the collection script when a request runs
