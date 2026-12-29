@@ -3,8 +3,8 @@ import 'dotenv/config';
 
 import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage } from 'node:http';
+import { text } from 'node:stream/consumers';
 import { promisify } from 'node:util';
-import { createGunzip } from 'node:zlib';
 
 import { Server as SoapServer, WSDL } from 'soap';
 
@@ -22,8 +22,6 @@ import {
     listPurchaseOrders,
     updatePurchaseOrder,
 } from './purchaseOrders.js';
-
-const MAX_BODY_BYTES = 20 * 1024 * 1024;
 
 const operations = {
     CreatePurchaseOrder: createPurchaseOrder,
@@ -78,14 +76,11 @@ async function answerSoapCall(request: IncomingMessage): Promise<Reply> {
         return plainText(415, 'The call must be POST with Content-Type: application/soap+xml');
     }
 
-    let xml: string | undefined;
+    let xml: string;
     try {
-        xml = await readBody(request);
+        xml = await text(request);
     } catch {
         return senderFault(400, 'The request body could not be read');
-    }
-    if (xml === undefined) {
-        return senderFault(413, 'The request body is too large');
     }
 
     const problem = findProblem(xml);
@@ -95,20 +90,6 @@ async function answerSoapCall(request: IncomingMessage): Promise<Reply> {
 
     const { statusCode, body } = await soap.processRequest(xml);
     return { status: statusCode, contentType: 'application/soap+xml; charset=utf-8', body };
-}
-
-// Returns undefined when the body is too large.
-async function readBody(request: IncomingMessage): Promise<string | undefined> {
-    const source = request.headers['content-encoding'] === 'gzip' ? request.pipe(createGunzip()) : request;
-    const chunks: Buffer[] = [];
-    let size = 0;
-    for await (const chunk of source) {
-        size += chunk.length;
-        if (size <= MAX_BODY_BYTES) {
-            chunks.push(chunk);
-        }
-    }
-    return size > MAX_BODY_BYTES ? undefined : Buffer.concat(chunks).toString('utf8');
 }
 
 // node-soap would answer these mistakes with a 500 that blames the server, so they are caught first.
