@@ -1,6 +1,0 @@
-$kind: websocket-request
-name: '15_Join_without_fields'
-description: 'Expects error INVALID_REQUEST. violations lists orderId, participantId and role. The WebSocket version of Chat without metadata in gRPC.'
-url: '{{websocketsUrl}}'
-messages: './.resources/15_Join_without_fields.resources/messages'
-order: 15000

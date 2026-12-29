@@ -27,4 +27,4 @@ scripts:
       pm.test('fails with BROWSER_CALL_REJECTED', () => {
           pm.expect(body.code).to.eql('BROWSER_CALL_REJECTED');
       });
-order: 5000
+order: 7000

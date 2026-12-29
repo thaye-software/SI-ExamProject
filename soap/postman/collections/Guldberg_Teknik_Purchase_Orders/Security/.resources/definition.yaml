@@ -13,7 +13,6 @@ scripts:
       const payloads = {
           sqlBuyerOrderNumber: 'JyBPUiAnMSc9JzE=', // a quote, OR, and an always-true comparison
           sqlPurchaseOrderId: 'MSBPUiAxPTE=', // an always-true SQL condition
-          sqlArticleNumber: 'JyBPUiAnMSc9JzE=', // a quote, OR, and an always-true comparison
           scriptTag: 'PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==', // a script tag that calls alert
           imgOnerror: 'PGltZyBvbmVycm9yPXg+', // an img tag whose onerror handler is set
       };

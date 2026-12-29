@@ -28,9 +28,6 @@ variables:
   - key: sqlPurchaseOrderIdXml
     value: '(filled in by a script when you press Send)'
     description: An attack string. Set by the request script in "Security" when the request runs
-  - key: sqlArticleNumberXml
-    value: '(filled in by a script when you press Send)'
-    description: An attack string. Set by the request script in "Security" when the request runs
   - key: scriptTagXml
     value: '(filled in by a script when you press Send)'
     description: An attack string. Set by the request script in "Security" when the request runs

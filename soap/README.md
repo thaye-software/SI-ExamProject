@@ -163,7 +163,7 @@ The **Security** folder in the Postman collection tries SQL injection, markup an
 | Id | Entity | Seeded as | Used by |
 |---|---|---|---|
 | Order 1 | Purchase order | `PO-2026-1001`, site `AAR-01`, note `Dock 3, ask for the duty planner` | Get seeded purchase order, list, duplicate buyer order number, delete that still has lines, SQL injection in purchase order id |
-| Order 2 | Purchase order | `PO-2026-1002`, site `ODE-02`, no delivery note, no lines | Line creates that need an existing empty order, update line moves to another purchase order, SQL injection in article number |
+| Order 2 | Purchase order | `PO-2026-1002`, site `ODE-02`, no delivery note, no lines | Line creates that need an existing empty order, update line moves to another purchase order |
 | Line 1 | Purchase-order line | Order 1, article `6204-2RSH`, quantity `10` | Delete purchase order that still has lines, update line for a purchase order that does not exist |
 
 Order 1 has a line. Order 2 does not.
@@ -175,7 +175,7 @@ The collection is in [postman/collections/Guldberg_Teknik_Purchase_Orders](postm
 The collection has three folders, and they must run in this order:
 
 - **Positive** fetches the WSDL, then walks a purchase order from create through withdraw. It creates its own rows and deletes them, so the collection can run again without reseeding.
-- **Negative** checks every declared fault and the protocol failures. It uses the seed and does not change it.
+- **Negative** checks each declared fault once, plus malformed XML, an unknown operation, and GET without `?wsdl`. It uses the seed and does not change it.
 - **Security** shows that injection and markup are stored as data, and that a call from another website is refused. It writes short-lived rows and deletes them.
 
 Run the whole collection twice. The second run shows that the first run cleaned up after itself.

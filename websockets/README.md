@@ -76,9 +76,9 @@ On bash, use `cp .env.example .env` instead of `copy`.
 
 The collection is in [postman/collections/Food_Delivery_WebSockets_API](postman/collections/Food_Delivery_WebSockets_API), with the `SI-ExamProject-2026` environment in [postman/environments](postman/environments). gRPC uses the same environment, so keep both copies of the file identical: a push from either folder overwrites it in Postman. Open the collection in the Postman app and select the environment.
 
-Postman runs no scripts on WebSocket requests, so they have no automated tests. For each request: **Connect**, send the saved messages in numbered order, and compare the replies with the expected result in the request's description. The four HTTP requests do have tests.
+Postman runs no scripts on WebSocket requests, so they have no automated tests. For each request: **Connect**, send the saved messages in numbered order, and compare the replies with the expected result in the request's description. The three HTTP requests do have tests.
 
-To run those four HTTP tests from the CLI, without importing the collection into the Postman app, install the CLI once, start the API, then:
+To run those three HTTP tests from the CLI, without importing the collection into the Postman app, install the CLI once, start the API, then:
 
 ```bash
 npm install -g postman-cli
@@ -88,11 +88,11 @@ npm run test:postman
 A successful run ends with `failed` equal to 0. The WebSocket requests still have to be checked in the Postman app.
 
 - **Positive:** `1_Place_order`, then `2_Customer_chat` and `3_Courier_chat` on seed order 3. To chat about the order you just placed, enter its `id` and `courierId` in the collection variables `orderId` and `courierId`.
-- **Negative:** 15 requests. Chat tests use seed order 1 (customer 1, courier 1).
+- **Negative:** 14 requests. Chat tests use seed order 1 (customer 1, courier 1).
 - **Security:** SQL injection, XSS and CSRF. Send *1_Attack_strings_A_Prepare_attack_strings* first: it decodes the attack strings, which are base64-encoded because Postman's cloud firewall refuses them in plain text.
 - **Protocol:** what WebSockets do differently from gRPC and SSE: orders and chat on one socket, a socket that survives an error, one join per socket, and a binary frame that closes the socket with code 1003.
 
-[postman/screenshots.pdf](postman/screenshots.pdf) is a recorded run from 2026-12-25. It does not include *15_Join_without_fields* or the *Protocol* folder, and its *2_Place_order_with_blank_item* message has since changed. The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching gRPC and SSE tests.
+[postman/screenshots.pdf](postman/screenshots.pdf) is a recorded run from 2026-12-25. It does not include *6_Join_without_fields* or the *Protocol* folder, and its *2_Place_order_with_blank_item* message has since changed. The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching gRPC and SSE tests.
 
 ### How to demo Chat
 
