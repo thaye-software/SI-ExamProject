@@ -6,7 +6,7 @@ headers:
   - key: Accept
     value: text/event-stream
   - key: Origin
-    value: 'https://evil.example'
+    value: 'https://matchday-login.dk'
   - key: Sec-Fetch-Site
     value: cross-site
 scripts:

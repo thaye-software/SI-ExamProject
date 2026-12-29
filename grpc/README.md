@@ -34,7 +34,7 @@ Run the [ETL](#etl) with `docker compose exec api npm run etl`.
 | Shard 0, 1, 2 | `127.0.0.1:5440`, `5441`, `5442` |
 | Warehouse | `127.0.0.1:5443` |
 
-Database, user and password are all `fooddelivery`. In DBeaver use `jdbc:postgresql://127.0.0.1:5440/fooddelivery` and the user and password in their own fields. `order` is a reserved word, so query it as `"order"`.
+Database and user are `fooddelivery`; the password is `Delivery-Pg-2027`. In DBeaver use `jdbc:postgresql://127.0.0.1:5440/fooddelivery` and the user and password in their own fields. `order` is a reserved word, so query it as `"order"`.
 
 ## Test it
 

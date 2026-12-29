@@ -6,7 +6,7 @@ auth:
   type: bearer
   credentials:
     - key: token
-      value: 'not-a-real-token'
+      value: '7mK2pQ9vL4sT8uY1cH6bNw'
 query: |-
   mutation Add($performanceId: ID!) {
       addToMySchedule(performanceId: $performanceId) {

@@ -12,7 +12,7 @@ scripts:
       // decoded into a variable named after it (for tests), plus one with a Json
       // suffix, escaped for use inside the JSON variables.
       const payloads = {
-          sqlUsername: 'YWxpY2UnIE9SICcxJz0nMScgLS0=', // a username followed by an always-true SQL condition
+          sqlUsername: 'c29maWUuYmVyZycgT1IgJzEnPScxJyAtLQ==', // a username followed by an always-true SQL condition
           sqlId: 'MSBPUiAxPTE=', // an always-true SQL condition
           scriptTag: 'PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==', // a script tag that calls alert
           imgOnerror: 'PGltZyBzcmM9eCBvbmVycm9yPWFsZXJ0KDEpPg==', // an img tag whose onerror handler calls alert

@@ -123,7 +123,7 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"username\": \"mette.holm\",\n  \"password\": \"wrong-password\"\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"mette.holm\",\n  \"password\": \"Referee-Mette-2026\"\n}" },
             "url": "{{baseUrl}}/auth/tokens"
           },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('401 without user enumeration', function () { pm.response.to.have.status(401); pm.expect(pm.response.json().detail).to.eql('Wrong username or password'); });"] } }]
@@ -192,7 +192,7 @@
           "name": "3 Browser CSRF call is rejected",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Origin", "value": "https://evil.example" }],
+            "header": [{ "key": "Origin", "value": "https://matchday-login.dk" }],
             "url": "{{baseUrl}}/clubs?page=1&size=10"
           },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('403 browser call rejected', function () { pm.response.to.have.status(403); pm.expect(pm.response.json().code).to.eql('BROWSER_CALL_REJECTED'); });"] } }]

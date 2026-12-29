@@ -24,7 +24,7 @@ Services:
 | PostgreSQL | `127.0.0.1:5437` |
 | Redis | `127.0.0.1:6380` |
 
-Keycloak's local admin is `admin` / `admin`. These credentials are only for the local Docker environment.
+Keycloak's local admin is `league.ops` / `Keycloak-Ops-2027`. These credentials are only for the local Docker environment.
 
 Reset all seeded state, including Keycloak and revoked tokens:
 

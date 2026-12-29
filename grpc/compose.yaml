@@ -4,7 +4,7 @@ x-postgres: &postgres
   image: postgres:17-alpine
   environment:
     POSTGRES_USER: fooddelivery
-    POSTGRES_PASSWORD: fooddelivery
+    POSTGRES_PASSWORD: Delivery-Pg-2027
     POSTGRES_DB: fooddelivery
   healthcheck:
     test: ["CMD-SHELL", "pg_isready -U fooddelivery -d fooddelivery"]
@@ -60,10 +60,10 @@ services:
       warehouse:
         condition: service_healthy
     environment:
-      SHARD_0_URL: postgresql://fooddelivery:fooddelivery@shard-0:5432/fooddelivery
-      SHARD_1_URL: postgresql://fooddelivery:fooddelivery@shard-1:5432/fooddelivery
-      SHARD_2_URL: postgresql://fooddelivery:fooddelivery@shard-2:5432/fooddelivery
-      WAREHOUSE_URL: postgresql://fooddelivery:fooddelivery@warehouse:5432/fooddelivery
+      SHARD_0_URL: postgresql://fooddelivery:Delivery-Pg-2027@shard-0:5432/fooddelivery
+      SHARD_1_URL: postgresql://fooddelivery:Delivery-Pg-2027@shard-1:5432/fooddelivery
+      SHARD_2_URL: postgresql://fooddelivery:Delivery-Pg-2027@shard-2:5432/fooddelivery
+      WAREHOUSE_URL: postgresql://fooddelivery:Delivery-Pg-2027@warehouse:5432/fooddelivery
       GRPC_PORT: ${GRPC_PORT:-50051}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}
     ports:

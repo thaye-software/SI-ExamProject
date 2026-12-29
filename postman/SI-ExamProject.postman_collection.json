@@ -256,7 +256,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"username\": \"mette.holm\",\n  \"password\": \"wrong-password\"\n}"
+                  "raw": "{\n  \"username\": \"mette.holm\",\n  \"password\": \"Referee-Mette-2026\"\n}"
                 },
                 "url": "{{baseUrl}}/auth/tokens"
               },
@@ -436,7 +436,7 @@
                 "header": [
                   {
                     "key": "Origin",
-                    "value": "https://evil.example"
+                    "value": "https://matchday-login.dk"
                   }
                 ],
                 "url": "{{baseUrl}}/clubs?page=1&size=10"
@@ -1000,7 +1000,7 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"sofie.berg\",\n    \"password\": \"wrong-password\"\n}"
+                    "variables": "{\n    \"username\": \"sofie.berg\",\n    \"password\": \"Festival-Sofie-2026\"\n}"
                   }
                 },
                 "auth": {
@@ -1040,7 +1040,7 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"mallory\",\n    \"password\": \"Festival-Sofie-2027\"\n}"
+                    "variables": "{\n    \"username\": \"ida.friis\",\n    \"password\": \"Festival-Sofie-2027\"\n}"
                   }
                 },
                 "auth": {
@@ -1270,7 +1270,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "not-a-real-token",
+                      "value": "7mK2pQ9vL4sT8uY1cH6bNw",
                       "type": "string"
                     }
                   ]
@@ -1451,7 +1451,7 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"{{sqlUsernameJson}}\",\n    \"password\": \"anything\"\n}"
+                    "variables": "{\n    \"username\": \"{{sqlUsernameJson}}\",\n    \"password\": \"Festival-Sofie-2027\"\n}"
                   }
                 },
                 "auth": {
@@ -1565,7 +1565,7 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"{{imgOnerrorJson}}\",\n    \"password\": \"anything\"\n}"
+                    "variables": "{\n    \"username\": \"{{imgOnerrorJson}}\",\n    \"password\": \"Festival-Sofie-2027\"\n}"
                   }
                 },
                 "auth": {
@@ -1599,7 +1599,7 @@
                 "header": [
                   {
                     "key": "Origin",
-                    "value": "https://attacker.example"
+                    "value": "https://harboursound-tickets.dk"
                   }
                 ],
                 "url": "{{graphqlUrl}}",
@@ -1626,7 +1626,7 @@
                   "// decoded into a variable named after it (for tests), plus one with a Json",
                   "// suffix, escaped for use inside the JSON variables.",
                   "const payloads = {",
-                  "    sqlUsername: 'YWxpY2UnIE9SICcxJz0nMScgLS0=', // a username followed by an always-true SQL condition",
+                  "    sqlUsername: 'c29maWUuYmVyZycgT1IgJzEnPScxJyAtLQ==', // a username followed by an always-true SQL condition",
                   "    sqlId: 'MSBPUiAxPTE=', // an always-true SQL condition",
                   "    scriptTag: 'PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==', // a script tag that calls alert",
                   "    imgOnerror: 'PGltZyBzcmM9eCBvbmVycm9yPWFsZXJ0KDEpPg==', // an img tag whose onerror handler calls alert",
@@ -5224,7 +5224,7 @@
                   },
                   {
                     "key": "Origin",
-                    "value": "https://evil.example"
+                    "value": "https://matchday-login.dk"
                   },
                   {
                     "key": "Sec-Fetch-Site",
@@ -5234,7 +5234,7 @@
                 "url": "{{soapUrl}}",
                 "body": {
                   "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-CSRF-1</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-2026-1099</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
                   "options": {
                     "raw": {
                       "language": "text"
@@ -6413,7 +6413,7 @@
                   },
                   {
                     "key": "Origin",
-                    "value": "https://evil.example"
+                    "value": "https://matchday-login.dk"
                   },
                   {
                     "key": "Sec-Fetch-Site",

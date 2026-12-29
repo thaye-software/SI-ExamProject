@@ -4,7 +4,7 @@ services:
     container_name: festival-postgres
     environment:
       POSTGRES_USER: festival
-      POSTGRES_PASSWORD: festival
+      POSTGRES_PASSWORD: Festival-Pg-2027
       POSTGRES_DB: festival
     ports:
       - "${POSTGRES_PORT:-5433}:5432"
@@ -25,7 +25,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://festival:festival@postgres:5432/festival?schema=public
+      DATABASE_URL: postgresql://festival:Festival-Pg-2027@postgres:5432/festival?schema=public
       GRAPHQL_PORT: ${GRAPHQL_PORT:-4000}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:${GRAPHQL_PORT:-4000}}
     ports:

@@ -10,7 +10,7 @@ query: |-
   }
 variables: |-
   {
-      "username": "mallory",
+      "username": "ida.friis",
       "password": "Festival-Sofie-2027"
   }
 schema:

@@ -14,7 +14,7 @@ message:
     }
 metadata:
   - key: original-origin
-    value: 'https://evil.example'
+    value: 'https://matchday-login.dk'
 scripts:
   - type: afterResponse
     language: text/javascript

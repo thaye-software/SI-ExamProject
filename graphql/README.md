@@ -86,7 +86,7 @@ Unexpected errors are masked as `Unexpected error.`; the cause is logged on the 
 
 The **3 Security** folder in the Postman collection tries each attack. Like the gRPC collection, its attack strings are base64-encoded in the folder's script, because Postman's cloud firewall refuses to save them in plain text.
 
-**SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter. A username like `alice' OR '1'='1' --` is compared as plain text and matches no user. Ids must be positive integers, so `1 OR 1=1` is rejected with `BAD_USER_INPUT` before it reaches the database.
+**SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter. A username like `sofie.berg' OR '1'='1' --` is compared as plain text and matches no user. Ids must be positive integers, so `1 OR 1=1` is rejected with `BAD_USER_INPUT` before it reaches the database.
 
 **XSS.** Responses are JSON, which a browser doesn't render as HTML. The risk is stored XSS: a schedule note that a frontend later shows as HTML. So every free-text input (`username`, `note`) rejects HTML markup and control characters ([src/validation.ts](src/validation.ts), the same rule as the gRPC API). Error messages name the field, never the value. Every response also carries `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'` and `X-Content-Type-Options: nosniff`, so a browser that opens one directly runs no scripts and doesn't guess another content type.
 

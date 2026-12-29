@@ -4,7 +4,7 @@ services:
     container_name: food-delivery-sse-postgres
     environment:
       POSTGRES_USER: fooddelivery
-      POSTGRES_PASSWORD: fooddelivery
+      POSTGRES_PASSWORD: Delivery-Pg-2027
       POSTGRES_DB: fooddelivery
     ports:
       - "${POSTGRES_PORT:-5436}:5432"
@@ -25,7 +25,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://fooddelivery:fooddelivery@postgres:5432/fooddelivery?schema=public
+      DATABASE_URL: postgresql://fooddelivery:Delivery-Pg-2027@postgres:5432/fooddelivery?schema=public
       SSE_PORT: ${SSE_PORT:-8090}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:${SSE_PORT:-8090}}
     ports:

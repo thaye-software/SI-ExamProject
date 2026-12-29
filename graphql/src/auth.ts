@@ -26,7 +26,7 @@ export async function verifyPassword(password: string, stored: string): Promise<
 
 // Compared against when the username does not exist, so a wrong username
 // takes as long as a wrong password and does not reveal which users exist.
-const DUMMY_HASH = await hashPassword('not-a-real-password');
+const DUMMY_HASH = await hashPassword('Timing-Dummy-2027');
 
 /** The token is only ever stored as this hash. */
 export function hashToken(token: string): string {

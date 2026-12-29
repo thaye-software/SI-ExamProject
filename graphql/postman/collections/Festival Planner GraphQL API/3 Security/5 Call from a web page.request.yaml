@@ -4,7 +4,7 @@ description: 'Expects HTTP 403 with BROWSER_CALL_REJECTED. Browsers always send 
 url: '{{graphqlUrl}}'
 headers:
   - key: Origin
-    value: 'https://attacker.example'
+    value: 'https://harboursound-tickets.dk'
 query: |-
   mutation Add($performanceId: ID!) {
       addToMySchedule(performanceId: $performanceId) {

@@ -5,7 +5,7 @@ method: GET
 url: '{{websocketsHttpUrl}}/ws'
 headers:
   - key: Origin
-    value: 'https://evil.example'
+    value: 'https://matchday-login.dk'
   - key: Sec-Fetch-Site
     value: 'cross-site'
   - key: Upgrade
@@ -13,7 +13,7 @@ headers:
   - key: Connection
     value: Upgrade
   - key: Sec-WebSocket-Key
-    value: dGhlIHNhbXBsZSBub25jZQ==
+    value: 7mK2pQ9vL4sT8uY1cH6bNw==
   - key: Sec-WebSocket-Version
     value: '13'
 scripts:
