@@ -14,7 +14,7 @@ Guldberg Teknik takes purchase orders from one factory ERP over SOAP 1.2. A line
 | `UpdatePurchaseOrderLine` | Change: replace a line, including its parent order | `ValidationFault`, `NotFoundFault` |
 | `DeletePurchaseOrderLine` | Change: remove a line | `ValidationFault`, `NotFoundFault` |
 
-TypeScript on Node with [node-soap](https://github.com/vpulim/node-soap). The WSDL is generated from one operations list in [src/wsdl.ts](src/wsdl.ts) by `npm run generate:wsdl`, and the server loads [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl) at startup. Data is stored in PostgreSQL through Prisma. The namespace is `http://guldbergteknik.example/purchase-order/v1`. The service is `PurchaseOrderService` and the port is `PurchaseOrderPort`.
+TypeScript on Node with [node-soap](https://github.com/vpulim/node-soap). The WSDL is generated from one operations list in [src/wsdl.ts](src/wsdl.ts) by `npm run generate:wsdl`, which uses [xmlbuilder2](https://github.com/oozcitak/xmlbuilder2). The server loads the result, [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl), at startup, and `node-soap` uses it to read and write the XML. To add an operation, add it to the list in [src/wsdl.ts](src/wsdl.ts), regenerate the WSDL, and add its function to the list in [src/server.ts](src/server.ts). Data is stored in PostgreSQL through Prisma. The namespace is `http://guldbergteknik.example/purchase-order/v1`. The service is `PurchaseOrderService` and the port is `PurchaseOrderPort`.
 
 `node-soap` does not enforce the XSD on input. The service repeats the length and range checks.
 
@@ -146,7 +146,7 @@ A declared fault comes back with HTTP 400, `soap:Sender`, and a detail element n
 
 Get and Delete declare `ValidationFault` because a non-integer id is that fault. A missing id stays `NotFoundFault`. A line whose `purchaseOrderId` does not exist is `ValidationFault`.
 
-Any other method or path, including `GET /soap` without `?wsdl`, is HTTP 404 and a one-line hint to `POST /soap` or `GET /soap?wsdl`. `POST /soap` with a media type other than `application/soap+xml` is HTTP 415. Malformed XML and an unknown operation are HTTP 400 with a `soap:Sender` fault that has a reason but no detail, because no operation was reached. [src/shared/requestCheck.ts](src/shared/requestCheck.ts) checks this before `node-soap` handles the call.
+Any other method or path, including `GET /soap` without `?wsdl`, is HTTP 404 and a one-line hint to `POST /soap` or `GET /soap?wsdl`. `POST /soap` with a media type other than `application/soap+xml` is HTTP 415. Malformed XML and an unknown operation are HTTP 400 with a `soap:Sender` fault that has a reason but no detail, because no operation was reached. `findProblem` in [src/server.ts](src/server.ts) checks this before `node-soap` handles the call.
 
 ## Security
 
@@ -198,13 +198,11 @@ The Postman CLI must be on your PATH. A successful run ends with `failed` equal 
 
 | File | Contents |
 |---|---|
-| [src/wsdl.ts](src/wsdl.ts) | Operations list and WSDL generator |
-| [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl) | Generated WSDL |
-| [src/shared/faults.ts](src/shared/faults.ts) | SOAP sender faults |
-| [src/shared/requestCheck.ts](src/shared/requestCheck.ts) | Faults for malformed XML and unknown operations |
-| [src/shared/validation.ts](src/shared/validation.ts) | Id and text validation |
-| [src/purchaseOrder/](src/purchaseOrder) | Purchase-order types, repository, and service |
-| [src/purchaseOrderLine/](src/purchaseOrderLine) | Line types, repository, and service |
-| [src/purchaseOrderIntakeService.ts](src/purchaseOrderIntakeService.ts) | The nine operations under `PurchaseOrderService.PurchaseOrderPort` |
-| [src/server.ts](src/server.ts) | HTTP server, WSDL, media-type check |
+| [src/server.ts](src/server.ts) | **Start here.** The nine operations, the WSDL, the media-type check, and the faults for malformed XML and unknown operations |
+| [src/purchaseOrders.ts](src/purchaseOrders.ts) | The five purchase-order operations, one function each |
+| [src/purchaseOrderLines.ts](src/purchaseOrderLines.ts) | The four line operations, one function each |
+| [src/input.ts](src/input.ts) | Validation of ids and text |
+| [src/faults.ts](src/faults.ts) | SOAP faults |
+| [src/wsdl.ts](src/wsdl.ts) | Creates the WSDL: the list of operations and the five parts of the file |
+| [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl) | The generated WSDL |
 | [database/](database) | Prisma schema, migration, seed and connection |

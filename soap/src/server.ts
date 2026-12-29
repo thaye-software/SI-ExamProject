@@ -1,180 +1,120 @@
+// Start here. `answer` replies to every request, and a SOAP call ends in one of the nine operations listed below.
 import 'dotenv/config';
 
 import { readFileSync } from 'node:fs';
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { createServer, type IncomingMessage } from 'node:http';
+import { text } from 'node:stream/consumers';
+import { promisify } from 'node:util';
 
-import { listen as listenSoap, type WSDL } from 'soap';
+import { Server as SoapServer, WSDL } from 'soap';
 
-import { connectDatabase } from '../database/connection.js';
-import { PrismaPurchaseOrderRepository } from './purchaseOrder/prismaPurchaseOrderRepository.js';
-import { PrismaPurchaseOrderLineRepository } from './purchaseOrderLine/prismaPurchaseOrderLineRepository.js';
-import { createPurchaseOrderIntakeService } from './purchaseOrderIntakeService.js';
-import { findRequestProblem, parseWsdl, readBody, sendSenderFault } from './shared/requestCheck.js';
+import { senderFault, type Reply } from './faults.js';
+import {
+    createPurchaseOrderLine,
+    deletePurchaseOrderLine,
+    getPurchaseOrderLineById,
+    updatePurchaseOrderLine,
+} from './purchaseOrderLines.js';
+import {
+    createPurchaseOrder,
+    deletePurchaseOrder,
+    getPurchaseOrderById,
+    listPurchaseOrders,
+    updatePurchaseOrder,
+} from './purchaseOrders.js';
 
-const WSDL_PATH = path.join(import.meta.dirname, 'guldbergteknik.wsdl');
-const NOT_FOUND_HINT = 'POST /soap or GET /soap?wsdl';
-const UNSUPPORTED_MEDIA_HINT = 'The call must be POST with Content-Type: application/soap+xml';
+const operations = {
+    CreatePurchaseOrder: createPurchaseOrder,
+    GetPurchaseOrderById: getPurchaseOrderById,
+    ListPurchaseOrders: listPurchaseOrders,
+    UpdatePurchaseOrder: updatePurchaseOrder,
+    DeletePurchaseOrder: deletePurchaseOrder,
+    CreatePurchaseOrderLine: createPurchaseOrderLine,
+    GetPurchaseOrderLineById: getPurchaseOrderLineById,
+    UpdatePurchaseOrderLine: updatePurchaseOrderLine,
+    DeletePurchaseOrderLine: deletePurchaseOrderLine,
+};
 
-export type PurchaseOrderSoapServices = ReturnType<typeof createPurchaseOrderIntakeService>;
+const port = Number(process.env.SOAP_PORT ?? 8000);
 
-export function readWsdl(filePath = WSDL_PATH): string {
+// The contract. wsdl.ts creates this file.
+const wsdlText = readFileSync(new URL('guldbergteknik.wsdl', import.meta.url), 'utf8');
+const wsdl = new WSDL(wsdlText, '', { forceSoap12Headers: true });
+await promisify(wsdl.onReady.bind(wsdl))();
+
+// node-soap turns the XML into a call to one of the operations, and what that returns or throws into XML.
+const soap = new SoapServer(null, '/soap', { PurchaseOrderService: { PurchaseOrderPort: operations } }, wsdl);
+
+const server = createServer(async (request, response) => {
+    const { status, contentType, body } = await answer(request);
+    response.writeHead(status, {
+        'Content-Type': contentType,
+        // XSS protection: a browser that opens a reply directly runs no scripts and guesses no other content type.
+        'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+        'X-Content-Type-Options': 'nosniff',
+    });
+    response.end(body);
+});
+
+async function answer(request: IncomingMessage): Promise<Reply> {
+    const url = URL.parse(request.url ?? '/', 'http://localhost');
+
+    if (url?.pathname === '/soap' && request.method === 'GET' && url.searchParams.has('wsdl')) {
+        return { status: 200, contentType: 'text/xml', body: wsdlText };
+    }
+    if (url?.pathname === '/soap' && request.method === 'POST') {
+        return answerSoapCall(request);
+    }
+    return plainText(404, 'POST /soap or GET /soap?wsdl');
+}
+
+async function answerSoapCall(request: IncomingMessage): Promise<Reply> {
+    // CSRF protection. A form on another web page cannot send this content type, and a script on another page
+    // must first ask permission with a CORS preflight, which this server never grants.
+    const mediaType = request.headers['content-type']?.split(';')[0]?.trim().toLowerCase();
+    if (mediaType !== 'application/soap+xml') {
+        return plainText(415, 'The call must be POST with Content-Type: application/soap+xml');
+    }
+
+    let xml: string;
     try {
-        return readFileSync(filePath, 'utf8');
+        xml = await text(request);
     } catch {
-        throw new Error('WSDL file is missing. Run npm run generate:wsdl.');
-    }
-}
-
-export async function start({
-    port,
-    services,
-}: {
-    port: number;
-    services: PurchaseOrderSoapServices;
-}): Promise<Server> {
-    const wsdl = readWsdl();
-    const soapHttp = createServer();
-    await attachSoapServer(soapHttp, services, wsdl);
-    const parsedWsdl = await parseWsdl(wsdl);
-
-    const server = createServer((req, res) => {
-        res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
-        res.setHeader('X-Content-Type-Options', 'nosniff');
-        handleRequest(req, res, wsdl, soapHttp, parsedWsdl);
-    });
-
-    await new Promise<void>((resolve, reject) => {
-        server.once('error', reject);
-        server.listen(port, () => {
-            server.off('error', reject);
-            resolve();
-        });
-    });
-
-    return server;
-}
-
-async function attachSoapServer(soapHttp: Server, services: PurchaseOrderSoapServices, wsdl: string): Promise<void> {
-    await new Promise<void>((resolve, reject) => {
-        listenSoap(soapHttp, {
-            path: '/soap',
-            services,
-            xml: wsdl,
-            forceSoap12Headers: true,
-            suppressStack: true,
-            callback: (error: unknown) => {
-                if (error) {
-                    reject(error);
-                    return;
-                }
-
-                resolve();
-            },
-        });
-    });
-}
-
-function handleRequest(
-    req: IncomingMessage,
-    res: ServerResponse,
-    wsdl: string,
-    soapHttp: Server,
-    parsedWsdl: WSDL,
-): void {
-    const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-
-    if (req.method === 'GET' && url.pathname === '/soap' && url.searchParams.has('wsdl')) {
-        res.writeHead(200, { 'Content-Type': 'text/xml' });
-        res.end(wsdl);
-        return;
+        return senderFault(400, 'The request body could not be read');
     }
 
-    if (req.method === 'POST' && url.pathname === '/soap') {
-        if (readMediaType(req.headers['content-type']) === 'application/soap+xml') {
-            void handleSoapCall(req, res, soapHttp, parsedWsdl);
-            return;
-        }
-
-        res.writeHead(415, { 'Content-Type': 'text/plain; charset=utf-8' });
-        res.end(UNSUPPORTED_MEDIA_HINT);
-        return;
-    }
-
-    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end(NOT_FOUND_HINT);
-}
-
-async function handleSoapCall(
-    req: IncomingMessage,
-    res: ServerResponse,
-    soapHttp: Server,
-    parsedWsdl: WSDL,
-): Promise<void> {
-    let xml: string | undefined;
-    try {
-        xml = await readBody(req);
-    } catch {
-        sendSenderFault(res, 400, 'The request body could not be read');
-        return;
-    }
-
-    if (xml === undefined) {
-        sendSenderFault(res, 413, 'The request body is too large');
-        return;
-    }
-
-    const problem = findRequestProblem(xml, parsedWsdl);
+    const problem = findProblem(xml);
     if (problem) {
-        sendSenderFault(res, 400, problem);
-        return;
+        return senderFault(400, problem);
     }
 
-    delete req.headers.soapaction;
-    soapHttp.emit('request', Object.assign(req, { body: xml }), res);
+    const { statusCode, body } = await soap.processRequest(xml);
+    return { status: statusCode, contentType: 'application/soap+xml; charset=utf-8', body };
 }
 
-function readMediaType(header: string | string[] | undefined): string {
-    const value = Array.isArray(header) ? header[0] : header;
-    if (!value) {
-        return '';
+// node-soap would answer these mistakes with a 500 that blames the server, so they are caught first.
+function findProblem(xml: string): string | undefined {
+    if (xml.trim() === '') {
+        return 'The request body is empty';
     }
 
-    return value.split(';', 1)[0]?.trim().toLowerCase() ?? '';
-}
-
-async function main(): Promise<void> {
+    const unknownOperation = 'The SOAP Body does not contain an operation from the WSDL';
     try {
-        readWsdl();
+        const body = wsdl.xmlToObject(xml)?.Body ?? {};
+        const element = Object.keys(body).find((key) => key !== 'attributes');
+        const isKnown = Object.keys(operations).some((name) => element === `${name}Request`);
+        return isKnown ? undefined : unknownOperation;
     } catch (error) {
-        console.error(error instanceof Error ? error.message : error);
-        process.exit(1);
+        const reason = (error as { Fault?: { faultstring?: string } }).Fault?.faultstring;
+        return reason === 'Invalid XML' ? 'The request body is not well-formed XML' : unknownOperation;
     }
+}
 
-    const db = connectDatabase();
-    const services = createPurchaseOrderIntakeService({
-        orders: new PrismaPurchaseOrderRepository(db),
-        lines: new PrismaPurchaseOrderLineRepository(db),
-    });
-    const port = Number(process.env.SOAP_PORT ?? 8000);
-    await start({ port, services });
+function plainText(status: number, body: string): Reply {
+    return { status, contentType: 'text/plain; charset=utf-8', body };
+}
+
+server.listen(port, () => {
     console.log(`POST http://localhost:${port}/soap`);
     console.log(`GET http://localhost:${port}/soap?wsdl`);
-}
-
-function isExecutedDirectly(): boolean {
-    const entry = process.argv[1];
-    if (!entry) {
-        return false;
-    }
-
-    return path.resolve(entry) === path.resolve(fileURLToPath(import.meta.url));
-}
-
-if (isExecutedDirectly()) {
-    main().catch((error: unknown) => {
-        console.error(error);
-        process.exitCode = 1;
-    });
-}
+});
