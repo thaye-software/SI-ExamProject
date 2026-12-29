@@ -87,16 +87,16 @@ npm run test:postman
 
 A successful run ends with `failed` equal to 0. The WebSocket requests still have to be checked in the Postman app.
 
-- **Positive:** `1_Place_order`, then `2_Customer_chat` and `3_Courier_chat` on seed order 3. To chat about the order you just placed, enter its `id` and `courierId` in the collection variables `orderId` and `courierId`.
+- **Positive:** `Place_order`, then `Customer_chat` and `Courier_chat` on seed order 3. To chat about the order you just placed, enter its `id` and `courierId` in the collection variables `orderId` and `courierId`.
 - **Negative:** 14 requests. Chat tests use seed order 1 (customer 1, courier 1).
-- **Security:** SQL injection, XSS and CSRF. Send *1_Attack_strings_A_Prepare_attack_strings* first: it decodes the attack strings, which are base64-encoded because Postman's cloud firewall refuses them in plain text.
+- **Security:** SQL injection, XSS and CSRF. Send *Attack_strings_A_Prepare_attack_strings* first: it decodes the attack strings, which are base64-encoded because Postman's cloud firewall refuses them in plain text.
 - **Protocol:** what WebSockets do differently from gRPC and SSE: orders and chat on one socket, a socket that survives an error, one join per socket, and a binary frame that closes the socket with code 1003.
 
-[postman/screenshots.pdf](postman/screenshots.pdf) is a recorded run from 2026-12-25. It does not include *6_Join_without_fields* or the *Protocol* folder, and its *2_Place_order_with_blank_item* message has since changed. The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching gRPC and SSE tests.
+[postman/screenshots.pdf](postman/screenshots.pdf) is a recorded run from 2026-12-25. It does not include *Join_without_fields* or the *Protocol* folder, and its *Place_order_with_blank_item* message has since changed. The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching gRPC and SSE tests.
 
 ### How to demo Chat
 
-1. Connect **2_Customer_chat** and **3_Courier_chat** in two tabs, and send `1 joinChat` in each.
+1. Connect **Customer_chat** and **Courier_chat** in two tabs, and send `1 joinChat` in each.
 2. Send `2 chatMessage` from one. The `chatMessage` frame appears on both sockets.
 
 ## Test data

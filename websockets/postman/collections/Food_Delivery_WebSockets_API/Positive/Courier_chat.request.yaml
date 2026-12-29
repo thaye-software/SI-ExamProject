@@ -1,0 +1,6 @@
+$kind: websocket-request
+name: 'Courier_chat'
+description: 'Bidirectional. The chat window of courier {{courierId}} on order {{orderId}}. Connect and send 1 joinChat: expects chatHistory. Send 2 chatMessage: expects a chatMessage with role COURIER here and in Customer chat, if that socket is still open.'
+url: '{{websocketsUrl}}'
+messages: './.resources/Courier_chat.resources/messages'
+order: 3000

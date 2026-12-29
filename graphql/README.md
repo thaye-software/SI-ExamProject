@@ -106,7 +106,7 @@ The **Security** folder in the Postman collection tries each attack. Like the gR
 
 The collection is in [postman/collections/Festival_Planner_GraphQL_API](postman/collections/Festival_Planner_GraphQL_API), in Postman's v3 format, with the `Festival Planner Local` environment in [postman/environments](postman/environments). Get it into the app by pushing it to a workspace, the same way as the gRPC collection (see [grpc/README.md](../grpc/README.md#test-it)).
 
-The collection sends the token saved by **1_Session_A_Login_as_sofie_berg** as a bearer token on every request that doesn't set its own auth.
+The collection sends the token saved by **Session_A_Login_as_sofie_berg** as a bearer token on every request that doesn't set its own auth.
 
 - **Positive** (7 requests) logs in, browses festivals and artists, adds performance 4 to the schedule, reads it and removes it again, so the collection can be rerun without reseeding.
 - **Negative** (11 requests) wrong credentials, missing and invalid tokens, unknown and malformed ids, a field that isn't in the schema, and overlapping performances. It never changes data.

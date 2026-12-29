@@ -1,0 +1,27 @@
+$kind: http-request
+name: 'Stream_only_goes_one_way'
+description: 'Expects HTTP 405. A chat message is posted to the stream itself. SSE only sends from server to client, so writing needs a separate POST to /orders/1/messages. gRPC and WebSockets send and receive on the same stream.'
+method: POST
+url: '{{sseUrl}}/orders/1/events'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "role": "customer",
+      "participantId": 1,
+      "text": "Sent to the stream"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('status is 405', () => {
+          pm.response.to.have.status(405);
+      });
+      pm.test('code is METHOD_NOT_ALLOWED', () => {
+          pm.expect(pm.response.json().code).to.eql('METHOD_NOT_ALLOWED');
+      });
+order: 1000

@@ -13,7 +13,7 @@
           "name": "Positive",
           "item": [
             {
-              "name": "1_Session_A_Login_as_Mette_Holm",
+              "name": "Session_A_Login_as_Mette_Holm",
               "request": {
                 "method": "POST",
                 "header": [
@@ -41,7 +41,7 @@
               ]
             },
             {
-              "name": "2_Search_and_paginate_clubs",
+              "name": "Search_and_paginate_clubs",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/clubs?q=K%C3%B8benhavn&page=1&size=1"
@@ -58,7 +58,7 @@
               ]
             },
             {
-              "name": "3_Get_one_club_by_ID",
+              "name": "Get_one_club_by_ID",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/clubs/1"
@@ -75,7 +75,7 @@
               ]
             },
             {
-              "name": "4_Search_and_paginate_fixtures",
+              "name": "Search_and_paginate_fixtures",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/fixtures?q=United&page=1&size=2&status=completed"
@@ -92,7 +92,7 @@
               ]
             },
             {
-              "name": "5_Get_one_fixture_by_ID",
+              "name": "Get_one_fixture_by_ID",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/fixtures/1"
@@ -109,7 +109,7 @@
               ]
             },
             {
-              "name": "6_Search_and_paginate_my_match_reports",
+              "name": "Search_and_paginate_my_match_reports",
               "request": {
                 "method": "GET",
                 "header": [
@@ -132,7 +132,7 @@
               ]
             },
             {
-              "name": "7_Get_one_match_report_by_ID",
+              "name": "Get_one_match_report_by_ID",
               "request": {
                 "method": "GET",
                 "header": [
@@ -155,7 +155,7 @@
               ]
             },
             {
-              "name": "8_Match_report_A_Create_a_draft_match_report",
+              "name": "Match_report_A_Create_a_draft_match_report",
               "request": {
                 "method": "POST",
                 "header": [
@@ -186,7 +186,7 @@
               ]
             },
             {
-              "name": "8_Match_report_B_Replace_the_draft_match_report",
+              "name": "Match_report_B_Replace_the_draft_match_report",
               "request": {
                 "method": "PUT",
                 "header": [
@@ -217,7 +217,7 @@
               ]
             },
             {
-              "name": "8_Match_report_C_Delete_the_draft_match_report",
+              "name": "Match_report_C_Delete_the_draft_match_report",
               "request": {
                 "method": "DELETE",
                 "header": [
@@ -245,7 +245,7 @@
           "name": "Negative",
           "item": [
             {
-              "name": "1_Wrong_password",
+              "name": "Wrong_password",
               "request": {
                 "method": "POST",
                 "header": [
@@ -272,7 +272,7 @@
               ]
             },
             {
-              "name": "2_Invalid_pagination",
+              "name": "Invalid_pagination",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/clubs?page=0&size=51"
@@ -289,7 +289,7 @@
               ]
             },
             {
-              "name": "3_Unknown_fixture",
+              "name": "Unknown_fixture",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/fixtures/99999"
@@ -306,7 +306,7 @@
               ]
             },
             {
-              "name": "4_Match_reports_without_token",
+              "name": "Match_reports_without_token",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/match-reports?page=1&size=10"
@@ -323,7 +323,7 @@
               ]
             },
             {
-              "name": "5_Another_referees_report_is_hidden",
+              "name": "Another_referees_report_is_hidden",
               "request": {
                 "method": "GET",
                 "header": [
@@ -346,7 +346,7 @@
               ]
             },
             {
-              "name": "6_Report_for_a_scheduled_fixture",
+              "name": "Report_for_a_scheduled_fixture",
               "request": {
                 "method": "POST",
                 "header": [
@@ -382,7 +382,7 @@
           "name": "Security",
           "item": [
             {
-              "name": "1_SQL_injection_is_treated_as_search_text",
+              "name": "SQL_injection_is_treated_as_search_text",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/clubs?q=%27%20OR%20%271%27%3D%271%27%20--&page=1&size=10"
@@ -399,7 +399,7 @@
               ]
             },
             {
-              "name": "2_Stored_XSS_is_rejected",
+              "name": "Stored_XSS_is_rejected",
               "request": {
                 "method": "POST",
                 "header": [
@@ -430,7 +430,7 @@
               ]
             },
             {
-              "name": "3_Browser_CSRF_call_is_rejected",
+              "name": "Browser_CSRF_call_is_rejected",
               "request": {
                 "method": "GET",
                 "header": [
@@ -458,7 +458,7 @@
           "name": "Logout",
           "item": [
             {
-              "name": "1_Session_B_Logout_and_blacklist_JWT",
+              "name": "Session_B_Logout_and_blacklist_JWT",
               "request": {
                 "method": "DELETE",
                 "header": [
@@ -489,7 +489,7 @@
               ]
             },
             {
-              "name": "1_Session_C_Revoked_JWT_is_refused",
+              "name": "Session_C_Revoked_JWT_is_refused",
               "request": {
                 "method": "GET",
                 "header": [
@@ -558,7 +558,7 @@
           ],
           "item": [
             {
-              "name": "1_Normal_login",
+              "name": "Normal_login",
               "request": {
                 "method": "POST",
                 "header": [
@@ -585,7 +585,7 @@
               ]
             },
             {
-              "name": "2_Login_with_OAuth2",
+              "name": "Login_with_OAuth2",
               "request": {
                 "description": "Open the Authorization tab, press Get New Access Token, log in as mette.holm / Referee-Mette-2027, press Use Token, then Send. Without a token the API answers 401 and the test is skipped, so the collection can still run unattended.",
                 "auth": {
@@ -697,7 +697,7 @@
           "name": "Positive",
           "item": [
             {
-              "name": "1_Session_A_Login_as_sofie_berg",
+              "name": "Session_A_Login_as_sofie_berg",
               "description": "Returns a bearer token and saves it in the token collection variable. Only its SHA-256 hash is stored on the server.",
               "event": [
                 {
@@ -736,7 +736,7 @@
               }
             },
             {
-              "name": "2_List_festivals",
+              "name": "List_festivals",
               "description": "Public query. Both seeded festivals, ordered by start date.",
               "event": [
                 {
@@ -775,7 +775,7 @@
               }
             },
             {
-              "name": "3_Festival_with_stages_and_performances",
+              "name": "Festival_with_stages_and_performances",
               "description": "Public query. One festival with its nested stages, performances and artists in a single request.",
               "event": [
                 {
@@ -819,7 +819,7 @@
               }
             },
             {
-              "name": "4_Artist_with_performances",
+              "name": "Artist_with_performances",
               "description": "Public query. Every performance of one artist, across festivals, with stage and festival.",
               "event": [
                 {
@@ -859,7 +859,7 @@
               }
             },
             {
-              "name": "5_Schedule_A_Add_performance_to_schedule",
+              "name": "Schedule_A_Add_performance_to_schedule",
               "description": "Authenticated mutation. Adds performance 4, which overlaps nothing in the schedule of sofie.berg, with a note.",
               "event": [
                 {
@@ -896,7 +896,7 @@
               }
             },
             {
-              "name": "5_Schedule_B_My_schedule",
+              "name": "Schedule_B_My_schedule",
               "description": "Authenticated query. The seeded performance 1 and the performance 4 just added, ordered by start time.",
               "event": [
                 {
@@ -932,7 +932,7 @@
               }
             },
             {
-              "name": "5_Schedule_C_Remove_performance_from_schedule",
+              "name": "Schedule_C_Remove_performance_from_schedule",
               "description": "Authenticated mutation. Removes performance 4 again, so the collection can be rerun.",
               "event": [
                 {
@@ -973,7 +973,7 @@
           "name": "Negative",
           "item": [
             {
-              "name": "1_Wrong_password",
+              "name": "Wrong_password",
               "description": "Expects UNAUTHENTICATED.",
               "event": [
                 {
@@ -1010,7 +1010,7 @@
               }
             },
             {
-              "name": "2_Unknown_user",
+              "name": "Unknown_user",
               "description": "Expects UNAUTHENTICATED, with the same message as a wrong password, so it does not reveal which users exist.",
               "event": [
                 {
@@ -1050,7 +1050,7 @@
               }
             },
             {
-              "name": "3_Blank_username",
+              "name": "Blank_username",
               "description": "Expects BAD_USER_INPUT on the username field.",
               "event": [
                 {
@@ -1087,7 +1087,7 @@
               }
             },
             {
-              "name": "4_Festival_that_does_not_exist",
+              "name": "Festival_that_does_not_exist",
               "description": "Expects NOT_FOUND for festival 999.",
               "event": [
                 {
@@ -1124,7 +1124,7 @@
               }
             },
             {
-              "name": "5_Artist_with_invalid_id",
+              "name": "Artist_with_invalid_id",
               "description": "Expects BAD_USER_INPUT, since ids must be positive integers.",
               "event": [
                 {
@@ -1161,7 +1161,7 @@
               }
             },
             {
-              "name": "6_Field_that_is_not_in_the_schema",
+              "name": "Field_that_is_not_in_the_schema",
               "description": "Expects GRAPHQL_VALIDATION_FAILED, since Festival has no ticketPrice field in the SDL schema.",
               "event": [
                 {
@@ -1198,7 +1198,7 @@
               }
             },
             {
-              "name": "7_My_schedule_without_token",
+              "name": "My_schedule_without_token",
               "description": "Expects UNAUTHENTICATED, since mySchedule needs a bearer token.",
               "event": [
                 {
@@ -1235,7 +1235,7 @@
               }
             },
             {
-              "name": "8_Add_to_schedule_with_invalid_token",
+              "name": "Add_to_schedule_with_invalid_token",
               "description": "Expects UNAUTHENTICATED, since the bearer token was never issued.",
               "event": [
                 {
@@ -1279,7 +1279,7 @@
               }
             },
             {
-              "name": "9_Add_overlapping_performance",
+              "name": "Add_overlapping_performance",
               "description": "Expects SCHEDULE_CONFLICT. Performance 2 (21:00-22:30) overlaps performance 1 (20:00-21:30), which is already in the schedule of sofie.berg.",
               "event": [
                 {
@@ -1316,7 +1316,7 @@
               }
             },
             {
-              "name": "10_Add_performance_that_does_not_exist",
+              "name": "Add_performance_that_does_not_exist",
               "description": "Expects NOT_FOUND for performance 999.",
               "event": [
                 {
@@ -1350,7 +1350,7 @@
               }
             },
             {
-              "name": "11_Remove_performance_not_in_schedule",
+              "name": "Remove_performance_not_in_schedule",
               "description": "Expects NOT_FOUND, since performance 5 is not in the schedule of sofie.berg.",
               "event": [
                 {
@@ -1390,7 +1390,7 @@
           "name": "Security",
           "item": [
             {
-              "name": "1_SQL_injection_in_login_username",
+              "name": "SQL_injection_in_login_username",
               "description": "Expects UNAUTHENTICATED. The username is followed by an always-true SQL condition (sqlUsername in the folder script). Prisma sends it as a query parameter, so it is compared as plain text and matches no user.",
               "event": [
                 {
@@ -1427,7 +1427,7 @@
               }
             },
             {
-              "name": "2_SQL_injection_in_festival_id",
+              "name": "SQL_injection_in_festival_id",
               "description": "Expects BAD_USER_INPUT. An always-true SQL condition (sqlId in the folder script) is not a positive integer, so it never reaches the database.",
               "event": [
                 {
@@ -1464,7 +1464,7 @@
               }
             },
             {
-              "name": "3_Script_tag_in_schedule_note",
+              "name": "Script_tag_in_schedule_note",
               "description": "Expects BAD_USER_INPUT on the note field. Text containing HTML markup (scriptTag in the folder script) is rejected and nothing is added.",
               "event": [
                 {
@@ -1501,7 +1501,7 @@
               }
             },
             {
-              "name": "4_Img_onerror_in_login_username",
+              "name": "Img_onerror_in_login_username",
               "description": "Expects BAD_USER_INPUT on the username field (imgOnerror in the folder script).",
               "event": [
                 {
@@ -1541,7 +1541,7 @@
               }
             },
             {
-              "name": "5_Call_from_a_web_page",
+              "name": "Call_from_a_web_page",
               "description": "Expects HTTP 403 with BROWSER_CALL_REJECTED. Browsers always send an Origin header on cross-origin POSTs and page scripts cannot remove it, so a request carrying one came from a web page.",
               "event": [
                 {
@@ -1611,7 +1611,7 @@
           "name": "Logout",
           "item": [
             {
-              "name": "1_Session_B_Logout",
+              "name": "Session_B_Logout",
               "description": "Authenticated mutation. Deletes the session, so the token stops working.",
               "event": [
                 {
@@ -1646,7 +1646,7 @@
               }
             },
             {
-              "name": "1_Session_C_My_schedule_with_revoked_token",
+              "name": "Session_C_My_schedule_with_revoked_token",
               "description": "Expects UNAUTHENTICATED with the token that was just revoked.",
               "event": [
                 {
@@ -1680,10 +1680,10 @@
               }
             }
           ],
-          "description": "Revokes the token saved by \"1_Session_A_Login_as_sofie_berg\" and checks that it can no longer be used."
+          "description": "Revokes the token saved by \"Session_A_Login_as_sofie_berg\" and checks that it can no longer be used."
         }
       ],
-      "description": "Positive and negative tests for the festival planner GraphQL API (graphql/ in this repository).\n\nStart Postgres, seed it and start the server first (see graphql/README.md).\n\nEvery request sends the bearer token saved by \"Positive / 1_Session_A_Login_as_sofie_berg\", unless it sets its own auth.\n\"Positive\" adds performance 4 to the schedule of sofie.berg and removes it again, so the collection can be\nrun again without reseeding. \"Negative\" and \"Security\" only use seed data and change nothing.\n\"Logout\" revokes the token and checks that it no longer works, so it runs last.\n\nErrors come back with HTTP 200 and a code in errors[0].extensions.code, so the tests check that code.",
+      "description": "Positive and negative tests for the festival planner GraphQL API (graphql/ in this repository).\n\nStart Postgres, seed it and start the server first (see graphql/README.md).\n\nEvery request sends the bearer token saved by \"Positive / Session_A_Login_as_sofie_berg\", unless it sets its own auth.\n\"Positive\" adds performance 4 to the schedule of sofie.berg and removes it again, so the collection can be\nrun again without reseeding. \"Negative\" and \"Security\" only use seed data and change nothing.\n\"Logout\" revokes the token and checks that it no longer works, so it runs last.\n\nErrors come back with HTTP 200 and a code in errors[0].extensions.code, so the tests check that code.",
       "auth": {
         "type": "bearer",
         "bearer": [
@@ -1702,7 +1702,7 @@
           "name": "Positive",
           "item": [
             {
-              "name": "1_Get_WSDL",
+              "name": "Get_WSDL",
               "description": "Twin of unit test \"Get WSDL\". GET the generated WSDL. The body names the service, the header operations, and the three faults.",
               "event": [
                 {
@@ -1738,7 +1738,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_A_Create_purchase_order",
+              "name": "Purchase_order_A_Create_purchase_order",
               "description": "Twin of unit test \"Create purchase order\". Create PO-2026-1044 for AAR-01 with the gate note. Saves the new id to parentId.",
               "event": [
                 {
@@ -1789,7 +1789,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_B_Get_purchase_order",
+              "name": "Purchase_order_B_Get_purchase_order",
               "description": "Twin of unit test \"Get purchase order\". Get parentId. The number, the site, and the note are in the body.",
               "event": [
                 {
@@ -1836,7 +1836,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_C_List_purchase_orders",
+              "name": "Purchase_order_C_List_purchase_orders",
               "description": "Twin of unit test \"List purchase orders\". Empty ListPurchaseOrdersRequest. PO-2026-1044 and PO-2026-1001 are both present, once each.",
               "event": [
                 {
@@ -1885,7 +1885,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_D_Update_purchase_order",
+              "name": "Purchase_order_D_Update_purchase_order",
               "description": "Twin of unit test \"Update purchase order\". Change the note on parentId to \"Gate closes at 14:00\".",
               "event": [
                 {
@@ -1932,7 +1932,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_E_Get_purchase_order_after_update",
+              "name": "Purchase_order_E_Get_purchase_order_after_update",
               "description": "Twin of unit test \"Get purchase order after update\". Get parentId after the note change. The new note is present. The old note is absent.",
               "event": [
                 {
@@ -1978,7 +1978,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_F_Create_purchase_order_line",
+              "name": "Purchase_order_F_Create_purchase_order_line",
               "description": "Twin of unit test \"Create purchase order line\". Reserve article 6204-2RSH, quantity 40, against parentId. Saves the new id to childId.",
               "event": [
                 {
@@ -2029,7 +2029,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_G_Get_purchase_order_line",
+              "name": "Purchase_order_G_Get_purchase_order_line",
               "description": "Twin of unit test \"Get purchase order line\". Get childId. The article, quantity 40, and the parent id are in the body.",
               "event": [
                 {
@@ -2077,7 +2077,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_H_Update_purchase_order_line",
+              "name": "Purchase_order_H_Update_purchase_order_line",
               "description": "Twin of unit test \"Update purchase order line\". Change childId to quantity 24. The article and parent stay the same.",
               "event": [
                 {
@@ -2124,7 +2124,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_I_Get_purchase_order_line_after_update",
+              "name": "Purchase_order_I_Get_purchase_order_line_after_update",
               "description": "Twin of unit test \"Get purchase order line after update\". Get childId after the quantity change. Quantity is 24.",
               "event": [
                 {
@@ -2169,7 +2169,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_J_Update_line_moves_to_another_purchase_order",
+              "name": "Purchase_order_J_Update_line_moves_to_another_purchase_order",
               "description": "Twin of unit test \"Update line moves to another purchase order\". Point childId at seed order 2, get it, then point it back at parentId. A line may move to an order that exists.",
               "event": [
                 {
@@ -2261,7 +2261,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_K_Delete_purchase_order_line",
+              "name": "Purchase_order_K_Delete_purchase_order_line",
               "description": "Twin of unit test \"Delete purchase order line\". Delete childId.",
               "event": [
                 {
@@ -2308,7 +2308,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_L_Delete_purchase_order",
+              "name": "Purchase_order_L_Delete_purchase_order",
               "description": "Twin of unit test \"Delete purchase order\". Delete parentId after its line is gone.",
               "event": [
                 {
@@ -2355,7 +2355,7 @@
               }
             },
             {
-              "name": "2_Purchase_order_M_Get_purchase_order_after_delete",
+              "name": "Purchase_order_M_Get_purchase_order_after_delete",
               "description": "Twin of unit test \"Get purchase order after delete\". Get parentId after delete. HTTP 400, tns:NotFoundFault.",
               "event": [
                 {
@@ -2400,7 +2400,7 @@
               }
             },
             {
-              "name": "3_Optional_note_A_Create_purchase_order_without_delivery_note",
+              "name": "Optional_note_A_Create_purchase_order_without_delivery_note",
               "description": "Twin of unit test \"Create purchase order without delivery note\". Create PO-2026-1045 for AAR-01 with no deliveryNote. Saves the new id to noNoteOrderId.",
               "event": [
                 {
@@ -2451,7 +2451,7 @@
               }
             },
             {
-              "name": "3_Optional_note_B_Get_purchase_order_without_delivery_note",
+              "name": "Optional_note_B_Get_purchase_order_without_delivery_note",
               "description": "Twin of unit test \"Get purchase order without delivery note\". Get noNoteOrderId. The body has no deliveryNote element.",
               "event": [
                 {
@@ -2497,7 +2497,7 @@
               }
             },
             {
-              "name": "3_Optional_note_C_Delete_purchase_order_without_lines",
+              "name": "Optional_note_C_Delete_purchase_order_without_lines",
               "description": "Twin of unit test \"Delete purchase order without lines\". Delete noNoteOrderId. parentId stays the first created order through the line walk.",
               "event": [
                 {
@@ -2550,7 +2550,7 @@
           "name": "Negative",
           "item": [
             {
-              "name": "1_Get_purchase_order_that_does_not_exist",
+              "name": "Get_purchase_order_that_does_not_exist",
               "description": "Twin of unit test \"Get purchase order that does not exist\". Get missingId. HTTP 400, soap:Sender, tns:NotFoundFault, message contains \"does not exist\".",
               "event": [
                 {
@@ -2599,7 +2599,7 @@
               }
             },
             {
-              "name": "2_Get_purchase_order_with_a_non_integer_id",
+              "name": "Get_purchase_order_with_a_non_integer_id",
               "description": "Twin of unit test \"Get purchase order with a non-integer id\". The id element is abc. HTTP 400, tns:ValidationFault.",
               "event": [
                 {
@@ -2645,7 +2645,7 @@
               }
             },
             {
-              "name": "3_Create_purchase_order_with_a_missing_buyer_order_number",
+              "name": "Create_purchase_order_with_a_missing_buyer_order_number",
               "description": "Twin of unit test \"Create purchase order with a missing buyer order number\". The request omits buyerOrderNumber. ValidationFault.",
               "event": [
                 {
@@ -2691,7 +2691,7 @@
               }
             },
             {
-              "name": "4_Create_purchase_order_with_a_buyer_order_number_that_is_too_long",
+              "name": "Create_purchase_order_with_a_buyer_order_number_that_is_too_long",
               "description": "Twin of unit test \"Create purchase order with a buyer order number that is too long\". 31 characters. ValidationFault.",
               "event": [
                 {
@@ -2737,7 +2737,7 @@
               }
             },
             {
-              "name": "5_Create_purchase_order_with_a_duplicate_buyer_order_number",
+              "name": "Create_purchase_order_with_a_duplicate_buyer_order_number",
               "description": "Twin of unit test \"Create purchase order with a duplicate buyer order number\". PO-2026-1001 again. ValidationFault. A list still contains that number once.",
               "event": [
                 {
@@ -2812,7 +2812,7 @@
               }
             },
             {
-              "name": "6_Delete_purchase_order_that_still_has_lines",
+              "name": "Delete_purchase_order_that_still_has_lines",
               "description": "Twin of unit test \"Delete purchase order that still has lines\". Seed id 1. HTTP 400, tns:ConflictFault. The message names id 1 and one line.",
               "event": [
                 {
@@ -2861,7 +2861,7 @@
               }
             },
             {
-              "name": "7_Create_line_with_quantity_0",
+              "name": "Create_line_with_quantity_0",
               "description": "Twin of unit test \"Create line with quantity 0\". Quantity 0. ValidationFault.",
               "event": [
                 {
@@ -2907,7 +2907,7 @@
               }
             },
             {
-              "name": "8_Create_line_for_a_purchase_order_that_does_not_exist",
+              "name": "Create_line_for_a_purchase_order_that_does_not_exist",
               "description": "Twin of unit test \"Create line for a purchase order that does not exist\". purchaseOrderId missingId. ValidationFault. The message says the purchase order does not exist. The body does not contain tns:NotFoundFault.",
               "event": [
                 {
@@ -2959,7 +2959,7 @@
               }
             },
             {
-              "name": "9_Get_line_that_does_not_exist",
+              "name": "Get_line_that_does_not_exist",
               "description": "Twin of unit test \"Get line that does not exist\". Get missingId. NotFoundFault.",
               "event": [
                 {
@@ -3005,7 +3005,7 @@
               }
             },
             {
-              "name": "10_Malformed_XML",
+              "name": "Malformed_XML",
               "description": "POST a body that is not XML. HTTP 400, soap:Sender.",
               "event": [
                 {
@@ -3054,7 +3054,7 @@
               }
             },
             {
-              "name": "11_Unknown_operation",
+              "name": "Unknown_operation",
               "description": "The body names an operation that is not in the WSDL. HTTP 400, soap:Sender.",
               "event": [
                 {
@@ -3103,7 +3103,7 @@
               }
             },
             {
-              "name": "12_GET_without_wsdl",
+              "name": "GET_without_wsdl",
               "description": "Twin of unit test \"GET without wsdl\". GET /soap without ?wsdl. HTTP 404.",
               "event": [
                 {
@@ -3135,7 +3135,7 @@
           "name": "Security",
           "item": [
             {
-              "name": "1_SQL_injection_in_buyer_order_number",
+              "name": "SQL_injection_in_buyer_order_number",
               "description": "Twin of unit test \"SQL injection in buyer order number\". Create returns HTTP 200. Get returns that exact text. List still has one element per real order. Delete the created order at the end so the seed is unchanged.",
               "event": [
                 {
@@ -3262,7 +3262,7 @@
               }
             },
             {
-              "name": "2_SQL_injection_in_purchase_order_id",
+              "name": "SQL_injection_in_purchase_order_id",
               "description": "Twin of unit test \"SQL injection in purchase order id\". Get whose id element is the sqlPurchaseOrderId payload from the folder script. node-soap converts that text to 1. HTTP 200. The body contains PO-2026-1001 and no SQL error text. A following get still shows PO-2026-1001.",
               "event": [
                 {
@@ -3355,7 +3355,7 @@
               }
             },
             {
-              "name": "3_Script_tag_in_delivery_note",
+              "name": "Script_tag_in_delivery_note",
               "description": "Twin of unit test \"Script tag in delivery note\". Create returns HTTP 200. Get returns the note. The body contains &lt;script and does not contain a raw <script element. A list shows the new order before the delete.",
               "event": [
                 {
@@ -3471,7 +3471,7 @@
               }
             },
             {
-              "name": "4_Img_onerror_in_ship_to_site",
+              "name": "Img_onerror_in_ship_to_site",
               "description": "Twin of unit test \"Img onerror in ship-to site\". Create returns HTTP 200. Get returns the site. The body contains &lt;img and does not contain a raw <img element. A list shows the new order before the delete.",
               "event": [
                 {
@@ -3587,7 +3587,7 @@
               }
             },
             {
-              "name": "5_Call_from_a_web_page",
+              "name": "Call_from_a_web_page",
               "description": "Expects HTTP 415. A form on another website tries to create a purchase order. A browser form can only send text/plain or a form content type, never application/soap+xml, so the API refuses the call before it reads the XML (CSRF protection). The response has no Access-Control-Allow-Origin header, so a script on that website gets no permission either.",
               "event": [
                 {
@@ -3672,7 +3672,7 @@
           "name": "Positive",
           "item": [
             {
-              "name": "1_Delivery_A_Place_order",
+              "name": "Delivery_A_Place_order",
               "description": "POST /orders for customer 2. HTTP 201, status PREPARING. Saves orderId and courierId.",
               "event": [
                 {
@@ -3720,7 +3720,7 @@
               }
             },
             {
-              "name": "1_Delivery_B_Open_event_stream",
+              "name": "Delivery_B_Open_event_stream",
               "description": "GET /orders/{{orderId}}/events?closeAfter=2. HTTP 200, text/event-stream, event: snapshot. Saves lastEventId. The server ends the stream after 2 seconds.",
               "event": [
                 {
@@ -3763,7 +3763,7 @@
               }
             },
             {
-              "name": "1_Delivery_C_Courier_marks_picked_up",
+              "name": "Delivery_C_Courier_marks_picked_up",
               "description": "POST /orders/{{orderId}}/status with the assigned courier and PICKED_UP. HTTP 200.",
               "event": [
                 {
@@ -3804,7 +3804,7 @@
               }
             },
             {
-              "name": "1_Delivery_D_Customer_chat",
+              "name": "Delivery_D_Customer_chat",
               "description": "POST /orders/{{orderId}}/messages as customer 2. HTTP 201.",
               "event": [
                 {
@@ -3846,7 +3846,7 @@
               }
             },
             {
-              "name": "1_Delivery_E_Courier_chat",
+              "name": "Delivery_E_Courier_chat",
               "description": "POST /orders/{{orderId}}/messages as the assigned courier. HTTP 201.",
               "event": [
                 {
@@ -3888,7 +3888,7 @@
               }
             },
             {
-              "name": "1_Delivery_F_Recover_missed_events",
+              "name": "Delivery_F_Recover_missed_events",
               "description": "GET /orders/{{orderId}}/events?closeAfter=2 with Last-Event-ID from the snapshot. Body contains event: status and event: chat. The server ends the stream after 2 seconds.",
               "event": [
                 {
@@ -3932,7 +3932,7 @@
           "name": "Negative",
           "item": [
             {
-              "name": "1_Place_empty_order",
+              "name": "Place_empty_order",
               "event": [
                 {
                   "listen": "test",
@@ -3970,7 +3970,7 @@
               }
             },
             {
-              "name": "2_Place_order_with_blank_item",
+              "name": "Place_order_with_blank_item",
               "event": [
                 {
                   "listen": "test",
@@ -4008,7 +4008,7 @@
               }
             },
             {
-              "name": "3_Place_order_for_unknown_customer",
+              "name": "Place_order_for_unknown_customer",
               "event": [
                 {
                   "listen": "test",
@@ -4046,7 +4046,7 @@
               }
             },
             {
-              "name": "4_Place_order_with_a_non_integer_customer_id",
+              "name": "Place_order_with_a_non_integer_customer_id",
               "event": [
                 {
                   "listen": "test",
@@ -4084,7 +4084,7 @@
               }
             },
             {
-              "name": "5_Status_as_wrong_courier",
+              "name": "Status_as_wrong_courier",
               "description": "Seed order 1 is assigned to courier 1. Courier 2 is refused.",
               "event": [
                 {
@@ -4124,7 +4124,7 @@
               }
             },
             {
-              "name": "6_Status_with_illegal_transition",
+              "name": "Status_with_illegal_transition",
               "description": "Seed order 1 is already PICKED_UP. POST PREPARING is refused.",
               "event": [
                 {
@@ -4164,7 +4164,7 @@
               }
             },
             {
-              "name": "7_Chat_without_role_and_participant",
+              "name": "Chat_without_role_and_participant",
               "description": "Expects HTTP 400 INVALID_REQUEST. The same case as Chat without metadata in gRPC and Join without fields in WebSockets.",
               "event": [
                 {
@@ -4204,7 +4204,7 @@
               }
             },
             {
-              "name": "8_Chat_with_invalid_role",
+              "name": "Chat_with_invalid_role",
               "event": [
                 {
                   "listen": "test",
@@ -4242,7 +4242,7 @@
               }
             },
             {
-              "name": "9_Chat_with_blank_message",
+              "name": "Chat_with_blank_message",
               "event": [
                 {
                   "listen": "test",
@@ -4280,7 +4280,7 @@
               }
             },
             {
-              "name": "10_Chat_on_unknown_order",
+              "name": "Chat_on_unknown_order",
               "description": "Expects HTTP 404 ORDER_NOT_FOUND. The same case as in the gRPC and WebSockets collections.",
               "event": [
                 {
@@ -4320,7 +4320,7 @@
               }
             },
             {
-              "name": "11_Chat_as_wrong_customer",
+              "name": "Chat_as_wrong_customer",
               "event": [
                 {
                   "listen": "test",
@@ -4358,7 +4358,7 @@
               }
             },
             {
-              "name": "12_Chat_as_wrong_courier",
+              "name": "Chat_as_wrong_courier",
               "event": [
                 {
                   "listen": "test",
@@ -4396,7 +4396,7 @@
               }
             },
             {
-              "name": "13_Events_for_unknown_order",
+              "name": "Events_for_unknown_order",
               "event": [
                 {
                   "listen": "test",
@@ -4425,7 +4425,7 @@
               }
             },
             {
-              "name": "14_Events_with_a_bad_Last_Event_ID",
+              "name": "Events_with_a_bad_Last_Event_ID",
               "event": [
                 {
                   "listen": "test",
@@ -4458,7 +4458,7 @@
               }
             },
             {
-              "name": "15_POST_without_JSON_content_type",
+              "name": "POST_without_JSON_content_type",
               "event": [
                 {
                   "listen": "test",
@@ -4502,7 +4502,7 @@
           "name": "Security",
           "item": [
             {
-              "name": "1_SQL_injection_in_delivery_address",
+              "name": "SQL_injection_in_delivery_address",
               "description": "The address contains SQL. HTTP 201. The address comes back as that exact text. A later PlaceOrder still succeeds.",
               "event": [
                 {
@@ -4554,7 +4554,7 @@
               }
             },
             {
-              "name": "2_SQL_injection_in_order_id",
+              "name": "SQL_injection_in_order_id",
               "event": [
                 {
                   "listen": "test",
@@ -4583,7 +4583,7 @@
               }
             },
             {
-              "name": "3_Script_tag_in_order_item",
+              "name": "Script_tag_in_order_item",
               "event": [
                 {
                   "listen": "test",
@@ -4621,7 +4621,7 @@
               }
             },
             {
-              "name": "4_Img_onerror_in_delivery_address",
+              "name": "Img_onerror_in_delivery_address",
               "event": [
                 {
                   "listen": "test",
@@ -4659,7 +4659,7 @@
               }
             },
             {
-              "name": "5_Call_from_a_web_page",
+              "name": "Call_from_a_web_page",
               "event": [
                 {
                   "listen": "test",
@@ -4727,7 +4727,7 @@
           "name": "Protocol",
           "item": [
             {
-              "name": "1_Stream_only_goes_one_way",
+              "name": "Stream_only_goes_one_way",
               "description": "Expects HTTP 405. A chat message is posted to the stream itself. SSE only sends from server to client, so writing needs a separate POST to /orders/1/messages. gRPC and WebSockets send and receive on the same stream.",
               "event": [
                 {
@@ -4767,7 +4767,7 @@
               }
             },
             {
-              "name": "2_Message_is_pushed_to_an_open_stream",
+              "name": "Message_is_pushed_to_an_open_stream",
               "description": "Reads the stream of order 2 once. The test script then opens it again for 4 seconds, posts a chat message on a second connection after 1.5 seconds, and expects that message as event: chat on the stream that was already open.",
               "event": [
                 {
@@ -4819,7 +4819,7 @@
               }
             },
             {
-              "name": "3_Stream_tells_the_client_how_to_resume",
+              "name": "Stream_tells_the_client_how_to_resume",
               "description": "The stream sets the reconnect delay (retry: 3000) and gives each event an id. The test script reconnects with that id as Last-Event-ID, as EventSource does by itself, and expects nothing to be sent twice. gRPC and WebSockets leave reconnecting to the application.",
               "event": [
                 {
@@ -4867,7 +4867,7 @@
               }
             },
             {
-              "name": "4_Allowed_web_page_opens_the_stream",
+              "name": "Allowed_web_page_opens_the_stream",
               "description": "Sends the Origin of a page listed in ALLOWED_ORIGINS (by default the API's own address). Expects HTTP 200 with that origin in Access-Control-Allow-Origin, so EventSource works from that page. SSE is plain HTTP, so CORS applies; it does not apply to WebSockets, and browsers cannot make native gRPC calls.",
               "event": [
                 {

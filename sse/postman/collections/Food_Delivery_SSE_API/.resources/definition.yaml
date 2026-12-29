@@ -20,13 +20,13 @@ description: |-
 variables:
   - key: orderId
     value: ''
-    description: Set by "1_Delivery_A_Place_order"
+    description: Set by "Delivery_A_Place_order"
   - key: courierId
     value: ''
-    description: Set by "1_Delivery_A_Place_order"; the courier the server assigned
+    description: Set by "Delivery_A_Place_order"; the courier the server assigned
   - key: lastEventId
     value: ''
-    description: Set by "1_Delivery_B_Open_event_stream" from the snapshot id
+    description: Set by "Delivery_B_Open_event_stream" from the snapshot id
   - key: missingId
     value: '999999'
     description: An id that is not in the seed

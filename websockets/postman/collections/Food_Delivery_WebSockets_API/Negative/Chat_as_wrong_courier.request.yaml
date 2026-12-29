@@ -1,0 +1,6 @@
+$kind: websocket-request
+name: 'Chat_as_wrong_courier'
+description: 'Expects error NOT_A_CHAT_PARTICIPANT. Order 1 is delivered by courier 1.'
+url: '{{websocketsUrl}}'
+messages: './.resources/Chat_as_wrong_courier.resources/messages'
+order: 11000

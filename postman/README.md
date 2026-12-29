@@ -56,7 +56,7 @@ This folder does not replace those collections. The gRPC and WebSockets tests ar
 | SOAP | `Positive`, `Negative`, `Security` |
 | SSE | `Positive`, `Negative`, `Security`, `Protocol` |
 
-The SOAP folder starts with `1_Get_WSDL`. GraphQL requests keep their GraphQL body. SOAP requests keep the XML body and the Content-Type action parameter.
+The SOAP folder starts with `Get_WSDL`. GraphQL requests keep their GraphQL body. SOAP requests keep the XML body and the Content-Type action parameter.
 
 ## Food delivery tests compared
 

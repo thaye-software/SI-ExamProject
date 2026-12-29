@@ -1,0 +1,6 @@
+$kind: websocket-request
+name: 'Attack_strings_C_SQL_injection_in_chat_order_id'
+description: 'Expects error INVALID_REQUEST. orderId is an always-true SQL condition; it must be a positive integer, so it never reaches a query.'
+url: '{{websocketsUrl}}'
+messages: './.resources/Attack_strings_C_SQL_injection_in_chat_order_id.resources/messages'
+order: 2000

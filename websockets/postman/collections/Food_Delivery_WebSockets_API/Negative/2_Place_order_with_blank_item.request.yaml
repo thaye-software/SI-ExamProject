@@ -1,6 +1,0 @@
-$kind: websocket-request
-name: '2_Place_order_with_blank_item'
-description: 'Expects error INVALID_REQUEST with requestId n2. violations names items[1], which is blank.'
-url: '{{websocketsUrl}}'
-messages: './.resources/2_Place_order_with_blank_item.resources/messages'
-order: 2000

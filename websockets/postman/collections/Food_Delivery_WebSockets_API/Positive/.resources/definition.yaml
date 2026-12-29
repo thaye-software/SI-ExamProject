@@ -1,4 +1,4 @@
 $kind: collection
 name: Positive
-description: 'Place an order, then chat as the customer and as the courier. Keep 2_Customer_chat and 3_Courier_chat open together to see each message arrive on both sockets.'
+description: 'Place an order, then chat as the customer and as the courier. Keep Customer_chat and Courier_chat open together to see each message arrive on both sockets.'
 order: 1000

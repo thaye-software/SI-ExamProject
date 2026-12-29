@@ -16,10 +16,10 @@ description: |-
 variables:
   - key: orderId
     value: ''
-    description: Set by "1_Delivery_A_Place_order"
+    description: Set by "Delivery_A_Place_order"
   - key: courierId
     value: ''
-    description: Set by "1_Delivery_A_Place_order"; the courier the server assigned
+    description: Set by "Delivery_A_Place_order"; the courier the server assigned
   - key: sqlAddress
     value: ''
     description: Set by the "Security" folder script when a request runs

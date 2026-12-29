@@ -8,11 +8,11 @@ description: |-
 
   Postman runs no scripts on WebSocket requests, so those can't have automated tests: connect, send the
   numbered messages in order, and compare the replies with the request's description. The HTTP requests
-  (14_GET_ws_without_upgrade, 1_Attack_strings_A_Prepare_attack_strings, and 2_Call_from_a_web_page) do have tests.
+  (GET_ws_without_upgrade, Attack_strings_A_Prepare_attack_strings, and Call_from_a_web_page) do have tests.
 
   "Positive" and "Protocol" write to seed orders and can be run again without reseeding.
   "Negative" uses seed order 1 (customer 1, courier 1) and changes nothing.
-  "Security" needs "1_Attack_strings_A_Prepare_attack_strings" sent first.
+  "Security" needs "Attack_strings_A_Prepare_attack_strings" sent first.
 variables:
   - key: orderId
     value: '3'
@@ -25,25 +25,25 @@ variables:
     description: An id that is not in the seed
   - key: sqlAddress
     value: ''
-    description: Set by "1_Attack_strings_A_Prepare_attack_strings"
+    description: Set by "Attack_strings_A_Prepare_attack_strings"
   - key: sqlAddressJson
     value: ''
-    description: Set by "1_Attack_strings_A_Prepare_attack_strings"
+    description: Set by "Attack_strings_A_Prepare_attack_strings"
   - key: sqlOrderId
     value: ''
-    description: Set by "1_Attack_strings_A_Prepare_attack_strings"
+    description: Set by "Attack_strings_A_Prepare_attack_strings"
   - key: sqlOrderIdJson
     value: ''
-    description: Set by "1_Attack_strings_A_Prepare_attack_strings"
+    description: Set by "Attack_strings_A_Prepare_attack_strings"
   - key: scriptTag
     value: ''
-    description: Set by "1_Attack_strings_A_Prepare_attack_strings"
+    description: Set by "Attack_strings_A_Prepare_attack_strings"
   - key: scriptTagJson
     value: ''
-    description: Set by "1_Attack_strings_A_Prepare_attack_strings"
+    description: Set by "Attack_strings_A_Prepare_attack_strings"
   - key: imgOnerror
     value: ''
-    description: Set by "1_Attack_strings_A_Prepare_attack_strings"
+    description: Set by "Attack_strings_A_Prepare_attack_strings"
   - key: imgOnerrorJson
     value: ''
-    description: Set by "1_Attack_strings_A_Prepare_attack_strings"
+    description: Set by "Attack_strings_A_Prepare_attack_strings"

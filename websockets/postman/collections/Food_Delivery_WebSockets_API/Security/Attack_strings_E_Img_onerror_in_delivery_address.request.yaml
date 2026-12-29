@@ -1,0 +1,6 @@
+$kind: websocket-request
+name: 'Attack_strings_E_Img_onerror_in_delivery_address'
+description: 'Expects error INVALID_REQUEST. The address is an img tag whose onerror handler calls alert.'
+url: '{{websocketsUrl}}'
+messages: './.resources/Attack_strings_E_Img_onerror_in_delivery_address.resources/messages'
+order: 4000

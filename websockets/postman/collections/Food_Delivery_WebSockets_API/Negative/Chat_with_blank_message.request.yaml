@@ -1,0 +1,6 @@
+$kind: websocket-request
+name: 'Chat_with_blank_message'
+description: 'Send 1 joinChat: expects chatHistory. Send 2 chatMessage: expects error INVALID_REQUEST, because the text is blank. The history is unchanged.'
+url: '{{websocketsUrl}}'
+messages: './.resources/Chat_with_blank_message.resources/messages'
+order: 8000

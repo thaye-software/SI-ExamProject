@@ -1,6 +1,0 @@
-$kind: websocket-request
-name: '1_Orders_and_chat_on_one_socket'
-description: 'Send all four messages on one connection. Expects placeOrderResult a, chatHistory, placeOrderResult b and chatMessage, all on the same socket. requestId tells the two order replies apart. In gRPC these are separate calls to OrderService and ChatService; in SSE each write is its own HTTP request.'
-url: '{{websocketsUrl}}'
-messages: './.resources/1_Orders_and_chat_on_one_socket.resources/messages'
-order: 1000

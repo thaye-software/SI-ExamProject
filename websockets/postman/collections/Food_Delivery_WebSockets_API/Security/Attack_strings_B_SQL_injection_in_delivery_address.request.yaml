@@ -1,0 +1,6 @@
+$kind: websocket-request
+name: 'Attack_strings_B_SQL_injection_in_delivery_address'
+description: 'Send both messages. Expects placeOrderResult s1 with the SQL returned unchanged as the address, then placeOrderResult s1b, so the order table still exists. Prisma sends every value as a query parameter. Creates two orders.'
+url: '{{websocketsUrl}}'
+messages: './.resources/Attack_strings_B_SQL_injection_in_delivery_address.resources/messages'
+order: 1000

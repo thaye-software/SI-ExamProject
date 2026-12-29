@@ -5,7 +5,7 @@ description: |-
 
   Start Postgres, seed it and start the server first (see graphql/README.md).
 
-  Every request sends the bearer token saved by "Positive / 1_Session_A_Login_as_sofie_berg", unless it sets its own auth.
+  Every request sends the bearer token saved by "Positive / Session_A_Login_as_sofie_berg", unless it sets its own auth.
   "Positive" adds performance 4 to the schedule of sofie.berg and removes it again, so the collection can be
   run again without reseeding. "Negative" and "Security" only use seed data and change nothing.
   "Logout" revokes the token and checks that it no longer works, so it runs last.
@@ -19,7 +19,7 @@ auth:
 variables:
   - key: token
     value: ''
-    description: Set by "1_Session_A_Login_as_sofie_berg"; revoked by "Logout"
+    description: Set by "Session_A_Login_as_sofie_berg"; revoked by "Logout"
   - key: sqlUsernameJson
     value: '(filled in by a script when you press Send)'
     description: An attack string. Set by the collection script when a request runs
