@@ -1,6 +1,6 @@
 $kind: graphql-request
 name: 'SQL injection in festival id'
-description: 'Expects BAD_USER_INPUT. An always-true SQL condition (sqlId in the folder script) is not a positive integer, so it never reaches the database.'
+description: 'Expects BAD_USER_INPUT. The id tries to read every festival. It is not a positive integer, so it never reaches the database.'
 url: '{{graphqlUrl}}'
 auth:
   type: noauth
@@ -12,7 +12,7 @@ query: |-
   }
 variables: |-
   {
-      "id": "{{sqlIdJson}}"
+      "id": "1 UNION SELECT * FROM festival"
   }
 schema:
   source: auto

@@ -6,7 +6,7 @@ content: |-
     "type": "placeOrder",
     "requestId": "s3",
     "customerId": 2,
-    "items": ["{{scriptTagJson}}"],
+    "items": ["<script>alert(1)</script>"],
     "deliveryAddress": "Istedgade 18"
   }
 order: 1000

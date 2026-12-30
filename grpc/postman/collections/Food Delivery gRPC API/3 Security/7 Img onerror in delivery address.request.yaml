@@ -1,6 +1,6 @@
 $kind: grpc-request
 name: 'Img onerror in delivery address'
-description: 'Expects INVALID_ARGUMENT. The address is an img tag whose onerror handler calls alert (imgOnerror in the folder script).'
+description: 'Expects INVALID_ARGUMENT. The address is an img tag whose onerror handler calls alert.'
 url: '{{grpcUrl}}'
 methodPath: fooddelivery.v1.OrderService/PlaceOrder
 message:
@@ -10,7 +10,7 @@ message:
       "items": [
         "Salmon nigiri"
       ],
-      "deliveryAddress": "{{imgOnerrorJson}}"
+      "deliveryAddress": "<img src=x onerror=alert(1)>"
     }
 metadata:
   - key: original-origin

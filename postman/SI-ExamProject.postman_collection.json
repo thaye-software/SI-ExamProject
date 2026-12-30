@@ -385,7 +385,7 @@
               "name": "1 SQL injection is treated as search text",
               "request": {
                 "method": "GET",
-                "url": "{{baseUrl}}/clubs?q=%27%20OR%20%271%27%3D%271%27%20--&page=1&size=10"
+                "url": "{{baseUrl}}/clubs?q=' OR '1'='1' --&page=1&size=10"
               },
               "event": [
                 {
@@ -1425,7 +1425,7 @@
           "item": [
             {
               "name": "SQL injection in login username",
-              "description": "Expects UNAUTHENTICATED. The username is followed by an always-true SQL condition (sqlUsername in the folder script). Prisma sends it as a query parameter, so it is compared as plain text and matches no user.",
+              "description": "Expects UNAUTHENTICATED. The username is followed by an always-true SQL condition. Prisma sends it as a query parameter, so it is compared as plain text and matches no user.",
               "event": [
                 {
                   "listen": "test",
@@ -1451,18 +1451,18 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"{{sqlUsernameJson}}\",\n    \"password\": \"anything\"\n}"
+                    "variables": "{\n    \"username\": \"alice' OR '1'='1' --\",\n    \"password\": \"anything\"\n}"
                   }
                 },
                 "auth": {
                   "type": "noauth"
                 },
-                "description": "Expects UNAUTHENTICATED. The username is followed by an always-true SQL condition (sqlUsername in the folder script). Prisma sends it as a query parameter, so it is compared as plain text and matches no user."
+                "description": "Expects UNAUTHENTICATED. The username is followed by an always-true SQL condition. Prisma sends it as a query parameter, so it is compared as plain text and matches no user."
               }
             },
             {
               "name": "SQL injection in festival id",
-              "description": "Expects BAD_USER_INPUT. An always-true SQL condition (sqlId in the folder script) is not a positive integer, so it never reaches the database.",
+              "description": "Expects BAD_USER_INPUT. The id tries to read every festival. It is not a positive integer, so it never reaches the database.",
               "event": [
                 {
                   "listen": "test",
@@ -1488,18 +1488,18 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "query Festival($id: ID!) {\n    festival(id: $id) {\n        name\n    }\n}",
-                    "variables": "{\n    \"id\": \"{{sqlIdJson}}\"\n}"
+                    "variables": "{\n    \"id\": \"1 UNION SELECT * FROM festival\"\n}"
                   }
                 },
                 "auth": {
                   "type": "noauth"
                 },
-                "description": "Expects BAD_USER_INPUT. An always-true SQL condition (sqlId in the folder script) is not a positive integer, so it never reaches the database."
+                "description": "Expects BAD_USER_INPUT. The id tries to read every festival. It is not a positive integer, so it never reaches the database."
               }
             },
             {
               "name": "Script tag in schedule note",
-              "description": "Expects BAD_USER_INPUT on the note field. Text containing HTML markup (scriptTag in the folder script) is rejected and nothing is added.",
+              "description": "Expects BAD_USER_INPUT on the note field. Text containing HTML markup is rejected and nothing is added.",
               "event": [
                 {
                   "listen": "test",
@@ -1528,15 +1528,15 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Add($performanceId: ID!, $note: String) {\n    addToMySchedule(performanceId: $performanceId, note: $note) {\n        note\n    }\n}",
-                    "variables": "{\n    \"performanceId\": \"4\",\n    \"note\": \"{{scriptTagJson}}\"\n}"
+                    "variables": "{\n    \"performanceId\": \"4\",\n    \"note\": \"<script>alert(1)</script>\"\n}"
                   }
                 },
-                "description": "Expects BAD_USER_INPUT on the note field. Text containing HTML markup (scriptTag in the folder script) is rejected and nothing is added."
+                "description": "Expects BAD_USER_INPUT on the note field. Text containing HTML markup is rejected and nothing is added."
               }
             },
             {
               "name": "Img onerror in login username",
-              "description": "Expects BAD_USER_INPUT on the username field (imgOnerror in the folder script).",
+              "description": "Expects BAD_USER_INPUT on the username field, which contains an img tag whose onerror handler calls alert.",
               "event": [
                 {
                   "listen": "test",
@@ -1565,13 +1565,13 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"{{imgOnerrorJson}}\",\n    \"password\": \"anything\"\n}"
+                    "variables": "{\n    \"username\": \"<img src=x onerror=alert(1)>\",\n    \"password\": \"anything\"\n}"
                   }
                 },
                 "auth": {
                   "type": "noauth"
                 },
-                "description": "Expects BAD_USER_INPUT on the username field (imgOnerror in the folder script)."
+                "description": "Expects BAD_USER_INPUT on the username field, which contains an img tag whose onerror handler calls alert."
               }
             },
             {
@@ -1614,32 +1614,7 @@
               }
             }
           ],
-          "description": "SQL injection, XSS and CSRF attempts. Every one is rejected or harmless. The attack strings are base64-encoded in this folder's script, because Postman's cloud firewall refuses to save them in plain text.",
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// The attack strings are base64-encoded, because Postman's cloud firewall",
-                  "// refuses to save a collection that contains them in plain text. Each one is",
-                  "// decoded into a variable named after it (for tests), plus one with a Json",
-                  "// suffix, escaped for use inside the JSON variables.",
-                  "const payloads = {",
-                  "    sqlUsername: 'YWxpY2UnIE9SICcxJz0nMScgLS0=', // a username followed by an always-true SQL condition",
-                  "    sqlId: 'MSBPUiAxPTE=', // an always-true SQL condition",
-                  "    scriptTag: 'PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==', // a script tag that calls alert",
-                  "    imgOnerror: 'PGltZyBzcmM9eCBvbmVycm9yPWFsZXJ0KDEpPg==', // an img tag whose onerror handler calls alert",
-                  "};",
-                  "for (const [name, encoded] of Object.entries(payloads)) {",
-                  "    const decoded = atob(encoded);",
-                  "    pm.variables.set(name, decoded);",
-                  "    pm.variables.set(`${name}Json`, JSON.stringify(decoded).slice(1, -1));",
-                  "}"
-                ]
-              }
-            }
-          ]
+          "description": "SQL injection, XSS and CSRF attempts. Every one is rejected or harmless."
         },
         {
           "name": "4 Logout",
@@ -4525,23 +4500,8 @@
           "item": [
             {
               "name": "SQL injection in buyer order number",
-              "description": "Twin of unit test \"SQL injection in buyer order number\". Create returns HTTP 200. Get returns that exact text. List still has one element per real order. Delete the created order at the end so the seed is unchanged.",
+              "description": "Twin of unit test \"SQL injection in buyer order number\". The attack tries to match every order. If it ran as SQL, the check for a duplicate number would find an order and refuse the call. Create returns HTTP 200, Get returns that exact text, and List still shows every order once. Delete the created order at the end so the seed is unchanged.",
               "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "function xmlEscape(value) {",
-                      "    return String(value)",
-                      "        .replace(/&/g, '&amp;')",
-                      "        .replace(/</g, '&lt;')",
-                      "        .replace(/>/g, '&gt;');",
-                      "}",
-                      "pm.variables.set('sqlBuyerOrderNumberXml', xmlEscape(pm.variables.get('sqlBuyerOrderNumber')));"
-                    ]
-                  }
-                },
                 {
                   "listen": "test",
                   "script": {
@@ -4559,7 +4519,7 @@
                       "    pm.expect(idMatch).to.not.equal(null);",
                       "});",
                       "const createdId = idMatch[1];",
-                      "const payload = pm.variables.get('sqlBuyerOrderNumber');",
+                      "const payload = \"' OR '1'='1\";",
                       "const soapUrl = pm.variables.get('soapUrl');",
                       "const ns = pm.variables.get('ns');",
                       "function envelope(requestXml) {",
@@ -4599,14 +4559,15 @@
                       "        'ListPurchaseOrders',",
                       "        '<tns:ListPurchaseOrdersRequest/>',",
                       "    ), (listError, listResponse) => {",
-                      "        pm.test('List still has one element per real order', () => {",
+                      "        pm.test('List still shows every order once', () => {",
                       "            pm.expect(listError).to.equal(null);",
                       "            pm.expect(listResponse.code).to.eql(200);",
                       "            const listed = xmlUnescape(listResponse.text());",
                       "            pm.expect(listed.split(payload).length - 1).to.eql(1);",
                       "            pm.expect(listed.split('PO-SEED-1001').length - 1).to.eql(1);",
                       "            pm.expect(listed.split('PO-SEED-1002').length - 1).to.eql(1);",
-                      "            pm.expect(listed.split('<purchaseOrder>').length - 1).to.eql(3);",
+                      "            const ids = listed.match(/<id>\\d+<\\/id>/g);",
+                      "            pm.expect(new Set(ids).size).to.eql(ids.length);",
                       "        });",
                       "        pm.sendRequest(soapRequest(",
                       "            'DeletePurchaseOrder',",
@@ -4640,35 +4601,20 @@
                 "url": "{{soapUrl}}",
                 "body": {
                   "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>{{sqlBuyerOrderNumberXml}}</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>' OR '1'='1</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
                   "options": {
                     "raw": {
                       "language": "xml"
                     }
                   }
                 },
-                "description": "Twin of unit test \"SQL injection in buyer order number\". Create returns HTTP 200. Get returns that exact text. List still has one element per real order. Delete the created order at the end so the seed is unchanged."
+                "description": "Twin of unit test \"SQL injection in buyer order number\". The attack tries to match every order. If it ran as SQL, the check for a duplicate number would find an order and refuse the call. Create returns HTTP 200, Get returns that exact text, and List still shows every order once. Delete the created order at the end so the seed is unchanged."
               }
             },
             {
               "name": "SQL injection in purchase order id",
-              "description": "Twin of unit test \"SQL injection in purchase order id\". Get whose id element is the sqlPurchaseOrderId payload from the folder script. node-soap converts that text to 1. HTTP 200. The body contains PO-SEED-1001 and no SQL error text. A following get still shows PO-SEED-1001.",
+              "description": "Twin of unit test \"SQL injection in purchase order id\". The attack asks for order 1 plus every other order. node-soap reads only the number at the start, so the SELECT never reaches the database. HTTP 200 with order 1 (PO-SEED-1001) and no other order. A following get still shows PO-SEED-1001.",
               "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "function xmlEscape(value) {",
-                      "    return String(value)",
-                      "        .replace(/&/g, '&amp;')",
-                      "        .replace(/</g, '&lt;')",
-                      "        .replace(/>/g, '&gt;');",
-                      "}",
-                      "pm.variables.set('sqlPurchaseOrderIdXml', xmlEscape(pm.variables.get('sqlPurchaseOrderId')));"
-                    ]
-                  }
-                },
                 {
                   "listen": "test",
                   "script": {
@@ -4680,6 +4626,10 @@
                       "const body = pm.response.text();",
                       "pm.test('the body contains PO-SEED-1001', () => {",
                       "    pm.expect(body).to.include('PO-SEED-1001');",
+                      "});",
+                      "pm.test('only order 1 is returned, not every order', () => {",
+                      "    pm.expect(body.split('<buyerOrderNumber>').length - 1).to.eql(1);",
+                      "    pm.expect(body).to.not.include('PO-SEED-1002');",
                       "});",
                       "pm.test('the body contains no SQL error text', () => {",
                       "    pm.expect(body).to.not.include('syntax error');",
@@ -4733,35 +4683,20 @@
                 "url": "{{soapUrl}}",
                 "body": {
                   "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:GetPurchaseOrderByIdRequest>\n      <tns:id>{{sqlPurchaseOrderIdXml}}</tns:id>\n    </tns:GetPurchaseOrderByIdRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:GetPurchaseOrderByIdRequest>\n      <tns:id>1 UNION SELECT * FROM purchase_order</tns:id>\n    </tns:GetPurchaseOrderByIdRequest>\n  </soap:Body>\n</soap:Envelope>",
                   "options": {
                     "raw": {
                       "language": "xml"
                     }
                   }
                 },
-                "description": "Twin of unit test \"SQL injection in purchase order id\". Get whose id element is the sqlPurchaseOrderId payload from the folder script. node-soap converts that text to 1. HTTP 200. The body contains PO-SEED-1001 and no SQL error text. A following get still shows PO-SEED-1001."
+                "description": "Twin of unit test \"SQL injection in purchase order id\". The attack asks for order 1 plus every other order. node-soap reads only the number at the start, so the SELECT never reaches the database. HTTP 200 with order 1 (PO-SEED-1001) and no other order. A following get still shows PO-SEED-1001."
               }
             },
             {
               "name": "SQL injection in article number",
-              "description": "Twin of unit test \"SQL injection in article number\". Create a line on seed order 2. HTTP 200. Get returns that exact article text. Delete the line at the end of the test script.",
+              "description": "Twin of unit test \"SQL injection in article number\". Creates a line on seed order 2 whose article number tries to read every order. HTTP 200 with only the new id. Get returns that exact article text, so it was stored and not run. Delete the line at the end of the test script.",
               "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "function xmlEscape(value) {",
-                      "    return String(value)",
-                      "        .replace(/&/g, '&amp;')",
-                      "        .replace(/</g, '&lt;')",
-                      "        .replace(/>/g, '&gt;');",
-                      "}",
-                      "pm.variables.set('sqlArticleNumberXml', xmlEscape(pm.variables.get('sqlArticleNumber')));"
-                    ]
-                  }
-                },
                 {
                   "listen": "test",
                   "script": {
@@ -4779,7 +4714,7 @@
                       "    pm.expect(idMatch).to.not.equal(null);",
                       "});",
                       "const createdId = idMatch[1];",
-                      "const payload = pm.variables.get('sqlArticleNumber');",
+                      "const payload = \"';SELECT * FROM purchase_order--\";",
                       "const soapUrl = pm.variables.get('soapUrl');",
                       "const ns = pm.variables.get('ns');",
                       "function envelope(requestXml) {",
@@ -4846,35 +4781,20 @@
                 "url": "{{soapUrl}}",
                 "body": {
                   "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>2</tns:purchaseOrderId>\n      <tns:articleNumber>{{sqlArticleNumberXml}}</tns:articleNumber>\n      <tns:quantity>40</tns:quantity>\n    </tns:CreatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>2</tns:purchaseOrderId>\n      <tns:articleNumber>';SELECT * FROM purchase_order--</tns:articleNumber>\n      <tns:quantity>40</tns:quantity>\n    </tns:CreatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
                   "options": {
                     "raw": {
                       "language": "xml"
                     }
                   }
                 },
-                "description": "Twin of unit test \"SQL injection in article number\". Create a line on seed order 2. HTTP 200. Get returns that exact article text. Delete the line at the end of the test script."
+                "description": "Twin of unit test \"SQL injection in article number\". Creates a line on seed order 2 whose article number tries to read every order. HTTP 200 with only the new id. Get returns that exact article text, so it was stored and not run. Delete the line at the end of the test script."
               }
             },
             {
               "name": "Script tag in delivery note",
               "description": "Twin of unit test \"Script tag in delivery note\". Create returns HTTP 200. Get returns the note. The body contains &lt;script and does not contain a raw <script element. A list shows the new order before the delete.",
               "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "function xmlEscape(value) {",
-                      "    return String(value)",
-                      "        .replace(/&/g, '&amp;')",
-                      "        .replace(/</g, '&lt;')",
-                      "        .replace(/>/g, '&gt;');",
-                      "}",
-                      "pm.variables.set('scriptTagXml', xmlEscape(pm.variables.get('scriptTag')));"
-                    ]
-                  }
-                },
                 {
                   "listen": "test",
                   "script": {
@@ -4962,7 +4882,7 @@
                 "url": "{{soapUrl}}",
                 "body": {
                   "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-2026-1044</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>{{scriptTagXml}}</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-2026-1047</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>&lt;script&gt;alert(1)&lt;/script&gt;</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
                   "options": {
                     "raw": {
                       "language": "xml"
@@ -4976,21 +4896,6 @@
               "name": "Img onerror in ship-to site",
               "description": "Twin of unit test \"Img onerror in ship-to site\". Create returns HTTP 200. Get returns the site. The body contains &lt;img and does not contain a raw <img element. A list shows the new order before the delete.",
               "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "function xmlEscape(value) {",
-                      "    return String(value)",
-                      "        .replace(/&/g, '&amp;')",
-                      "        .replace(/</g, '&lt;')",
-                      "        .replace(/>/g, '&gt;');",
-                      "}",
-                      "pm.variables.set('imgOnerrorXml', xmlEscape(pm.variables.get('imgOnerror')));"
-                    ]
-                  }
-                },
                 {
                   "listen": "test",
                   "script": {
@@ -5078,7 +4983,7 @@
                 "url": "{{soapUrl}}",
                 "body": {
                   "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-2026-1044</tns:buyerOrderNumber>\n      <tns:shipToSite>{{imgOnerrorXml}}</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-2026-1048</tns:buyerOrderNumber>\n      <tns:shipToSite>&lt;img onerror=x&gt;</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
                   "options": {
                     "raw": {
                       "language": "xml"
@@ -5092,21 +4997,6 @@
               "name": "Script tag in article number",
               "description": "Twin of unit test \"Script tag in article number\". Create a line returns HTTP 200. Get returns the article. The body contains &lt;script and does not contain a raw <script element. Delete the line at the end so the seed is unchanged.",
               "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "function xmlEscape(value) {",
-                      "    return String(value)",
-                      "        .replace(/&/g, '&amp;')",
-                      "        .replace(/</g, '&lt;')",
-                      "        .replace(/>/g, '&gt;');",
-                      "}",
-                      "pm.variables.set('scriptTagXml', xmlEscape(pm.variables.get('scriptTag')));"
-                    ]
-                  }
-                },
                 {
                   "listen": "test",
                   "script": {
@@ -5183,7 +5073,7 @@
                 "url": "{{soapUrl}}",
                 "body": {
                   "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>2</tns:purchaseOrderId>\n      <tns:articleNumber>{{scriptTagXml}}</tns:articleNumber>\n      <tns:quantity>40</tns:quantity>\n    </tns:CreatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>2</tns:purchaseOrderId>\n      <tns:articleNumber>&lt;script&gt;alert(1)&lt;/script&gt;</tns:articleNumber>\n      <tns:quantity>40</tns:quantity>\n    </tns:CreatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
                   "options": {
                     "raw": {
                       "language": "xml"
@@ -5245,30 +5135,7 @@
               }
             }
           ],
-          "description": "SQL injection and markup are stored as data. Writes short-lived rows and deletes them, so the seed is unchanged at the end. A call from another website is refused (CSRF). The attack strings are base64-encoded in this folder's script, because Postman's cloud firewall refuses to save them in plain text.",
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// The attack strings are base64-encoded, because Postman's cloud firewall",
-                  "// refuses to save a collection that contains them in plain text. Each one is",
-                  "// decoded into a variable named after it for the request body and the tests.",
-                  "const payloads = {",
-                  "    sqlBuyerOrderNumber: 'JyBPUiAnMSc9JzE=', // a quote, OR, and an always-true comparison",
-                  "    sqlPurchaseOrderId: 'MSBPUiAxPTE=', // an always-true SQL condition",
-                  "    sqlArticleNumber: 'JyBPUiAnMSc9JzE=', // a quote, OR, and an always-true comparison",
-                  "    scriptTag: 'PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==', // a script tag that calls alert",
-                  "    imgOnerror: 'PGltZyBvbmVycm9yPXg+', // an img tag whose onerror handler is set",
-                  "};",
-                  "for (const [name, encoded] of Object.entries(payloads)) {",
-                  "    pm.variables.set(name, atob(encoded));",
-                  "}"
-                ]
-              }
-            }
-          ]
+          "description": "SQL injection and markup are stored as data. Writes short-lived rows and deletes them, so the seed is unchanged at the end. A call from another website is refused (CSRF). The body is XML, so < and > in the attack text are written as &lt; and &gt;. The API still receives < and >."
         }
       ],
       "description": "Tests for the Guldberg Teknik purchase-order SOAP API (soap/ in this repository).\n\nStart Postgres, migrate, seed, and start the server first.\n\n\"1 Positive\" creates its own rows and deletes them, so the collection can run\nagain without reseeding. \"2 Negative\" uses the seed and does not change it.\n\"3 Security\" writes short-lived rows and deletes them, so the seed is unchanged\nat the end."
@@ -6243,7 +6110,7 @@
                       "});",
                       "const body = pm.response.json();",
                       "pm.test('the address is stored as that exact text', () => {",
-                      "    pm.expect(body.order.deliveryAddress).to.eql(pm.variables.get('sqlAddress'));",
+                      "    pm.expect(body.order.deliveryAddress).to.eql(`Istedgade 18'; SELECT * FROM \"order\"; --`);",
                       "});",
                       "pm.sendRequest({",
                       "    url: pm.variables.get('sseUrl') + '/orders',",
@@ -6271,7 +6138,7 @@
                 "url": "{{sseUrl}}/orders",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\"Miso soup\"],\n  \"deliveryAddress\": \"{{sqlAddressJson}}\"\n}",
+                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\"Miso soup\"],\n  \"deliveryAddress\": \"Istedgade 18'; SELECT * FROM \\\"order\\\"; --\"\n}",
                   "options": {
                     "raw": {
                       "language": "text"
@@ -6307,7 +6174,7 @@
                     "value": "text/event-stream"
                   }
                 ],
-                "url": "{{sseUrl}}/orders/{{sqlOrderId}}/events"
+                "url": "{{sseUrl}}/orders/1 UNION SELECT * FROM \"order\"/events"
               }
             },
             {
@@ -6339,7 +6206,7 @@
                 "url": "{{sseUrl}}/orders",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\"{{scriptTagJson}}\"],\n  \"deliveryAddress\": \"Istedgade 18\"\n}",
+                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\"<script>alert(1)</script>\"],\n  \"deliveryAddress\": \"Istedgade 18\"\n}",
                   "options": {
                     "raw": {
                       "language": "text"
@@ -6377,7 +6244,7 @@
                 "url": "{{sseUrl}}/orders/1/messages",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"role\": \"customer\",\n  \"participantId\": 1,\n  \"text\": \"{{scriptTagJson}}\"\n}",
+                  "raw": "{\n  \"role\": \"customer\",\n  \"participantId\": 1,\n  \"text\": \"<script>alert(1)</script>\"\n}",
                   "options": {
                     "raw": {
                       "language": "text"
@@ -6452,7 +6319,7 @@
                 "url": "{{sseUrl}}/orders",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\"Miso soup\"],\n  \"deliveryAddress\": \"{{imgOnerrorJson}}\"\n}",
+                  "raw": "{\n  \"customerId\": 2,\n  \"items\": [\"Miso soup\"],\n  \"deliveryAddress\": \"<img src=x onerror=alert(1)>\"\n}",
                   "options": {
                     "raw": {
                       "language": "text"
@@ -6462,32 +6329,7 @@
               }
             }
           ],
-          "description": "SQL injection, XSS and CSRF attempts. The SQL address is stored as plain text; every other request is rejected.\nThe attack strings are base64-encoded in this folder's script, because Postman's cloud firewall refuses to save them in plain text.",
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// The attack strings are base64-encoded, because Postman's cloud firewall",
-                  "// refuses to save a collection that contains them in plain text. Each one is",
-                  "// decoded into a variable named after it, plus one with a Json suffix,",
-                  "// escaped for use inside a JSON body.",
-                  "const payloads = {",
-                  "    sqlAddress: 'SXN0ZWRnYWRlIDE4JzsgRFJPUCBUQUJMRSAib3JkZXIiOyAtLQ==',",
-                  "    sqlOrderId: 'MSBPUiAxPTE=',",
-                  "    scriptTag: 'PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==',",
-                  "    imgOnerror: 'PGltZyBzcmM9eCBvbmVycm9yPWFsZXJ0KDEpPg==',",
-                  "};",
-                  "for (const [name, encoded] of Object.entries(payloads)) {",
-                  "    const decoded = atob(encoded);",
-                  "    pm.variables.set(name, decoded);",
-                  "    pm.variables.set(`${name}Json`, JSON.stringify(decoded).slice(1, -1));",
-                  "}"
-                ]
-              }
-            }
-          ]
+          "description": "SQL injection, XSS and CSRF attempts. The SQL address is stored as plain text; every other request is rejected."
         },
         {
           "name": "4 Protocol",
@@ -6704,22 +6546,6 @@
       "value": ""
     },
     {
-      "key": "sqlUsernameJson",
-      "value": "(filled in by a script when you press Send)"
-    },
-    {
-      "key": "sqlIdJson",
-      "value": "(filled in by a script when you press Send)"
-    },
-    {
-      "key": "scriptTagJson",
-      "value": "(filled in by a script when you press Send)"
-    },
-    {
-      "key": "imgOnerrorJson",
-      "value": "(filled in by a script when you press Send)"
-    },
-    {
       "key": "soapUrl",
       "value": "http://localhost:8000/soap"
     },
@@ -6744,26 +6570,6 @@
       "value": ""
     },
     {
-      "key": "sqlBuyerOrderNumberXml",
-      "value": "(filled in by a script when you press Send)"
-    },
-    {
-      "key": "sqlPurchaseOrderIdXml",
-      "value": "(filled in by a script when you press Send)"
-    },
-    {
-      "key": "sqlArticleNumberXml",
-      "value": "(filled in by a script when you press Send)"
-    },
-    {
-      "key": "scriptTagXml",
-      "value": "(filled in by a script when you press Send)"
-    },
-    {
-      "key": "imgOnerrorXml",
-      "value": "(filled in by a script when you press Send)"
-    },
-    {
       "key": "sseUrl",
       "value": "http://localhost:8090"
     },
@@ -6777,30 +6583,6 @@
     },
     {
       "key": "lastEventId",
-      "value": ""
-    },
-    {
-      "key": "sqlAddress",
-      "value": ""
-    },
-    {
-      "key": "sqlAddressJson",
-      "value": ""
-    },
-    {
-      "key": "sqlOrderId",
-      "value": ""
-    },
-    {
-      "key": "sqlOrderIdJson",
-      "value": ""
-    },
-    {
-      "key": "scriptTag",
-      "value": ""
-    },
-    {
-      "key": "imgOnerror",
       "value": ""
     }
   ]

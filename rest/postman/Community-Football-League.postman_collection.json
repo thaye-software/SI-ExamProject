@@ -172,7 +172,7 @@
       "item": [
         {
           "name": "1 SQL injection is treated as search text",
-          "request": { "method": "GET", "url": "{{baseUrl}}/clubs?q=%27%20OR%20%271%27%3D%271%27%20--&page=1&size=10" },
+          "request": { "method": "GET", "url": "{{baseUrl}}/clubs?q=' OR '1'='1' --&page=1&size=10" },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('200, no rows leaked', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().page.totalItems).to.eql(0); });"] } }]
         },
         {

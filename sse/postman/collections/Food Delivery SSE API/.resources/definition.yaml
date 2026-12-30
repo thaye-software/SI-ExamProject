@@ -30,27 +30,3 @@ variables:
   - key: missingId
     value: '999999'
     description: An id that is not in the seed
-  - key: sqlAddress
-    value: ''
-    description: Set by the "3 Security" folder script when a request runs
-  - key: sqlAddressJson
-    value: ''
-    description: Set by the "3 Security" folder script when a request runs
-  - key: sqlOrderId
-    value: ''
-    description: Set by the "3 Security" folder script when a request runs
-  - key: sqlOrderIdJson
-    value: ''
-    description: Set by the "3 Security" folder script when a request runs
-  - key: scriptTag
-    value: ''
-    description: Set by the "3 Security" folder script when a request runs
-  - key: scriptTagJson
-    value: ''
-    description: Set by the "3 Security" folder script when a request runs
-  - key: imgOnerror
-    value: ''
-    description: Set by the "3 Security" folder script when a request runs
-  - key: imgOnerrorJson
-    value: ''
-    description: Set by the "3 Security" folder script when a request runs

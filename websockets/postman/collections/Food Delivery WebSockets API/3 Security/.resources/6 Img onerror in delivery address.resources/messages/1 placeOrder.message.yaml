@@ -7,6 +7,6 @@ content: |-
     "requestId": "s6",
     "customerId": 2,
     "items": ["Salmon nigiri"],
-    "deliveryAddress": "{{imgOnerrorJson}}"
+    "deliveryAddress": "<img src=x onerror=alert(1)>"
   }
 order: 1000

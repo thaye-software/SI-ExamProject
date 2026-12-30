@@ -4,6 +4,6 @@ contentType: json
 content: |-
   {
     "type": "chatMessage",
-    "text": "{{scriptTagJson}}"
+    "text": "<script>alert(1)</script>"
   }
 order: 2000

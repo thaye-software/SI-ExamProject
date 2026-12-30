@@ -74,13 +74,13 @@ On bash, use `cp .env.example .env` instead of `copy`.
 
 ## Postman
 
-The collection is in [postman/collections/Food Delivery WebSockets API](postman/collections/Food%20Delivery%20WebSockets%20API), with the `SI-ExamProject-2026` environment in [postman/environments](postman/environments). gRPC uses the same environment, so keep both copies of the file identical: a push from either folder overwrites it in Postman. Open the collection in the Postman app and select the environment.
+The collection is in [postman/collections/Food Delivery WebSockets API](postman/collections/Food%20Delivery%20WebSockets%20API), with the `SI-ExamProject-2026` environment in [postman/environments](postman/environments). gRPC has a copy of the same environment, so keep both files identical. [Open the collection](../README.md#postman) and select the environment.
 
-Postman runs no scripts on WebSocket requests, so they have no automated tests. For each request: **Connect**, send the saved messages in numbered order, and compare the replies with the expected result in the request's description. The four HTTP requests do have tests.
+Postman runs no scripts on WebSocket requests, so they have no automated tests. For each request: **Connect**, send the saved messages in numbered order, and compare the replies with the expected result in the request's description. The three HTTP requests do have tests.
 
 - **1 Positive:** Place order, then Customer chat and Courier chat on seed order 3. To chat about the order you just placed, enter its `id` and `courierId` in the collection variables `orderId` and `courierId`.
 - **2 Negative:** 15 requests. Chat tests use seed order 1 (customer 1, courier 1).
-- **3 Security:** SQL injection, XSS and CSRF. Send *Prepare attack strings* first: it decodes the attack strings, which are base64-encoded because Postman's cloud firewall refuses them in plain text.
+- **3 Security:** SQL injection, XSS and CSRF.
 - **4 Protocol:** what WebSockets do differently from gRPC and SSE: orders and chat on one socket, a socket that survives an error, one join per socket, and a binary frame that closes the socket with code 1003.
 
 [postman/screenshots.pdf](postman/screenshots.pdf) is a recorded run from 2026-12-25. It does not include *Join without fields* or the *4 Protocol* folder, and its *Place order with blank item* message has since changed. The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching gRPC and SSE tests.
@@ -163,7 +163,7 @@ WebSockets: HTTP Upgrade, 101 Switching Protocols, then one full-duplex TCP conn
 
 ## Browser WebSocket API
 
-The lecture client is a page. This API refuses that browser call, the same way the other exam APIs refuse web pages. The snippet is still the interface the conceptual question asks for. The exam demo uses Postman against the same URL. Ping and pong stay on the protocol layer; the browser API does not expose them as chat messages.
+The lecture client is a page. This API accepts it only from pages listed in `ALLOWED_ORIGINS`. The exam demo uses Postman against the same URL. Ping and pong stay on the protocol layer; the browser API does not expose them as chat messages.
 
 `readyState` is 0 CONNECTING, 1 OPEN, 2 CLOSING, 3 CLOSED. Events are `onopen`, `onmessage`, `onerror` and `onclose`.
 

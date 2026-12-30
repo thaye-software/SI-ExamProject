@@ -1,6 +1,6 @@
 $kind: graphql-request
 name: 'SQL injection in login username'
-description: 'Expects UNAUTHENTICATED. The username is followed by an always-true SQL condition (sqlUsername in the folder script). Prisma sends it as a query parameter, so it is compared as plain text and matches no user.'
+description: 'Expects UNAUTHENTICATED. The username is followed by an always-true SQL condition. Prisma sends it as a query parameter, so it is compared as plain text and matches no user.'
 url: '{{graphqlUrl}}'
 auth:
   type: noauth
@@ -10,7 +10,7 @@ query: |-
   }
 variables: |-
   {
-      "username": "{{sqlUsernameJson}}",
+      "username": "alice' OR '1'='1' --",
       "password": "anything"
   }
 schema:

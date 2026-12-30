@@ -1,6 +1,6 @@
 $kind: graphql-request
 name: 'Img onerror in login username'
-description: 'Expects BAD_USER_INPUT on the username field (imgOnerror in the folder script).'
+description: 'Expects BAD_USER_INPUT on the username field, which contains an img tag whose onerror handler calls alert.'
 url: '{{graphqlUrl}}'
 auth:
   type: noauth
@@ -10,7 +10,7 @@ query: |-
   }
 variables: |-
   {
-      "username": "{{imgOnerrorJson}}",
+      "username": "<img src=x onerror=alert(1)>",
       "password": "anything"
   }
 schema:

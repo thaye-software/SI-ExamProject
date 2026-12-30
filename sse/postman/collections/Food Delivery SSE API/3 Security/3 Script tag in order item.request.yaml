@@ -10,7 +10,7 @@ body:
   content: |-
     {
       "customerId": 2,
-      "items": ["{{scriptTagJson}}"],
+      "items": ["<script>alert(1)</script>"],
       "deliveryAddress": "Istedgade 18"
     }
 scripts:

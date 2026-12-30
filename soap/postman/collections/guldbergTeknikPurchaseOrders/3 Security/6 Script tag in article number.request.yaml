@@ -16,22 +16,12 @@ body:
       <soap:Body>
         <tns:CreatePurchaseOrderLineRequest>
           <tns:purchaseOrderId>2</tns:purchaseOrderId>
-          <tns:articleNumber>{{scriptTagXml}}</tns:articleNumber>
+          <tns:articleNumber>&lt;script&gt;alert(1)&lt;/script&gt;</tns:articleNumber>
           <tns:quantity>40</tns:quantity>
         </tns:CreatePurchaseOrderLineRequest>
       </soap:Body>
     </soap:Envelope>
 scripts:
-  - type: beforeRequest
-    language: text/javascript
-    code: |-
-      function xmlEscape(value) {
-          return String(value)
-              .replace(/&/g, '&amp;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;');
-      }
-      pm.variables.set('scriptTagXml', xmlEscape(pm.variables.get('scriptTag')));
   - type: afterResponse
     language: text/javascript
     code: |-

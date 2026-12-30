@@ -12,7 +12,7 @@ body:
     {
       "customerId": 2,
       "items": ["Miso soup"],
-      "deliveryAddress": "{{sqlAddressJson}}"
+      "deliveryAddress": "Istedgade 18'; SELECT * FROM \"order\"; --"
     }
 scripts:
   - type: afterResponse
@@ -23,7 +23,7 @@ scripts:
       });
       const body = pm.response.json();
       pm.test('the address is stored as that exact text', () => {
-          pm.expect(body.order.deliveryAddress).to.eql(pm.variables.get('sqlAddress'));
+          pm.expect(body.order.deliveryAddress).to.eql(`Istedgade 18'; SELECT * FROM "order"; --`);
       });
       pm.sendRequest({
           url: pm.variables.get('sseUrl') + '/orders',

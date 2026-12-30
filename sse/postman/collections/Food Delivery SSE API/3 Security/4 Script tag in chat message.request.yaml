@@ -11,7 +11,7 @@ body:
     {
       "role": "customer",
       "participantId": 1,
-      "text": "{{scriptTagJson}}"
+      "text": "<script>alert(1)</script>"
     }
 scripts:
   - type: afterResponse

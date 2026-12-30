@@ -1,6 +1,6 @@
 $kind: http-request
 name: 'SQL injection in purchase order id'
-description: Twin of unit test "SQL injection in purchase order id". Get whose id element is the sqlPurchaseOrderId payload from the folder script. node-soap converts that text to 1. HTTP 200. The body contains PO-SEED-1001 and no SQL error text. A following get still shows PO-SEED-1001.
+description: Twin of unit test "SQL injection in purchase order id". The attack asks for order 1 plus every other order. node-soap reads only the number at the start, so the SELECT never reaches the database. HTTP 200 with order 1 (PO-SEED-1001) and no other order. A following get still shows PO-SEED-1001.
 method: POST
 url: '{{soapUrl}}'
 headers:
@@ -15,21 +15,11 @@ body:
     <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
       <soap:Body>
         <tns:GetPurchaseOrderByIdRequest>
-          <tns:id>{{sqlPurchaseOrderIdXml}}</tns:id>
+          <tns:id>1 UNION SELECT * FROM purchase_order</tns:id>
         </tns:GetPurchaseOrderByIdRequest>
       </soap:Body>
     </soap:Envelope>
 scripts:
-  - type: beforeRequest
-    language: text/javascript
-    code: |-
-      function xmlEscape(value) {
-          return String(value)
-              .replace(/&/g, '&amp;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;');
-      }
-      pm.variables.set('sqlPurchaseOrderIdXml', xmlEscape(pm.variables.get('sqlPurchaseOrderId')));
   - type: afterResponse
     language: text/javascript
     code: |-
@@ -39,6 +29,10 @@ scripts:
       const body = pm.response.text();
       pm.test('the body contains PO-SEED-1001', () => {
           pm.expect(body).to.include('PO-SEED-1001');
+      });
+      pm.test('only order 1 is returned, not every order', () => {
+          pm.expect(body.split('<buyerOrderNumber>').length - 1).to.eql(1);
+          pm.expect(body).to.not.include('PO-SEED-1002');
       });
       pm.test('the body contains no SQL error text', () => {
           pm.expect(body).to.not.include('syntax error');

@@ -8,11 +8,10 @@ description: |-
 
   Postman runs no scripts on WebSocket requests, so those can't have automated tests: connect, send the
   numbered messages in order, and compare the replies with the request's description. The HTTP requests
-  (Negative 13 and 14, Security 0 and 5) do have tests.
+  (Negative 13 and 14, Security 5) do have tests.
 
   "1 Positive" and "4 Protocol" write to seed orders and can be run again without reseeding.
   "2 Negative" uses seed order 1 (customer 1, courier 1) and changes nothing.
-  "3 Security" needs "0 Prepare attack strings" sent first.
 variables:
   - key: orderId
     value: '3'
@@ -23,27 +22,3 @@ variables:
   - key: missingId
     value: '999999'
     description: An id that is not in the seed
-  - key: sqlAddress
-    value: ''
-    description: Set by "0 Prepare attack strings"
-  - key: sqlAddressJson
-    value: ''
-    description: Set by "0 Prepare attack strings"
-  - key: sqlOrderId
-    value: ''
-    description: Set by "0 Prepare attack strings"
-  - key: sqlOrderIdJson
-    value: ''
-    description: Set by "0 Prepare attack strings"
-  - key: scriptTag
-    value: ''
-    description: Set by "0 Prepare attack strings"
-  - key: scriptTagJson
-    value: ''
-    description: Set by "0 Prepare attack strings"
-  - key: imgOnerror
-    value: ''
-    description: Set by "0 Prepare attack strings"
-  - key: imgOnerrorJson
-    value: ''
-    description: Set by "0 Prepare attack strings"

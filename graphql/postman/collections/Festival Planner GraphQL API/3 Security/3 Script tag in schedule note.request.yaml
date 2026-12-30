@@ -1,6 +1,6 @@
 $kind: graphql-request
 name: 'Script tag in schedule note'
-description: 'Expects BAD_USER_INPUT on the note field. Text containing HTML markup (scriptTag in the folder script) is rejected and nothing is added.'
+description: 'Expects BAD_USER_INPUT on the note field. Text containing HTML markup is rejected and nothing is added.'
 url: '{{graphqlUrl}}'
 query: |-
   mutation Add($performanceId: ID!, $note: String) {
@@ -11,7 +11,7 @@ query: |-
 variables: |-
   {
       "performanceId": "4",
-      "note": "{{scriptTagJson}}"
+      "note": "<script>alert(1)</script>"
   }
 schema:
   source: auto

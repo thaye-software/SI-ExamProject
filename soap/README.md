@@ -150,9 +150,9 @@ Any other method or path, including `GET /soap` without `?wsdl`, is HTTP 404 and
 
 ## Security
 
-The **3 Security** folder in the Postman collection tries SQL injection, markup and a call from another website. Its attack strings are base64-encoded in the folder's script, because Postman's cloud firewall refuses to save them in plain text.
+The **3 Security** folder in the Postman collection tries SQL injection, markup and a call from another website. The body is XML, so the requests write `<` and `>` in the attack text as `&lt;` and `&gt;`. The API still receives `<` and `>`.
 
-**SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter. A buyer order number or article number that contains SQL is stored as plain text. An id field is `xsd:int`, so `node-soap` converts `1 OR 1=1` to `1` and Get returns `PO-SEED-1001`.
+**SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter. A buyer order number or article number that contains SQL is stored as plain text. An id field is `xsd:int`, so `node-soap` reads only the number at the start: `1 UNION SELECT * FROM purchase_order` becomes `1`, and Get returns only `PO-SEED-1001`.
 
 **XSS.** Handlers return plain strings. `node-soap` writes that text into an XML text node and escapes `<`, `>`, and `&`. A delivery note, ship-to site, or article number that contains a script tag or an img onerror string is saved. The response body contains the escaped form. Every response also carries `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'` and `X-Content-Type-Options: nosniff`, so a browser that opens one directly runs no scripts and doesn't guess another content type.
 
@@ -170,7 +170,7 @@ Order 1 has a line. Order 2 does not.
 
 ## Postman
 
-The collection is in [postman/collections/guldbergTeknikPurchaseOrders](postman/collections/guldbergTeknikPurchaseOrders), in Postman's v3 format, with the `guldbergTeknikSoapLocal` environment in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml). That environment sends requests to `http://localhost:8000/soap`.
+The collection is in [postman/collections/guldbergTeknikPurchaseOrders](postman/collections/guldbergTeknikPurchaseOrders), in Postman's v3 format, with the `guldbergTeknikSoapLocal` environment in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml). That environment sends requests to `http://localhost:8000/soap`. To use the collection in the app, [import the shared collection](../README.md#postman).
 
 The collection has three folders, and they must run in this order:
 

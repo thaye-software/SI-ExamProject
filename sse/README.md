@@ -86,11 +86,11 @@ On bash, use `cp .env.example .env` instead of `copy`.
 
 ## Postman
 
-The collection is in [postman/collections/Food Delivery SSE API](postman/collections/Food%20Delivery%20SSE%20API), with the `Food Delivery SSE Local` environment in [postman/environments](postman/environments). Open the collection in the Postman app. The stream requests use `closeAfter`, so the whole collection can run without stopping. [postman/screenshots.pdf](postman/screenshots.pdf) records the live demo.
+The collection is in [postman/collections/Food Delivery SSE API](postman/collections/Food%20Delivery%20SSE%20API), with the `Food Delivery SSE Local` environment in [postman/environments](postman/environments). To use it in the app, [import the shared collection](../README.md#postman). The stream requests use `closeAfter`, so the whole collection can run without stopping. [postman/screenshots.pdf](postman/screenshots.pdf) records the live demo.
 
 - **1 Positive:** Place order saves `orderId` and `courierId`. Open event stream saves `lastEventId`. Then status, customer chat, courier chat, and Last-Event-ID recovery. The collection can run again without reseeding.
 - **2 Negative:** 19 requests. Status and chat tests use seed order 1 (customer 1, courier 1, `PICKED_UP`).
-- **3 Security:** SQL injection, XSS and CSRF. Attack strings are base64-encoded in the folder script, because Postman's cloud firewall refuses them in plain text.
+- **3 Security:** SQL injection, XSS and CSRF.
 - **4 Protocol:** what SSE does differently from gRPC and WebSockets: the stream is one-way, a message posted on another connection is pushed to the open stream, the client can resume without duplicates, and an allowed web page can open the stream.
 
 The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching gRPC and WebSockets tests.
@@ -165,7 +165,7 @@ A failure before the stream starts is an HTTP status and a JSON body. Error mess
 
 SSE is part of HTML5. The server uses `text/event-stream`. The browser client uses EventSource. `readyState` is 0 CONNECTING, 1 OPEN, or 2 CLOSED. There is no CLOSING state. `close()` ends the connection and sets CLOSED. `open` fires on success, `error` fires if the connection fails, `message` fires for unnamed events, and `addEventListener('chat', ...)` handles a named event. EventSource reconnects automatically and sends Last-Event-ID. Without HTTP/2, Chrome and Firefox limit SSE to 6 connections per browser and domain.
 
-This API refuses that browser call, the same way the other exam APIs refuse web pages. The snippet is still the EventSource interface the conceptual question asks for. The exam demo uses Postman or curl against the same URL.
+This API accepts the call only from pages listed in `ALLOWED_ORIGINS`. The exam demo uses Postman or curl against the same URL.
 
 ```js
 const source = new EventSource('http://localhost:8090/orders/1/events');

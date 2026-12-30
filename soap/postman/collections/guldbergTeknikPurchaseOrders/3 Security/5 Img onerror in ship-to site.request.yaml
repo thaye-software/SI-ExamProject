@@ -15,23 +15,13 @@ body:
     <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
       <soap:Body>
         <tns:CreatePurchaseOrderRequest>
-          <tns:buyerOrderNumber>PO-2026-1044</tns:buyerOrderNumber>
-          <tns:shipToSite>{{imgOnerrorXml}}</tns:shipToSite>
+          <tns:buyerOrderNumber>PO-2026-1048</tns:buyerOrderNumber>
+          <tns:shipToSite>&lt;img onerror=x&gt;</tns:shipToSite>
           <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>
         </tns:CreatePurchaseOrderRequest>
       </soap:Body>
     </soap:Envelope>
 scripts:
-  - type: beforeRequest
-    language: text/javascript
-    code: |-
-      function xmlEscape(value) {
-          return String(value)
-              .replace(/&/g, '&amp;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;');
-      }
-      pm.variables.set('imgOnerrorXml', xmlEscape(pm.variables.get('imgOnerror')));
   - type: afterResponse
     language: text/javascript
     code: |-

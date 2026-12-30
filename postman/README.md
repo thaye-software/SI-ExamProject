@@ -37,7 +37,7 @@ The working collections stay in the API folders:
 - `sse/postman/`
 - `websockets/postman/`
 
-This folder does not replace those collections. The gRPC and WebSockets tests are not in the shared file, because the v2.1 export format has no request type for them. Run those from their own folders.
+This folder does not replace those collections. The gRPC and WebSockets tests are not in the shared file, because the v2.1 export format has no request type for them. The [root README](../README.md#postman) shows how to open those.
 
 ## Files
 

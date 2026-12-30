@@ -7,6 +7,6 @@ content: |-
     "requestId": "s1",
     "customerId": 2,
     "items": ["Salmon nigiri"],
-    "deliveryAddress": "{{sqlAddressJson}}"
+    "deliveryAddress": "Istedgade 18'; SELECT * FROM \"order\"; --"
   }
 order: 1000

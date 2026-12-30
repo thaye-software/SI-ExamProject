@@ -14,8 +14,6 @@ The gRPC folder also holds the three PostgreSQL shards and the ETL process that 
 
 REST login and logout are token resources: `POST /api/v1/auth/tokens` and `DELETE /api/v1/auth/tokens/{tokenId}`. Token create, token delete, and match-report DELETE return contextual `_links`.
 
-The REST, GraphQL, SOAP, and SSE requests are also exported as one Postman collection in [postman/SI-ExamProject.postman_collection.json](postman/SI-ExamProject.postman_collection.json). The gRPC suite stays in [grpc/postman](grpc/postman), because that export format has no gRPC requests. The WebSockets suite stays in [websockets/postman](websockets/postman), with a recorded run in [websockets/postman/screenshots.pdf](websockets/postman/screenshots.pdf). SSE also keeps a live-stream record in [sse/postman/screenshots.pdf](sse/postman/screenshots.pdf).
-
 ## Start everything
 
 With Docker running, start all six APIs and their databases from this folder:
@@ -43,3 +41,25 @@ docker compose down                            # stop everything; add -v to also
 ```
 
 [compose.yaml](compose.yaml) reuses the `compose.yaml` in each API's folder, so ports and settings are still changed there. Each folder can also be started on its own, but not at the same time as the root file, because both use the same container names and ports. Run `docker compose down` in one before starting the other. The two ways of starting keep separate data.
+
+## Postman
+
+Start the APIs first.
+
+**REST, GraphQL, SOAP and SSE:** import [postman/SI-ExamProject.postman_collection.json](postman/SI-ExamProject.postman_collection.json) in the Postman app. It needs no environment.
+
+**gRPC and WebSockets:** these are stored as YAML files (Postman's v3 format), because the JSON export has no request type for them. The Import dialog can't read YAML collections. Use one of these instead, with a separate workspace for each API:
+
+- **Postman desktop app, v12 or later:** in a workspace, choose **Local Files** > **Open Folder** and select `grpc` or `websockets`.
+- **Postman CLI:** push the collection to a new workspace. Run this in `grpc`, then in `websockets` with another name:
+
+  ```bash
+  npm install -g postman-cli
+  postman login
+  postman workspace create --visibility personal --name "SI Exam gRPC"
+  postman workspace push
+  ```
+
+  Never add `--push-strategy force-sync`. It deletes everything in the workspace that isn't in the folder.
+
+Then select the `SI-ExamProject-2026` environment. How to run the requests is in the [gRPC](grpc/README.md#test-it) and [WebSockets](websockets/README.md#postman) READMEs. Recorded runs: [WebSockets](websockets/postman/screenshots.pdf), [SSE](sse/postman/screenshots.pdf).

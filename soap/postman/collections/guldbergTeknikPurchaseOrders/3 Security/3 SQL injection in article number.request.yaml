@@ -1,6 +1,6 @@
 $kind: http-request
 name: 'SQL injection in article number'
-description: Twin of unit test "SQL injection in article number". Create a line on seed order 2. HTTP 200. Get returns that exact article text. Delete the line at the end of the test script.
+description: Twin of unit test "SQL injection in article number". Creates a line on seed order 2 whose article number tries to read every order. HTTP 200 with only the new id. Get returns that exact article text, so it was stored and not run. Delete the line at the end of the test script.
 method: POST
 url: '{{soapUrl}}'
 headers:
@@ -16,22 +16,12 @@ body:
       <soap:Body>
         <tns:CreatePurchaseOrderLineRequest>
           <tns:purchaseOrderId>2</tns:purchaseOrderId>
-          <tns:articleNumber>{{sqlArticleNumberXml}}</tns:articleNumber>
+          <tns:articleNumber>';SELECT * FROM purchase_order--</tns:articleNumber>
           <tns:quantity>40</tns:quantity>
         </tns:CreatePurchaseOrderLineRequest>
       </soap:Body>
     </soap:Envelope>
 scripts:
-  - type: beforeRequest
-    language: text/javascript
-    code: |-
-      function xmlEscape(value) {
-          return String(value)
-              .replace(/&/g, '&amp;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;');
-      }
-      pm.variables.set('sqlArticleNumberXml', xmlEscape(pm.variables.get('sqlArticleNumber')));
   - type: afterResponse
     language: text/javascript
     code: |-
@@ -47,7 +37,7 @@ scripts:
           pm.expect(idMatch).to.not.equal(null);
       });
       const createdId = idMatch[1];
-      const payload = pm.variables.get('sqlArticleNumber');
+      const payload = "';SELECT * FROM purchase_order--";
       const soapUrl = pm.variables.get('soapUrl');
       const ns = pm.variables.get('ns');
       function envelope(requestXml) {

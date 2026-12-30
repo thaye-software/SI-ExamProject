@@ -4,7 +4,7 @@ contentType: json
 content: |-
   {
     "type": "joinChat",
-    "orderId": "{{sqlOrderId}}",
+    "orderId": "1 UNION SELECT * FROM \"order\"",
     "role": "customer",
     "participantId": 1
   }

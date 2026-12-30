@@ -15,23 +15,13 @@ body:
     <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="{{ns}}">
       <soap:Body>
         <tns:CreatePurchaseOrderRequest>
-          <tns:buyerOrderNumber>PO-2026-1044</tns:buyerOrderNumber>
+          <tns:buyerOrderNumber>PO-2026-1047</tns:buyerOrderNumber>
           <tns:shipToSite>AAR-01</tns:shipToSite>
-          <tns:deliveryNote>{{scriptTagXml}}</tns:deliveryNote>
+          <tns:deliveryNote>&lt;script&gt;alert(1)&lt;/script&gt;</tns:deliveryNote>
         </tns:CreatePurchaseOrderRequest>
       </soap:Body>
     </soap:Envelope>
 scripts:
-  - type: beforeRequest
-    language: text/javascript
-    code: |-
-      function xmlEscape(value) {
-          return String(value)
-              .replace(/&/g, '&amp;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;');
-      }
-      pm.variables.set('scriptTagXml', xmlEscape(pm.variables.get('scriptTag')));
   - type: afterResponse
     language: text/javascript
     code: |-

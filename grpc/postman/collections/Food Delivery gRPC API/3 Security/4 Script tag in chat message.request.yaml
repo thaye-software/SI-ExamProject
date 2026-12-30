@@ -1,12 +1,12 @@
 $kind: grpc-request
 name: 'Script tag in chat message'
-description: 'Expects INVALID_ARGUMENT. Joins order 1 as customer 1, then sends an img tag whose onerror handler calls alert (imgOnerror in the folder script). Invoke, then press Send.'
+description: 'Expects INVALID_ARGUMENT. Joins order 1 as customer 1, then sends a script tag that calls alert. Invoke, then press Send.'
 url: '{{grpcUrl}}'
 methodPath: fooddelivery.v1.ChatService/Chat
 message:
   content: |-
     {
-      "text": "{{imgOnerrorJson}}"
+      "text": "<script>alert(1)</script>"
     }
 metadata:
   - key: original-origin
