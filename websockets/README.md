@@ -91,7 +91,7 @@ A successful run ends with `failed` equal to 0. The WebSocket requests still hav
 - **Negative:** 14 requests. Chat tests use seed order 1 (customer 1, courier 1).
 - **Security:** SQL injection, XSS and CSRF.
 
-[postman/screenshots.pdf](postman/screenshots.pdf) is a recorded run from 2026-12-25. It does not include *Join_without_fields*, and its *Place_order_with_blank_item* message has since changed. The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching gRPC and SSE tests.
+[postman/screenshots.pdf](postman/screenshots.pdf) has a screenshot of each of the 22 tests, run in the Postman app on 2026-12-30. The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching gRPC and SSE tests.
 
 ### How to demo Chat
 

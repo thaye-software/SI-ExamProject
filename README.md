@@ -62,7 +62,7 @@ Start the APIs first.
 
   Never add `--push-strategy force-sync`. It deletes everything in the workspace that isn't in the folder.
 
-Then select the `SI-ExamProject-2026` environment. How to run the requests is in the [gRPC](grpc/README.md#test-it) and [WebSockets](websockets/README.md#postman) READMEs. Recorded runs: [WebSockets](websockets/postman/screenshots.pdf), [SSE](sse/postman/screenshots.pdf).
+Then select the `SI-ExamProject-2026` environment. How to run the requests is in the [gRPC](grpc/README.md#test-it) and [WebSockets](websockets/README.md#postman) READMEs. Recorded runs: [gRPC](grpc/postman/screenshots.pdf), [WebSockets](websockets/postman/screenshots.pdf), [SSE](sse/postman/screenshots.pdf).
 
 ## Run the Postman tests from the CLI
 

@@ -53,7 +53,7 @@ npm run test:postman
 
 The CLI needs a paid Postman plan to run gRPC collections; without one, use the Postman app. It runs unary `PlaceOrder` requests. Bidirectional `Chat` streams still need **Send** and **End Streaming** in the Postman app. A successful run of the unary requests ends with `failed` equal to 0.
 
-The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching WebSockets and SSE tests.
+[postman/screenshots.pdf](postman/screenshots.pdf) has a screenshot of each of the 17 tests, run in the Postman app on 2026-12-30. The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching WebSockets and SSE tests.
 
 Fields are camelCase (`customerId`, `deliveryAddress`); Postman ignores snake_case.
 
