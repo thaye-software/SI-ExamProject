@@ -82,7 +82,7 @@ npm run dev
 
 On bash, use `cp .env.example .env` instead of `copy`.
 
-`order` is a reserved word, so query it as `"order"`. Database and user are `fooddelivery`; the password is `Delivery-Pg-2027`.
+`order` is a reserved word, so query it as `"order"`. Database, user and password are all `fooddelivery`.
 
 ## Postman
 

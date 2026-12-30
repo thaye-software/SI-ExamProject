@@ -4,7 +4,7 @@ services:
     container_name: football-league-postgres
     environment:
       POSTGRES_USER: football
-      POSTGRES_PASSWORD: League-Pg-2027
+      POSTGRES_PASSWORD: football
       POSTGRES_DB: football
     ports:
       - "${POSTGRES_PORT:-5437}:5432"
@@ -35,8 +35,8 @@ services:
     container_name: football-league-keycloak
     command: ["start-dev", "--import-realm"]
     environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: league.ops
-      KC_BOOTSTRAP_ADMIN_PASSWORD: Keycloak-Ops-2027
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
       KC_HEALTH_ENABLED: "true"
       KC_HOSTNAME: http://localhost:${KEYCLOAK_PORT:-8080}
     ports:
@@ -68,7 +68,7 @@ services:
       keycloak:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://football:League-Pg-2027@postgres:5432/football?schema=public
+      DATABASE_URL: postgresql://football:football@postgres:5432/football?schema=public
       REDIS_URL: redis://redis:6379
       REST_PORT: ${REST_PORT:-3000}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:${REST_PORT:-3000}}
