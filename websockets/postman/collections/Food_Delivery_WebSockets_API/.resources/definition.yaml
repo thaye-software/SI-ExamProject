@@ -10,7 +10,7 @@ description: |-
   numbered messages in order, and compare the replies with the request's description. The HTTP requests
   (GET_ws_without_upgrade and Call_from_a_web_page) do have tests.
 
-  "Positive" and "Protocol" write to seed orders and can be run again without reseeding.
+  "Positive" writes to seed orders and can be run again without reseeding.
   "Negative" uses seed order 1 (customer 1, courier 1) and changes nothing.
 variables:
   - key: orderId

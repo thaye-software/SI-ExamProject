@@ -43,7 +43,6 @@ Database, user and password are all `fooddelivery`. In DBeaver use `jdbc:postgre
 - **Positive:** *Delivery_A_Place_order* saves `orderId` and `courierId`. Invoke *Delivery_B_Customer_chat* and *Delivery_C_Courier_chat* (each shows the history), press **Send** in either, and the message appears in both. **End Streaming** runs the tests.
 - **Negative:** 8 requests, each expecting a specific status code.
 - **Security:** SQL injection, XSS and CSRF.
-- **Protocol:** what gRPC does differently from WebSockets and SSE. *Error_ends_the_stream*: Invoke, then **Send**. *Client_ends_the_stream*: Invoke, then **End Streaming** without sending.
 
 To run this collection from the CLI, without pushing it to a workspace, start the API, then:
 

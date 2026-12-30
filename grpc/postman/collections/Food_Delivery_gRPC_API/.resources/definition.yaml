@@ -12,7 +12,6 @@ description: |-
 
   "Positive" places a new order on every run, so the collection can be run again without
   reseeding. "Negative" uses the seeded order 1 (customer 1, courier 1) and never changes data.
-  "Protocol" shows what gRPC does differently from WebSockets and SSE; it uses seeded order 3 and never changes data.
 variables:
   - key: orderId
     value: ''

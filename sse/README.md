@@ -100,7 +100,6 @@ A successful run ends with `failed` equal to 0.
 - **Positive:** `Delivery_A_Place_order` saves `orderId` and `courierId`. `Delivery_B_Open_event_stream` saves `lastEventId`. Then status, customer chat, courier chat, and Last-Event-ID recovery. The collection can run again without reseeding.
 - **Negative:** 15 requests. Status and chat tests use seed order 1 (customer 1, courier 1, `PICKED_UP`).
 - **Security:** SQL injection, XSS and CSRF.
-- **Protocol:** what SSE does differently from gRPC and WebSockets: the stream is one-way, a message posted on another connection is pushed to the open stream, the client can resume without duplicates, and an allowed web page can open the stream.
 
 The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching gRPC and WebSockets tests.
 

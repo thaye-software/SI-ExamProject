@@ -1,6 +1,0 @@
-$kind: websocket-message
-name: '1 binary'
-contentType: base64
-content: |-
-  eyJ0eXBlIjoiam9pbkNoYXQifQ==
-order: 1000
