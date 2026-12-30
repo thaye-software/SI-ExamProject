@@ -24,7 +24,7 @@ Services:
 | PostgreSQL | `127.0.0.1:5437` |
 | Redis | `127.0.0.1:6380` |
 
-Keycloak's local admin is `admin` / `admin`. These credentials are only for the local Docker environment.
+Keycloak's local admin is `league.ops` / `Keycloak-Ops-2027`. These credentials are only for the local Docker environment.
 
 Reset all seeded state, including Keycloak and revoked tokens:
 
@@ -72,7 +72,7 @@ HATEOAS is contextual. A draft report has `update` and `delete` links. A submitt
 
 The OAuth2 participants are:
 
-- Resource owner: Alice or Bob, the referee.
+- Resource owner: Mette Holm or Jonas Krogh, the referee.
 - Client: Postman (client ID `football-league-postman`).
 - Authorization server: Keycloak on port 8080.
 - Resource server: this REST API on port 3000.
@@ -87,8 +87,8 @@ Local users:
 
 | User | Password | Roles |
 |---|---|---|
-| `alice` | `football-alice` | referee |
-| `bob` | `football-bob` | referee, league-admin |
+| `mette.holm` | `Referee-Mette-2027` | referee |
+| `jonas.krogh` | `Admin-Jonas-2027` | referee, league-admin |
 
 ## Security
 
@@ -113,29 +113,32 @@ Select **Football League Local** and run folders in order:
 2. **Negative** checks wrong credentials, invalid pagination, unknown IDs, missing auth, ownership, and lifecycle conflicts.
 3. **Security** checks SQL injection, stored XSS, and CSRF.
 4. **Logout** blacklists the JWT and proves that the same signed token immediately receives 401.
-5. **Login demo** logs in both ways and shows a message naming the method that was used.
+5. **Login_demo** logs in both ways and shows a message naming the method that was used.
 
-### Login demo
+### Login_demo
 
-Send a request from folder 5 and open the **Visualize** tab of the response.
+Send a request from the Login_demo folder and open the **Visualize** tab of the response.
 
-- **1 Normal login** sends the username and password to `POST /auth/tokens`.
-- **2 Login with OAuth2** uses Authorization Code with PKCE. Open **Authorization**, press **Get New Access Token**, log in on the Keycloak page as `alice` / `football-alice`, press **Use Token**, and send the request. Without a token the API answers 401 and the message stays locked.
+- **Normal_login** sends the username and password to `POST /auth/tokens`.
+- **Login_with_OAuth2** uses Authorization Code with PKCE. Open **Authorization**, press **Get New Access Token**, log in on the Keycloak page as `mette.holm` / `Referee-Mette-2027`, press **Use Token**, and send the request. Without a token the API answers 401 and the message stays locked.
 
 The message reads the method from the JWT. Keycloak adds the `auth_time` claim only when the user logs in on its own page. Use the Postman desktop app, because the realm does not allow the web app's callback URL. An automated run skips the OAuth2 test, because that login needs a person.
 
-With the Postman CLI installed, the complete collection can also be run with:
+To run this collection from the CLI, without importing it into the Postman app, install the CLI once, start the API, then:
 
 ```bash
+npm install -g postman-cli
 npm run test:postman
 ```
+
+A successful run ends with `failed` equal to 0.
 
 ## Test data
 
 - Five clubs from København, Aarhus, Odense, and Aalborg.
 - Five fixtures: three completed and two scheduled.
-- Alice owns draft report 1 for fixture 1.
-- Bob owns submitted report 2 for fixture 2.
+- Mette Holm owns draft report 1 for fixture 1.
+- Jonas Krogh owns submitted report 2 for fixture 2.
 - Completed fixture 5 has no report and is used by the create/replace/delete tests.
 
 ## Code layout

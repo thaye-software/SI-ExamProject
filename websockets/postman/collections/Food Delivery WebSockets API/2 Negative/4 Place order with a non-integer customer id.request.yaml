@@ -1,6 +1,0 @@
-$kind: websocket-request
-name: 'Place order with a non-integer customer id'
-description: 'Expects error INVALID_REQUEST with requestId n4. customerId is the text abc. JSON lets a client send it, so the server has to check; the gRPC client cannot even encode it as int32.'
-url: '{{websocketsUrl}}'
-messages: './.resources/4 Place order with a non-integer customer id.resources/messages'
-order: 4000

@@ -15,7 +15,7 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
-    "test:postman": "postman collection run \"postman/collections/guldbergTeknikPurchaseOrders\" -e \"postman/environments/local.environment.yaml\"",
+    "test:postman": "postman collection run \"postman/collections/Guldberg_Teknik_Purchase_Orders\" -e \"postman/environments/local.environment.yaml\"",
     "up": "docker compose up -d --build --wait",
     "down": "docker compose down",
     "logs": "docker compose logs -f api"

@@ -3,8 +3,8 @@ import 'dotenv/config';
 import { db } from './connection.js';
 
 const orders = [
-    { id: 1, buyerOrderNumber: 'PO-SEED-1001', shipToSite: 'AAR-01', deliveryNote: 'Dock 3, ask for the duty planner' },
-    { id: 2, buyerOrderNumber: 'PO-SEED-1002', shipToSite: 'ODE-02', deliveryNote: null },
+    { id: 1, buyerOrderNumber: 'PO-2026-1001', shipToSite: 'AAR-01', deliveryNote: 'Dock 3, ask for the duty planner' },
+    { id: 2, buyerOrderNumber: 'PO-2026-1002', shipToSite: 'ODE-02', deliveryNote: null },
 ];
 
 const lines = [{ id: 1, purchaseOrderId: 1, articleNumber: '6204-2RSH', quantity: 10 }];

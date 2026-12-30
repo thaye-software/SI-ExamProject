@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs';
 
 import { create } from 'xmlbuilder2';
 
-const TNS = 'http://guldbergteknik.example/purchase-order/v1';
+const TNS = 'http://guldbergteknik.dk/purchase-order/v1';
 const FAULTS = ['NotFoundFault', 'ValidationFault', 'ConflictFault'];
 const port = process.env.SOAP_PORT ?? 8000;
 

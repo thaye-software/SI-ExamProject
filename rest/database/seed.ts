@@ -35,8 +35,8 @@ async function main(): Promise<void> {
     // Subjects match the fixed Keycloak user IDs in auth/realm-export.json.
     await db.referee.createMany({
         data: [
-            { id: 1, oauthSubject: '11111111-1111-4111-8111-111111111111', displayName: 'Alice Jensen' },
-            { id: 2, oauthSubject: '22222222-2222-4222-8222-222222222222', displayName: 'Bob Nielsen' },
+            { id: 1, oauthSubject: '7a4e2c91-6b58-4d3f-9e12-4c8a1f70b5d6', displayName: 'Mette Holm' },
+            { id: 2, oauthSubject: '3d91b8e4-2c07-4a6f-8b15-9e4d7c2a1f80', displayName: 'Jonas Krogh' },
         ],
     });
 

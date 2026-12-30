@@ -1,0 +1,32 @@
+$kind: collection
+name: Food_Delivery_SSE_API
+description: |-
+  Positive and negative tests for the food delivery SSE API (sse/ in this repository).
+  Writes are ordinary HTTP. The feed is GET /orders/{id}/events as text/event-stream.
+
+  Start Postgres, migrate, seed and start the server first (see sse/README.md).
+
+  "Positive" places a new order, opens its stream, records status and stores chat,
+  so it can run again without reseeding.
+  "Negative" uses seed order 1 (customer 1, courier 1, PICKED_UP) and leaves it unchanged,
+  except that a refused call writes nothing.
+  "Security" writes one short-lived order for the SQL-address case. The other security calls write nothing.
+
+  "Protocol" shows what SSE does differently from gRPC and WebSockets. It posts one chat message to seed order 2.
+
+  Stream requests use closeAfter, so the server ends them after a few seconds.
+  Remove it to watch a stream live.
+  postman/screenshots.pdf records the live stream demo.
+variables:
+  - key: orderId
+    value: ''
+    description: Set by "Delivery_A_Place_order"
+  - key: courierId
+    value: ''
+    description: Set by "Delivery_A_Place_order"; the courier the server assigned
+  - key: lastEventId
+    value: ''
+    description: Set by "Delivery_B_Open_event_stream" from the snapshot id
+  - key: missingId
+    value: '999999'
+    description: An id that is not in the seed

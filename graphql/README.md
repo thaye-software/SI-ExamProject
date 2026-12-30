@@ -58,7 +58,7 @@ GraphiQL is turned off. Use Postman or curl:
 
 ```bash
 curl -s localhost:4000/graphql -H 'content-type: application/json' \
-  -d '{"query":"mutation { login(username: \"alice\", password: \"festival-alice\") }"}'
+  -d '{"query":"mutation { login(username: \"sofie.berg\", password: \"Festival-Sofie-2027\") }"}'
 curl -s localhost:4000/graphql -H 'content-type: application/json' -H 'authorization: Bearer <token>' \
   -d '{"query":"{ mySchedule { note performance { id startsAt artist { name } } } }"}'
 ```
@@ -84,9 +84,9 @@ Unexpected errors are masked as `Unexpected error.`; the cause is logged on the 
 
 ## Security
 
-The **3 Security** folder in the Postman collection tries each attack.
+The **Security** folder in the Postman collection tries each attack.
 
-**SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter. A username like `alice' OR '1'='1' --` is compared as plain text and matches no user. Ids must be positive integers, so `1 OR 1=1` is rejected with `BAD_USER_INPUT` before it reaches the database.
+**SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter. A username like `sofie.berg' OR '1'='1' --` is compared as plain text and matches no user. Ids must be positive integers, so `1 OR 1=1` is rejected with `BAD_USER_INPUT` before it reaches the database.
 
 **XSS.** Responses are JSON, which a browser doesn't render as HTML. The risk is stored XSS: a schedule note that a frontend later shows as HTML. So every free-text input (`username`, `note`) rejects HTML markup and control characters ([src/validation.ts](src/validation.ts), the same rule as the gRPC API). Error messages name the field, never the value. Every response also carries `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'` and `X-Content-Type-Options: nosniff`, so a browser that opens one directly runs no scripts and doesn't guess another content type.
 
@@ -100,23 +100,28 @@ The **3 Security** folder in the Postman collection tries each attack.
 | Stages 1, 2, 3 | Dock Stage and Warehouse Tent at festival 1, Clearing at festival 2 |
 | Artists 1-4 | The Low Tides, Neon Fjord, Kasper Moss, Birch & Ash |
 | Performances 1-6 | 1 and 2 overlap on 24 June; 5 and 6 are at Forest Beats |
-| Users | `alice` / `festival-alice` (performance 1 in the schedule), `bob` / `festival-bob` |
+| Users | `sofie.berg` / `Festival-Sofie-2027` (performance 1 in the schedule), `lars.holm` / `Festival-Lars-2027` |
 
 ## Postman
 
-The collection is in [postman/collections/Festival Planner GraphQL API](postman/collections/Festival%20Planner%20GraphQL%20API), in Postman's v3 format, with the `Festival Planner Local` environment in [postman/environments](postman/environments). To use it in the app, [import the shared collection](../README.md#postman).
+The collection is in [postman/collections/Festival_Planner_GraphQL_API](postman/collections/Festival_Planner_GraphQL_API), in Postman's v3 format, with the `Festival Planner Local` environment in [postman/environments](postman/environments). To use it in the app, [import the shared collection](../README.md#postman).
 
-The collection sends the token saved by **Login as alice** as a bearer token on every request that doesn't set its own auth.
+The collection sends the token saved by **Session_A_Login_as_sofie_berg** as a bearer token on every request that doesn't set its own auth.
 
-- **1 Positive** (7 requests) logs in, browses festivals and artists, adds performance 4 to the schedule, reads it and removes it again, so the collection can be rerun without reseeding.
-- **2 Negative** (12 requests) wrong credentials, missing and invalid tokens, unknown and malformed ids, a field that isn't in the schema, and overlapping performances. It never changes data.
-- **3 Security** (5 requests) SQL injection, XSS and CSRF; see [Security](#security).
-- **4 Logout** (3 requests) logs out, then checks that the revoked token is refused.
+- **Positive** (7 requests) logs in, browses festivals and artists, adds performance 4 to the schedule, reads it and removes it again, so the collection can be rerun without reseeding.
+- **Negative** (11 requests) wrong credentials, missing and invalid tokens, unknown and malformed ids, a field that isn't in the schema, and overlapping performances. It never changes data.
+- **Security** (5 requests) SQL injection, XSS and CSRF; see [Security](#security).
+- **Logout** (2 requests) logs out, then checks that the revoked token is refused.
+
+To run this collection from the CLI, without pushing it to a workspace, install the CLI once, start the API, then:
 
 ```bash
+npm install -g postman-cli
 postman login           # the Postman CLI only runs GraphQL requests when logged in
 npm run test:postman
 ```
+
+A successful run ends with `failed` equal to 0.
 
 ## Code layout
 

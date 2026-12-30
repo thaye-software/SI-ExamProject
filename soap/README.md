@@ -14,7 +14,7 @@ Guldberg Teknik takes purchase orders from one factory ERP over SOAP 1.2. A line
 | `UpdatePurchaseOrderLine` | Change: replace a line, including its parent order | `ValidationFault`, `NotFoundFault` |
 | `DeletePurchaseOrderLine` | Change: remove a line | `ValidationFault`, `NotFoundFault` |
 
-TypeScript on Node with [node-soap](https://github.com/vpulim/node-soap). The WSDL is generated from one operations list in [src/wsdl.ts](src/wsdl.ts) by `npm run generate:wsdl`, which uses [xmlbuilder2](https://github.com/oozcitak/xmlbuilder2). The server loads the result, [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl), at startup, and `node-soap` uses it to read and write the XML. To add an operation, add it to the list in [src/wsdl.ts](src/wsdl.ts), regenerate the WSDL, and add its function to the list in [src/server.ts](src/server.ts). Data is stored in PostgreSQL through Prisma. The namespace is `http://guldbergteknik.example/purchase-order/v1`. The service is `PurchaseOrderService` and the port is `PurchaseOrderPort`.
+TypeScript on Node with [node-soap](https://github.com/vpulim/node-soap). The WSDL is generated from one operations list in [src/wsdl.ts](src/wsdl.ts) by `npm run generate:wsdl`, which uses [xmlbuilder2](https://github.com/oozcitak/xmlbuilder2). The server loads the result, [src/guldbergteknik.wsdl](src/guldbergteknik.wsdl), at startup, and `node-soap` uses it to read and write the XML. To add an operation, add it to the list in [src/wsdl.ts](src/wsdl.ts), regenerate the WSDL, and add its function to the list in [src/server.ts](src/server.ts). Data is stored in PostgreSQL through Prisma. The namespace is `http://guldbergteknik.dk/purchase-order/v1`. The service is `PurchaseOrderService` and the port is `PurchaseOrderPort`.
 
 `node-soap` does not enforce the XSD on input. The service repeats the length and range checks.
 
@@ -150,9 +150,9 @@ Any other method or path, including `GET /soap` without `?wsdl`, is HTTP 404 and
 
 ## Security
 
-The **3 Security** folder in the Postman collection tries SQL injection, markup and a call from another website. The body is XML, so the requests write `<` and `>` in the attack text as `&lt;` and `&gt;`. The API still receives `<` and `>`.
+The **Security** folder in the Postman collection tries SQL injection, markup and a call from another website. The body is XML, so the requests write `<` and `>` in the attack text as `&lt;` and `&gt;`. The API still receives `<` and `>`.
 
-**SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter. A buyer order number or article number that contains SQL is stored as plain text. An id field is `xsd:int`, so `node-soap` reads only the number at the start: `1 UNION SELECT * FROM purchase_order` becomes `1`, and Get returns only `PO-SEED-1001`.
+**SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter. A buyer order number or article number that contains SQL is stored as plain text. An id field is `xsd:int`, so `node-soap` reads only the number at the start: `1 UNION SELECT * FROM purchase_order` becomes `1`, and Get returns only `PO-2026-1001`.
 
 **XSS.** Handlers return plain strings. `node-soap` writes that text into an XML text node and escapes `<`, `>`, and `&`. A delivery note, ship-to site, or article number that contains a script tag or an img onerror string is saved. The response body contains the escaped form. Every response also carries `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'` and `X-Content-Type-Options: nosniff`, so a browser that opens one directly runs no scripts and doesn't guess another content type.
 
@@ -162,37 +162,41 @@ The **3 Security** folder in the Postman collection tries SQL injection, markup 
 
 | Id | Entity | Seeded as | Used by |
 |---|---|---|---|
-| Order 1 | Purchase order | `PO-SEED-1001`, site `AAR-01`, note `Dock 3, ask for the duty planner` | Get seeded purchase order, list, duplicate buyer order number, delete that still has lines, SQL injection in purchase order id |
-| Order 2 | Purchase order | `PO-SEED-1002`, site `ODE-02`, no delivery note, no lines | Line creates that need an existing empty order, update line moves to another purchase order, SQL injection in article number |
-| Line 1 | Purchase-order line | Order 1, article `6204-2RSH`, quantity `10` | Delete purchase order that still has lines, update line for a purchase order that does not exist |
+| Order 1 | Purchase order | `PO-2026-1001`, site `AAR-01`, note `Dock 3, ask for the duty planner` | List, duplicate buyer order number, delete that still has lines, SQL injection in purchase order id |
+| Order 2 | Purchase order | `PO-2026-1002`, site `ODE-02`, no delivery note, no lines | Line creates that need an existing empty order, update line moves to another purchase order |
+| Line 1 | Purchase-order line | Order 1, article `6204-2RSH`, quantity `10` | Delete purchase order that still has lines |
 
 Order 1 has a line. Order 2 does not.
 
 ## Postman
 
-The collection is in [postman/collections/guldbergTeknikPurchaseOrders](postman/collections/guldbergTeknikPurchaseOrders), in Postman's v3 format, with the `guldbergTeknikSoapLocal` environment in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml). That environment sends requests to `http://localhost:8000/soap`. To use the collection in the app, [import the shared collection](../README.md#postman).
+The collection is in [postman/collections/Guldberg_Teknik_Purchase_Orders](postman/collections/Guldberg_Teknik_Purchase_Orders), in Postman's v3 format, with the `guldbergTeknikSoapLocal` environment in [postman/environments/Local.environment.yaml](postman/environments/Local.environment.yaml). That environment sends requests to `http://localhost:8000/soap`. To use the collection in the app, [import the shared collection](../README.md#postman).
 
 The collection has three folders, and they must run in this order:
 
-- **1 Positive** fetches the WSDL, then walks a purchase order from create through withdraw. It creates its own rows and deletes them, so the collection can run again without reseeding.
-- **2 Negative** checks every declared fault and the protocol failures. It uses the seed and does not change it.
-- **3 Security** shows that injection and markup are stored as data, and that a call from another website is refused. It writes short-lived rows and deletes them.
+- **Positive** fetches the WSDL, then walks a purchase order from create through withdraw. It creates its own rows and deletes them, so the collection can run again without reseeding.
+- **Negative** checks each declared fault once, plus malformed XML, an unknown operation, and GET without `?wsdl`. It uses the seed and does not change it.
+- **Security** shows that injection and markup are stored as data, and that a call from another website is refused. It writes short-lived rows and deletes them.
 
 Run the whole collection twice. The second run shows that the first run cleaned up after itself.
+
+To run this collection from the CLI, without importing it into the Postman app, install the CLI once, start the API, then:
 
 PowerShell:
 
 ```powershell
+npm install -g postman-cli
 npm run test:postman
 ```
 
 bash:
 
 ```bash
+npm install -g postman-cli
 npm run test:postman
 ```
 
-The Postman CLI must be on your PATH. A successful run ends with `failed` equal to 0.
+A successful run ends with `failed` equal to 0.
 
 ## Code layout
 

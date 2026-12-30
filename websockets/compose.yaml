@@ -4,7 +4,7 @@ services:
     container_name: food-delivery-websockets-postgres
     environment:
       POSTGRES_USER: fooddelivery
-      POSTGRES_PASSWORD: fooddelivery
+      POSTGRES_PASSWORD: Delivery-Pg-2027
       POSTGRES_DB: fooddelivery
     ports:
       - "${POSTGRES_PORT:-5435}:5432"
@@ -25,7 +25,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://fooddelivery:fooddelivery@postgres:5432/fooddelivery?schema=public
+      DATABASE_URL: postgresql://fooddelivery:Delivery-Pg-2027@postgres:5432/fooddelivery?schema=public
       WEBSOCKETS_PORT: ${WEBSOCKETS_PORT:-8081}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:${WEBSOCKETS_PORT:-8081}}
     ports:

@@ -34,16 +34,25 @@ Run the [ETL](#etl) with `docker compose exec api npm run etl`.
 | Shard 0, 1, 2 | `127.0.0.1:5440`, `5441`, `5442` |
 | Warehouse | `127.0.0.1:5443` |
 
-Database, user and password are all `fooddelivery`. In DBeaver use `jdbc:postgresql://127.0.0.1:5440/fooddelivery` and the user and password in their own fields. `order` is a reserved word, so query it as `"order"`.
+Database and user are `fooddelivery`; the password is `Delivery-Pg-2027`. In DBeaver use `jdbc:postgresql://127.0.0.1:5440/fooddelivery` and the user and password in their own fields. `order` is a reserved word, so query it as `"order"`.
 
 ## Test it
 
 **Postman:** [open the collection](../README.md#postman), select the `SI-ExamProject-2026` environment, and invoke the folders in order:
 
-- **1 Positive:** *Place order* saves `orderId` and `courierId`. Invoke *Customer chat* and *Courier chat* (each shows the history), press **Send** in either, and the message appears in both. **End Streaming** runs the tests.
-- **2 Negative:** 9 requests, each expecting a specific status code.
-- **3 Security:** SQL injection, XSS and CSRF.
-- **4 Protocol:** what gRPC does differently from WebSockets and SSE. *Error ends the stream*: Invoke, then **Send**. *Client ends the stream*: Invoke, then **End Streaming** without sending.
+- **Positive:** *Delivery_A_Place_order* saves `orderId` and `courierId`. Invoke *Delivery_B_Customer_chat* and *Delivery_C_Courier_chat* (each shows the history), press **Send** in either, and the message appears in both. **End Streaming** runs the tests.
+- **Negative:** 8 requests, each expecting a specific status code.
+- **Security:** SQL injection, XSS and CSRF.
+- **Protocol:** what gRPC does differently from WebSockets and SSE. *Error_ends_the_stream*: Invoke, then **Send**. *Client_ends_the_stream*: Invoke, then **End Streaming** without sending.
+
+To run this collection from the CLI, without pushing it to a workspace, start the API, then:
+
+```bash
+npm install -g postman-cli
+npm run test:postman
+```
+
+The CLI needs a paid Postman plan to run gRPC collections; without one, use the Postman app. It runs unary `PlaceOrder` requests. Bidirectional `Chat` streams still need **Send** and **End Streaming** in the Postman app. A successful run of the unary requests ends with `failed` equal to 0.
 
 The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching WebSockets and SSE tests.
 

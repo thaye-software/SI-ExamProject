@@ -63,3 +63,28 @@ Start the APIs first.
   Never add `--push-strategy force-sync`. It deletes everything in the workspace that isn't in the folder.
 
 Then select the `SI-ExamProject-2026` environment. How to run the requests is in the [gRPC](grpc/README.md#test-it) and [WebSockets](websockets/README.md#postman) READMEs. Recorded runs: [WebSockets](websockets/postman/screenshots.pdf), [SSE](sse/postman/screenshots.pdf).
+
+## Run the Postman tests from the CLI
+
+Install the Postman CLI once:
+
+```bash
+npm install -g postman-cli
+```
+
+The CLI runs GraphQL requests only when logged in:
+
+```bash
+postman login
+```
+
+Start the APIs, then run the combined collection from the [postman](postman) folder. That file covers REST, GraphQL, SOAP, and SSE.
+
+```bash
+cd postman
+npm run test:postman
+```
+
+A successful run ends with `failed` equal to 0. The REST OAuth2 login demo is skipped, because that login needs a person.
+
+gRPC and WebSockets are not in the combined collection. Run those from their own folders; see [grpc/README.md](grpc/README.md#test-it) and [websockets/README.md](websockets/README.md#postman).

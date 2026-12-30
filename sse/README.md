@@ -82,16 +82,25 @@ npm run dev
 
 On bash, use `cp .env.example .env` instead of `copy`.
 
-`order` is a reserved word, so query it as `"order"`. Database, user and password are all `fooddelivery`.
+`order` is a reserved word, so query it as `"order"`. Database and user are `fooddelivery`; the password is `Delivery-Pg-2027`.
 
 ## Postman
 
-The collection is in [postman/collections/Food Delivery SSE API](postman/collections/Food%20Delivery%20SSE%20API), with the `Food Delivery SSE Local` environment in [postman/environments](postman/environments). To use it in the app, [import the shared collection](../README.md#postman). The stream requests use `closeAfter`, so the whole collection can run without stopping. [postman/screenshots.pdf](postman/screenshots.pdf) records the live demo.
+The collection is in [postman/collections/Food_Delivery_SSE_API](postman/collections/Food_Delivery_SSE_API), with the `Food Delivery SSE Local` environment in [postman/environments](postman/environments). To use it in the app, [import the shared collection](../README.md#postman). The stream requests use `closeAfter`, so the whole collection can run without stopping. [postman/screenshots.pdf](postman/screenshots.pdf) records the live demo.
 
-- **1 Positive:** Place order saves `orderId` and `courierId`. Open event stream saves `lastEventId`. Then status, customer chat, courier chat, and Last-Event-ID recovery. The collection can run again without reseeding.
-- **2 Negative:** 19 requests. Status and chat tests use seed order 1 (customer 1, courier 1, `PICKED_UP`).
-- **3 Security:** SQL injection, XSS and CSRF.
-- **4 Protocol:** what SSE does differently from gRPC and WebSockets: the stream is one-way, a message posted on another connection is pushed to the open stream, the client can resume without duplicates, and an allowed web page can open the stream.
+To run this collection from the CLI, without importing it into the Postman app, install the CLI once, start the API, then:
+
+```bash
+npm install -g postman-cli
+npm run test:postman
+```
+
+A successful run ends with `failed` equal to 0.
+
+- **Positive:** `Delivery_A_Place_order` saves `orderId` and `courierId`. `Delivery_B_Open_event_stream` saves `lastEventId`. Then status, customer chat, courier chat, and Last-Event-ID recovery. The collection can run again without reseeding.
+- **Negative:** 15 requests. Status and chat tests use seed order 1 (customer 1, courier 1, `PICKED_UP`).
+- **Security:** SQL injection, XSS and CSRF.
+- **Protocol:** what SSE does differently from gRPC and WebSockets: the stream is one-way, a message posted on another connection is pushed to the open stream, the client can resume without duplicates, and an allowed web page can open the stream.
 
 The [test comparison](../postman/README.md#food-delivery-tests-compared) shows the matching gRPC and WebSockets tests.
 

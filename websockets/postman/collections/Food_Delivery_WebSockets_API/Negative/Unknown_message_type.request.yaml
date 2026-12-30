@@ -1,0 +1,6 @@
+$kind: websocket-request
+name: 'Unknown_message_type'
+description: 'Expects error INVALID_REQUEST. cancelOrder is not a message type.'
+url: '{{websocketsUrl}}'
+messages: './.resources/Unknown_message_type.resources/messages'
+order: 13000

@@ -1,6 +1,0 @@
-$kind: websocket-request
-name: 'Script tag in order item'
-description: 'Expects error INVALID_REQUEST. The item is a script tag that calls alert. Free text must not contain HTML markup, so stored XSS is refused.'
-url: '{{websocketsUrl}}'
-messages: './.resources/3 Script tag in order item.resources/messages'
-order: 3000

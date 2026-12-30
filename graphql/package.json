@@ -13,7 +13,7 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
-    "test:postman": "postman collection run \"postman/collections/Festival Planner GraphQL API\" -e \"postman/environments/Local.environment.yaml\"",
+    "test:postman": "postman collection run \"postman/collections/Festival_Planner_GraphQL_API\" -e \"postman/environments/Local.environment.yaml\"",
     "up": "docker compose up -d --build --wait",
     "down": "docker compose down",
     "logs": "docker compose logs -f api"

@@ -34,7 +34,7 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/LoginInput" }
-            example: { username: alice, password: football-alice }
+            example: { username: mette.holm, password: Referee-Mette-2027 }
       responses:
         "200":
           description: OAuth2 JWT access and refresh tokens, with the token resource id and contextual links.

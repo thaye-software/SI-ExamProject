@@ -1,0 +1,5 @@
+$kind: collection
+name: Security
+description: |-
+  SQL injection, XSS and CSRF attempts. Every one is rejected or harmless.
+order: 3000

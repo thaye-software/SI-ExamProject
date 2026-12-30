@@ -1,6 +1,0 @@
-$kind: websocket-request
-name: 'Second join is refused'
-description: 'Send 1 joinChat: expects chatHistory. Send 2 joinChat for another order: expects error INVALID_REQUEST, this socket has already joined a chat. The server remembers each socket, while every SSE POST names its order again.'
-url: '{{websocketsUrl}}'
-messages: './.resources/3 Second join is refused.resources/messages'
-order: 3000

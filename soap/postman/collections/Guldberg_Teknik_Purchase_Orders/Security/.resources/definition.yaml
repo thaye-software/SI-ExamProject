@@ -1,0 +1,5 @@
+$kind: collection
+name: Security
+description: |-
+  SQL injection and markup are stored as data. Writes short-lived rows and deletes them, so the seed is unchanged at the end. A call from another website is refused (CSRF). The body is XML, so < and > in the attack text are written as &lt; and &gt;. The API still receives < and >.
+order: 3000

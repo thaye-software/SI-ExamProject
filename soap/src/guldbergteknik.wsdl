@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<wsdl:definitions name="PurchaseOrderService" targetNamespace="http://guldbergteknik.example/purchase-order/v1" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://guldbergteknik.example/purchase-order/v1">
+<wsdl:definitions name="PurchaseOrderService" targetNamespace="http://guldbergteknik.dk/purchase-order/v1" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://guldbergteknik.dk/purchase-order/v1">
   <wsdl:types>
-    <xsd:schema targetNamespace="http://guldbergteknik.example/purchase-order/v1" elementFormDefault="qualified">
+    <xsd:schema targetNamespace="http://guldbergteknik.dk/purchase-order/v1" elementFormDefault="qualified">
       <xsd:complexType name="PurchaseOrderFields">
         <xsd:sequence>
           <xsd:element name="buyerOrderNumber">
@@ -244,7 +244,7 @@
   <wsdl:binding name="PurchaseOrderBinding" type="tns:PurchaseOrderPortType">
     <soap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
     <wsdl:operation name="CreatePurchaseOrder">
-      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/CreatePurchaseOrder"/>
+      <soap12:operation soapAction="http://guldbergteknik.dk/purchase-order/v1/CreatePurchaseOrder"/>
       <wsdl:input>
         <soap12:body use="literal"/>
       </wsdl:input>
@@ -256,7 +256,7 @@
       </wsdl:fault>
     </wsdl:operation>
     <wsdl:operation name="GetPurchaseOrderById">
-      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/GetPurchaseOrderById"/>
+      <soap12:operation soapAction="http://guldbergteknik.dk/purchase-order/v1/GetPurchaseOrderById"/>
       <wsdl:input>
         <soap12:body use="literal"/>
       </wsdl:input>
@@ -271,7 +271,7 @@
       </wsdl:fault>
     </wsdl:operation>
     <wsdl:operation name="ListPurchaseOrders">
-      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/ListPurchaseOrders"/>
+      <soap12:operation soapAction="http://guldbergteknik.dk/purchase-order/v1/ListPurchaseOrders"/>
       <wsdl:input>
         <soap12:body use="literal"/>
       </wsdl:input>
@@ -280,7 +280,7 @@
       </wsdl:output>
     </wsdl:operation>
     <wsdl:operation name="UpdatePurchaseOrder">
-      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/UpdatePurchaseOrder"/>
+      <soap12:operation soapAction="http://guldbergteknik.dk/purchase-order/v1/UpdatePurchaseOrder"/>
       <wsdl:input>
         <soap12:body use="literal"/>
       </wsdl:input>
@@ -295,7 +295,7 @@
       </wsdl:fault>
     </wsdl:operation>
     <wsdl:operation name="DeletePurchaseOrder">
-      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/DeletePurchaseOrder"/>
+      <soap12:operation soapAction="http://guldbergteknik.dk/purchase-order/v1/DeletePurchaseOrder"/>
       <wsdl:input>
         <soap12:body use="literal"/>
       </wsdl:input>
@@ -313,7 +313,7 @@
       </wsdl:fault>
     </wsdl:operation>
     <wsdl:operation name="CreatePurchaseOrderLine">
-      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/CreatePurchaseOrderLine"/>
+      <soap12:operation soapAction="http://guldbergteknik.dk/purchase-order/v1/CreatePurchaseOrderLine"/>
       <wsdl:input>
         <soap12:body use="literal"/>
       </wsdl:input>
@@ -325,7 +325,7 @@
       </wsdl:fault>
     </wsdl:operation>
     <wsdl:operation name="GetPurchaseOrderLineById">
-      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/GetPurchaseOrderLineById"/>
+      <soap12:operation soapAction="http://guldbergteknik.dk/purchase-order/v1/GetPurchaseOrderLineById"/>
       <wsdl:input>
         <soap12:body use="literal"/>
       </wsdl:input>
@@ -340,7 +340,7 @@
       </wsdl:fault>
     </wsdl:operation>
     <wsdl:operation name="UpdatePurchaseOrderLine">
-      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/UpdatePurchaseOrderLine"/>
+      <soap12:operation soapAction="http://guldbergteknik.dk/purchase-order/v1/UpdatePurchaseOrderLine"/>
       <wsdl:input>
         <soap12:body use="literal"/>
       </wsdl:input>
@@ -355,7 +355,7 @@
       </wsdl:fault>
     </wsdl:operation>
     <wsdl:operation name="DeletePurchaseOrderLine">
-      <soap12:operation soapAction="http://guldbergteknik.example/purchase-order/v1/DeletePurchaseOrderLine"/>
+      <soap12:operation soapAction="http://guldbergteknik.dk/purchase-order/v1/DeletePurchaseOrderLine"/>
       <wsdl:input>
         <soap12:body use="literal"/>
       </wsdl:input>

@@ -1,4 +1,0 @@
-$kind: collection
-name: '3 Security'
-description: 'SQL injection, XSS and CSRF attempts. The SQL address is stored as plain text; every other request is rejected with a standard gRPC status code.'
-order: 3000

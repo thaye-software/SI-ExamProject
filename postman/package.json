@@ -2,7 +2,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node --import tsx buildCollection.ts"
+    "build": "node --import tsx buildCollection.ts",
+    "test:postman": "postman collection run SI-ExamProject.postman_collection.json"
   },
   "devDependencies": {
     "tsx": "^4.23.15",

@@ -1,0 +1,6 @@
+$kind: collection
+name: Protocol
+description: |-
+  What WebSockets do differently from gRPC and SSE: one socket carries every operation, an error doesn't close it, and it keeps state between messages.
+  The gRPC and SSE collections have a "Protocol" folder too.
+order: 4000

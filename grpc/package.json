@@ -16,7 +16,7 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
-    "test:postman": "postman collection run \"postman/collections/Food Delivery gRPC API\" -e \"postman/environments/Local.environment.yaml\"",
+    "test:postman": "postman collection run \"postman/collections/Food_Delivery_gRPC_API\" -e \"postman/environments/Local.environment.yaml\"",
     "lint:proto": "buf lint",
     "up": "docker compose up -d --build --wait",
     "down": "docker compose down",

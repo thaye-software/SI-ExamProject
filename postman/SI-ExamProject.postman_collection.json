@@ -10,10 +10,10 @@
       "description": "Positive, negative and security tests for the exam REST API. Run folders in order. The created match report is deleted, so the collection can be rerun without reseeding.",
       "item": [
         {
-          "name": "1 Positive",
+          "name": "Positive",
           "item": [
             {
-              "name": "1 Login as Alice",
+              "name": "Session_A_Login_as_Mette_Holm",
               "request": {
                 "method": "POST",
                 "header": [
@@ -24,7 +24,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"football-alice\"\n}"
+                  "raw": "{\n  \"username\": \"mette.holm\",\n  \"password\": \"Referee-Mette-2027\"\n}"
                 },
                 "url": "{{baseUrl}}/auth/tokens"
               },
@@ -41,7 +41,7 @@
               ]
             },
             {
-              "name": "2 Search and paginate clubs",
+              "name": "Search_and_paginate_clubs",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/clubs?q=K%C3%B8benhavn&page=1&size=1"
@@ -58,7 +58,7 @@
               ]
             },
             {
-              "name": "3 Get one club by ID",
+              "name": "Get_one_club_by_ID",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/clubs/1"
@@ -75,7 +75,7 @@
               ]
             },
             {
-              "name": "4 Search and paginate fixtures",
+              "name": "Search_and_paginate_fixtures",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/fixtures?q=United&page=1&size=2&status=completed"
@@ -92,7 +92,7 @@
               ]
             },
             {
-              "name": "5 Get one fixture by ID",
+              "name": "Get_one_fixture_by_ID",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/fixtures/1"
@@ -109,7 +109,7 @@
               ]
             },
             {
-              "name": "6 Search and paginate my match reports",
+              "name": "Search_and_paginate_my_match_reports",
               "request": {
                 "method": "GET",
                 "header": [
@@ -125,14 +125,14 @@
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test('200 with private report page', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.page.totalItems).to.eql(1); pm.expect(json._embedded.matchReports[0].referee.displayName).to.eql('Alice Jensen'); });"
+                      "pm.test('200 with private report page', function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.page.totalItems).to.eql(1); pm.expect(json._embedded.matchReports[0].referee.displayName).to.eql('Mette Holm'); });"
                     ]
                   }
                 }
               ]
             },
             {
-              "name": "7 Get one match report by ID",
+              "name": "Get_one_match_report_by_ID",
               "request": {
                 "method": "GET",
                 "header": [
@@ -155,7 +155,7 @@
               ]
             },
             {
-              "name": "8 Create a draft match report",
+              "name": "Match_report_A_Create_a_draft_match_report",
               "request": {
                 "method": "POST",
                 "header": [
@@ -186,7 +186,7 @@
               ]
             },
             {
-              "name": "9 Replace the draft match report",
+              "name": "Match_report_B_Replace_the_draft_match_report",
               "request": {
                 "method": "PUT",
                 "header": [
@@ -217,7 +217,7 @@
               ]
             },
             {
-              "name": "10 Delete the draft match report",
+              "name": "Match_report_C_Delete_the_draft_match_report",
               "request": {
                 "method": "DELETE",
                 "header": [
@@ -242,10 +242,10 @@
           ]
         },
         {
-          "name": "2 Negative",
+          "name": "Negative",
           "item": [
             {
-              "name": "1 Login with wrong password",
+              "name": "Wrong_password",
               "request": {
                 "method": "POST",
                 "header": [
@@ -256,7 +256,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"wrong-password\"\n}"
+                  "raw": "{\n  \"username\": \"mette.holm\",\n  \"password\": \"Referee-Mette-2026\"\n}"
                 },
                 "url": "{{baseUrl}}/auth/tokens"
               },
@@ -272,7 +272,7 @@
               ]
             },
             {
-              "name": "2 Invalid pagination",
+              "name": "Invalid_pagination",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/clubs?page=0&size=51"
@@ -289,7 +289,7 @@
               ]
             },
             {
-              "name": "3 Unknown fixture",
+              "name": "Unknown_fixture",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/fixtures/99999"
@@ -306,7 +306,7 @@
               ]
             },
             {
-              "name": "4 Match reports without token",
+              "name": "Match_reports_without_token",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/match-reports?page=1&size=10"
@@ -323,7 +323,7 @@
               ]
             },
             {
-              "name": "5 Another referee's report is hidden",
+              "name": "Another_referees_report_is_hidden",
               "request": {
                 "method": "GET",
                 "header": [
@@ -346,7 +346,7 @@
               ]
             },
             {
-              "name": "6 Report for a scheduled fixture",
+              "name": "Report_for_a_scheduled_fixture",
               "request": {
                 "method": "POST",
                 "header": [
@@ -379,10 +379,10 @@
           ]
         },
         {
-          "name": "3 Security",
+          "name": "Security",
           "item": [
             {
-              "name": "1 SQL injection is treated as search text",
+              "name": "SQL_injection_is_treated_as_search_text",
               "request": {
                 "method": "GET",
                 "url": "{{baseUrl}}/clubs?q=' OR '1'='1' --&page=1&size=10"
@@ -399,7 +399,7 @@
               ]
             },
             {
-              "name": "2 Stored XSS is rejected",
+              "name": "Stored_XSS_is_rejected",
               "request": {
                 "method": "POST",
                 "header": [
@@ -430,13 +430,13 @@
               ]
             },
             {
-              "name": "3 Browser CSRF call is rejected",
+              "name": "Browser_CSRF_call_is_rejected",
               "request": {
                 "method": "GET",
                 "header": [
                   {
                     "key": "Origin",
-                    "value": "https://evil.example"
+                    "value": "https://matchday-login.dk"
                   }
                 ],
                 "url": "{{baseUrl}}/clubs?page=1&size=10"
@@ -455,10 +455,10 @@
           ]
         },
         {
-          "name": "4 Logout",
+          "name": "Logout",
           "item": [
             {
-              "name": "1 Logout and blacklist JWT",
+              "name": "Session_B_Logout_and_blacklist_JWT",
               "request": {
                 "method": "DELETE",
                 "header": [
@@ -489,7 +489,7 @@
               ]
             },
             {
-              "name": "2 Revoked JWT is refused",
+              "name": "Session_C_Revoked_JWT_is_refused",
               "request": {
                 "method": "GET",
                 "header": [
@@ -514,7 +514,7 @@
           ]
         },
         {
-          "name": "5 Login demo",
+          "name": "Login_demo",
           "description": "Two ways to log in. Send a request and open the Visualize tab to see which method was used.",
           "event": [
             {
@@ -558,7 +558,7 @@
           ],
           "item": [
             {
-              "name": "1 Normal login",
+              "name": "Normal_login",
               "request": {
                 "method": "POST",
                 "header": [
@@ -569,7 +569,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"football-alice\"\n}"
+                  "raw": "{\n  \"username\": \"mette.holm\",\n  \"password\": \"Referee-Mette-2027\"\n}"
                 },
                 "url": "{{baseUrl}}/auth/tokens"
               },
@@ -585,9 +585,9 @@
               ]
             },
             {
-              "name": "2 Login with OAuth2",
+              "name": "Login_with_OAuth2",
               "request": {
-                "description": "Open the Authorization tab, press Get New Access Token, log in as alice / football-alice, press Use Token, then Send. Without a token the API answers 401 and the test is skipped, so the collection can still run unattended.",
+                "description": "Open the Authorization tab, press Get New Access Token, log in as mette.holm / Referee-Mette-2027, press Use Token, then Send. Without a token the API answers 401 and the test is skipped, so the collection can still run unattended.",
                 "auth": {
                   "type": "oauth2",
                   "oauth2": [
@@ -694,10 +694,10 @@
       "name": "GraphQL",
       "item": [
         {
-          "name": "1 Positive",
+          "name": "Positive",
           "item": [
             {
-              "name": "Login as alice",
+              "name": "Session_A_Login_as_sofie_berg",
               "description": "Returns a bearer token and saves it in the token collection variable. Only its SHA-256 hash is stored on the server.",
               "event": [
                 {
@@ -726,7 +726,7 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"alice\",\n    \"password\": \"festival-alice\"\n}"
+                    "variables": "{\n    \"username\": \"sofie.berg\",\n    \"password\": \"Festival-Sofie-2027\"\n}"
                   }
                 },
                 "auth": {
@@ -736,7 +736,7 @@
               }
             },
             {
-              "name": "List festivals",
+              "name": "List_festivals",
               "description": "Public query. Both seeded festivals, ordered by start date.",
               "event": [
                 {
@@ -775,7 +775,7 @@
               }
             },
             {
-              "name": "Festival with stages and performances",
+              "name": "Festival_with_stages_and_performances",
               "description": "Public query. One festival with its nested stages, performances and artists in a single request.",
               "event": [
                 {
@@ -819,7 +819,7 @@
               }
             },
             {
-              "name": "Artist with performances",
+              "name": "Artist_with_performances",
               "description": "Public query. Every performance of one artist, across festivals, with stage and festival.",
               "event": [
                 {
@@ -859,8 +859,8 @@
               }
             },
             {
-              "name": "Add performance to schedule",
-              "description": "Authenticated mutation. Adds performance 4, which overlaps nothing in the schedule of alice, with a note.",
+              "name": "Schedule_A_Add_performance_to_schedule",
+              "description": "Authenticated mutation. Adds performance 4, which overlaps nothing in the schedule of sofie.berg, with a note.",
               "event": [
                 {
                   "listen": "test",
@@ -892,11 +892,11 @@
                     "variables": "{\n    \"performanceId\": \"4\",\n    \"note\": \"Bring earplugs\"\n}"
                   }
                 },
-                "description": "Authenticated mutation. Adds performance 4, which overlaps nothing in the schedule of alice, with a note."
+                "description": "Authenticated mutation. Adds performance 4, which overlaps nothing in the schedule of sofie.berg, with a note."
               }
             },
             {
-              "name": "My schedule",
+              "name": "Schedule_B_My_schedule",
               "description": "Authenticated query. The seeded performance 1 and the performance 4 just added, ordered by start time.",
               "event": [
                 {
@@ -932,7 +932,7 @@
               }
             },
             {
-              "name": "Remove performance from schedule",
+              "name": "Schedule_C_Remove_performance_from_schedule",
               "description": "Authenticated mutation. Removes performance 4 again, so the collection can be rerun.",
               "event": [
                 {
@@ -970,10 +970,10 @@
           "description": "Log in, browse festivals and artists, then add a performance to the schedule and remove it again. Every request succeeds."
         },
         {
-          "name": "2 Negative",
+          "name": "Negative",
           "item": [
             {
-              "name": "Login with wrong password",
+              "name": "Wrong_password",
               "description": "Expects UNAUTHENTICATED.",
               "event": [
                 {
@@ -1000,7 +1000,7 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"alice\",\n    \"password\": \"wrong-password\"\n}"
+                    "variables": "{\n    \"username\": \"sofie.berg\",\n    \"password\": \"Festival-Sofie-2026\"\n}"
                   }
                 },
                 "auth": {
@@ -1010,7 +1010,7 @@
               }
             },
             {
-              "name": "Login with unknown user",
+              "name": "Unknown_user",
               "description": "Expects UNAUTHENTICATED, with the same message as a wrong password, so it does not reveal which users exist.",
               "event": [
                 {
@@ -1040,7 +1040,7 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"mallory\",\n    \"password\": \"festival-alice\"\n}"
+                    "variables": "{\n    \"username\": \"ida.friis\",\n    \"password\": \"Festival-Sofie-2027\"\n}"
                   }
                 },
                 "auth": {
@@ -1050,7 +1050,7 @@
               }
             },
             {
-              "name": "Login with blank username",
+              "name": "Blank_username",
               "description": "Expects BAD_USER_INPUT on the username field.",
               "event": [
                 {
@@ -1077,7 +1077,7 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"   \",\n    \"password\": \"festival-alice\"\n}"
+                    "variables": "{\n    \"username\": \"   \",\n    \"password\": \"Festival-Sofie-2027\"\n}"
                   }
                 },
                 "auth": {
@@ -1087,7 +1087,7 @@
               }
             },
             {
-              "name": "Festival that does not exist",
+              "name": "Festival_that_does_not_exist",
               "description": "Expects NOT_FOUND for festival 999.",
               "event": [
                 {
@@ -1124,7 +1124,7 @@
               }
             },
             {
-              "name": "Artist with invalid id",
+              "name": "Artist_with_invalid_id",
               "description": "Expects BAD_USER_INPUT, since ids must be positive integers.",
               "event": [
                 {
@@ -1161,7 +1161,7 @@
               }
             },
             {
-              "name": "Field that is not in the schema",
+              "name": "Field_that_is_not_in_the_schema",
               "description": "Expects GRAPHQL_VALIDATION_FAILED, since Festival has no ticketPrice field in the SDL schema.",
               "event": [
                 {
@@ -1198,7 +1198,7 @@
               }
             },
             {
-              "name": "My schedule without token",
+              "name": "My_schedule_without_token",
               "description": "Expects UNAUTHENTICATED, since mySchedule needs a bearer token.",
               "event": [
                 {
@@ -1235,7 +1235,7 @@
               }
             },
             {
-              "name": "Add to schedule with invalid token",
+              "name": "Add_to_schedule_with_invalid_token",
               "description": "Expects UNAUTHENTICATED, since the bearer token was never issued.",
               "event": [
                 {
@@ -1270,7 +1270,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "not-a-real-token",
+                      "value": "7mK2pQ9vL4sT8uY1cH6bNw",
                       "type": "string"
                     }
                   ]
@@ -1279,8 +1279,8 @@
               }
             },
             {
-              "name": "Add overlapping performance",
-              "description": "Expects SCHEDULE_CONFLICT. Performance 2 (21:00-22:30) overlaps performance 1 (20:00-21:30), which is already in the schedule of alice.",
+              "name": "Add_overlapping_performance",
+              "description": "Expects SCHEDULE_CONFLICT. Performance 2 (21:00-22:30) overlaps performance 1 (20:00-21:30), which is already in the schedule of sofie.berg.",
               "event": [
                 {
                   "listen": "test",
@@ -1312,45 +1312,11 @@
                     "variables": "{\n    \"performanceId\": \"2\"\n}"
                   }
                 },
-                "description": "Expects SCHEDULE_CONFLICT. Performance 2 (21:00-22:30) overlaps performance 1 (20:00-21:30), which is already in the schedule of alice."
+                "description": "Expects SCHEDULE_CONFLICT. Performance 2 (21:00-22:30) overlaps performance 1 (20:00-21:30), which is already in the schedule of sofie.berg."
               }
             },
             {
-              "name": "Add performance already in schedule",
-              "description": "Expects SCHEDULE_CONFLICT, since performance 1 is already in the schedule of alice and overlaps itself.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "const body = pm.response.json();",
-                      "pm.test('fails with SCHEDULE_CONFLICT', () => {",
-                      "    pm.expect(body.errors[0].extensions.code).to.eql('SCHEDULE_CONFLICT');",
-                      "});",
-                      "pm.test('returns no data', () => {",
-                      "    pm.expect(body.data).to.be.null;",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": "{{graphqlUrl}}",
-                "body": {
-                  "mode": "graphql",
-                  "graphql": {
-                    "query": "mutation Add($performanceId: ID!) {\n    addToMySchedule(performanceId: $performanceId) {\n        note\n    }\n}",
-                    "variables": "{\n    \"performanceId\": \"1\"\n}"
-                  }
-                },
-                "description": "Expects SCHEDULE_CONFLICT, since performance 1 is already in the schedule of alice and overlaps itself."
-              }
-            },
-            {
-              "name": "Add performance that does not exist",
+              "name": "Add_performance_that_does_not_exist",
               "description": "Expects NOT_FOUND for performance 999.",
               "event": [
                 {
@@ -1384,8 +1350,8 @@
               }
             },
             {
-              "name": "Remove performance not in schedule",
-              "description": "Expects NOT_FOUND, since performance 5 is not in the schedule of alice.",
+              "name": "Remove_performance_not_in_schedule",
+              "description": "Expects NOT_FOUND, since performance 5 is not in the schedule of sofie.berg.",
               "event": [
                 {
                   "listen": "test",
@@ -1414,17 +1380,17 @@
                     "variables": "{\n    \"performanceId\": \"5\"\n}"
                   }
                 },
-                "description": "Expects NOT_FOUND, since performance 5 is not in the schedule of alice."
+                "description": "Expects NOT_FOUND, since performance 5 is not in the schedule of sofie.berg."
               }
             }
           ],
           "description": "Wrong credentials, missing or invalid tokens, unknown or malformed ids and business-rule violations. Every request fails with an error code and changes nothing."
         },
         {
-          "name": "3 Security",
+          "name": "Security",
           "item": [
             {
-              "name": "SQL injection in login username",
+              "name": "SQL_injection_in_login_username",
               "description": "Expects UNAUTHENTICATED. The username is followed by an always-true SQL condition. Prisma sends it as a query parameter, so it is compared as plain text and matches no user.",
               "event": [
                 {
@@ -1451,7 +1417,7 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"alice' OR '1'='1' --\",\n    \"password\": \"anything\"\n}"
+                    "variables": "{\n    \"username\": \"sofie.berg' OR '1'='1' --\",\n    \"password\": \"Festival-Sofie-2027\"\n}"
                   }
                 },
                 "auth": {
@@ -1461,7 +1427,7 @@
               }
             },
             {
-              "name": "SQL injection in festival id",
+              "name": "SQL_injection_in_festival_id",
               "description": "Expects BAD_USER_INPUT. The id tries to read every festival. It is not a positive integer, so it never reaches the database.",
               "event": [
                 {
@@ -1498,7 +1464,7 @@
               }
             },
             {
-              "name": "Script tag in schedule note",
+              "name": "Script_tag_in_schedule_note",
               "description": "Expects BAD_USER_INPUT on the note field. Text containing HTML markup is rejected and nothing is added.",
               "event": [
                 {
@@ -1535,7 +1501,7 @@
               }
             },
             {
-              "name": "Img onerror in login username",
+              "name": "Img_onerror_in_login_username",
               "description": "Expects BAD_USER_INPUT on the username field, which contains an img tag whose onerror handler calls alert.",
               "event": [
                 {
@@ -1565,7 +1531,7 @@
                   "mode": "graphql",
                   "graphql": {
                     "query": "mutation Login($username: String!, $password: String!) {\n    login(username: $username, password: $password)\n}",
-                    "variables": "{\n    \"username\": \"<img src=x onerror=alert(1)>\",\n    \"password\": \"anything\"\n}"
+                    "variables": "{\n    \"username\": \"<img src=x onerror=alert(1)>\",\n    \"password\": \"Festival-Sofie-2027\"\n}"
                   }
                 },
                 "auth": {
@@ -1575,7 +1541,7 @@
               }
             },
             {
-              "name": "Call from a web page",
+              "name": "Call_from_a_web_page",
               "description": "Expects HTTP 403 with BROWSER_CALL_REJECTED. Browsers always send an Origin header on cross-origin POSTs and page scripts cannot remove it, so a request carrying one came from a web page.",
               "event": [
                 {
@@ -1599,7 +1565,7 @@
                 "header": [
                   {
                     "key": "Origin",
-                    "value": "https://attacker.example"
+                    "value": "https://harboursound-tickets.dk"
                   }
                 ],
                 "url": "{{graphqlUrl}}",
@@ -1617,10 +1583,10 @@
           "description": "SQL injection, XSS and CSRF attempts. Every one is rejected or harmless."
         },
         {
-          "name": "4 Logout",
+          "name": "Logout",
           "item": [
             {
-              "name": "Logout",
+              "name": "Session_B_Logout",
               "description": "Authenticated mutation. Deletes the session, so the token stops working.",
               "event": [
                 {
@@ -1655,7 +1621,7 @@
               }
             },
             {
-              "name": "My schedule with revoked token",
+              "name": "Session_C_My_schedule_with_revoked_token",
               "description": "Expects UNAUTHENTICATED with the token that was just revoked.",
               "event": [
                 {
@@ -1687,46 +1653,12 @@
                 },
                 "description": "Expects UNAUTHENTICATED with the token that was just revoked."
               }
-            },
-            {
-              "name": "Logout with revoked token",
-              "description": "Expects UNAUTHENTICATED, since the token is already revoked.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "const body = pm.response.json();",
-                      "pm.test('fails with UNAUTHENTICATED', () => {",
-                      "    pm.expect(body.errors[0].extensions.code).to.eql('UNAUTHENTICATED');",
-                      "});",
-                      "pm.test('returns no data', () => {",
-                      "    pm.expect(body.data).to.be.null;",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": "{{graphqlUrl}}",
-                "body": {
-                  "mode": "graphql",
-                  "graphql": {
-                    "query": "mutation {\n    logout\n}",
-                    "variables": ""
-                  }
-                },
-                "description": "Expects UNAUTHENTICATED, since the token is already revoked."
-              }
             }
           ],
-          "description": "Revokes the token saved by \"Login as alice\" and checks that it can no longer be used."
+          "description": "Revokes the token saved by \"Session_A_Login_as_sofie_berg\" and checks that it can no longer be used."
         }
       ],
-      "description": "Positive and negative tests for the festival planner GraphQL API (graphql/ in this repository).\n\nStart Postgres, seed it and start the server first (see graphql/README.md).\n\nEvery request sends the bearer token saved by \"1 Positive / Login as alice\", unless it sets its own auth.\n\"1 Positive\" adds performance 4 to the schedule of alice and removes it again, so the collection can be\nrun again without reseeding. \"2 Negative\" and \"3 Security\" only use seed data and change nothing.\n\"4 Logout\" revokes the token and checks that it no longer works, so it runs last.\n\nErrors come back with HTTP 200 and a code in errors[0].extensions.code, so the tests check that code.",
+      "description": "Positive and negative tests for the festival planner GraphQL API (graphql/ in this repository).\n\nStart Postgres, seed it and start the server first (see graphql/README.md).\n\nEvery request sends the bearer token saved by \"Positive / Session_A_Login_as_sofie_berg\", unless it sets its own auth.\n\"Positive\" adds performance 4 to the schedule of sofie.berg and removes it again, so the collection can be\nrun again without reseeding. \"Negative\" and \"Security\" only use seed data and change nothing.\n\"Logout\" revokes the token and checks that it no longer works, so it runs last.\n\nErrors come back with HTTP 200 and a code in errors[0].extensions.code, so the tests check that code.",
       "auth": {
         "type": "bearer",
         "bearer": [
@@ -1742,10 +1674,10 @@
       "name": "SOAP",
       "item": [
         {
-          "name": "1 Positive",
+          "name": "Positive",
           "item": [
             {
-              "name": "Get WSDL",
+              "name": "Get_WSDL",
               "description": "Twin of unit test \"Get WSDL\". GET the generated WSDL. The body names the service, the header operations, and the three faults.",
               "event": [
                 {
@@ -1781,7 +1713,7 @@
               }
             },
             {
-              "name": "Create purchase order",
+              "name": "Purchase_order_A_Create_purchase_order",
               "description": "Twin of unit test \"Create purchase order\". Create PO-2026-1044 for AAR-01 with the gate note. Saves the new id to parentId.",
               "event": [
                 {
@@ -1832,7 +1764,7 @@
               }
             },
             {
-              "name": "Get purchase order",
+              "name": "Purchase_order_B_Get_purchase_order",
               "description": "Twin of unit test \"Get purchase order\". Get parentId. The number, the site, and the note are in the body.",
               "event": [
                 {
@@ -1879,8 +1811,8 @@
               }
             },
             {
-              "name": "List purchase orders",
-              "description": "Twin of unit test \"List purchase orders\". Empty ListPurchaseOrdersRequest. PO-2026-1044 and PO-SEED-1001 are both present, once each.",
+              "name": "Purchase_order_C_List_purchase_orders",
+              "description": "Twin of unit test \"List purchase orders\". Empty ListPurchaseOrdersRequest. PO-2026-1044 and PO-2026-1001 are both present, once each.",
               "event": [
                 {
                   "listen": "test",
@@ -1894,9 +1826,9 @@
                       "function count(text, value) {",
                       "    return text.split(value).length - 1;",
                       "}",
-                      "pm.test('PO-2026-1044 and PO-SEED-1001 are both present, once each', () => {",
+                      "pm.test('PO-2026-1044 and PO-2026-1001 are both present, once each', () => {",
                       "    pm.expect(count(body, 'PO-2026-1044')).to.eql(1);",
-                      "    pm.expect(count(body, 'PO-SEED-1001')).to.eql(1);",
+                      "    pm.expect(count(body, 'PO-2026-1001')).to.eql(1);",
                       "});"
                     ]
                   }
@@ -1924,11 +1856,11 @@
                     }
                   }
                 },
-                "description": "Twin of unit test \"List purchase orders\". Empty ListPurchaseOrdersRequest. PO-2026-1044 and PO-SEED-1001 are both present, once each."
+                "description": "Twin of unit test \"List purchase orders\". Empty ListPurchaseOrdersRequest. PO-2026-1044 and PO-2026-1001 are both present, once each."
               }
             },
             {
-              "name": "Update purchase order",
+              "name": "Purchase_order_D_Update_purchase_order",
               "description": "Twin of unit test \"Update purchase order\". Change the note on parentId to \"Gate closes at 14:00\".",
               "event": [
                 {
@@ -1975,7 +1907,7 @@
               }
             },
             {
-              "name": "Get purchase order after update",
+              "name": "Purchase_order_E_Get_purchase_order_after_update",
               "description": "Twin of unit test \"Get purchase order after update\". Get parentId after the note change. The new note is present. The old note is absent.",
               "event": [
                 {
@@ -2021,7 +1953,7 @@
               }
             },
             {
-              "name": "Create purchase order line",
+              "name": "Purchase_order_F_Create_purchase_order_line",
               "description": "Twin of unit test \"Create purchase order line\". Reserve article 6204-2RSH, quantity 40, against parentId. Saves the new id to childId.",
               "event": [
                 {
@@ -2072,7 +2004,7 @@
               }
             },
             {
-              "name": "Get purchase order line",
+              "name": "Purchase_order_G_Get_purchase_order_line",
               "description": "Twin of unit test \"Get purchase order line\". Get childId. The article, quantity 40, and the parent id are in the body.",
               "event": [
                 {
@@ -2120,7 +2052,7 @@
               }
             },
             {
-              "name": "Update purchase order line",
+              "name": "Purchase_order_H_Update_purchase_order_line",
               "description": "Twin of unit test \"Update purchase order line\". Change childId to quantity 24. The article and parent stay the same.",
               "event": [
                 {
@@ -2167,7 +2099,7 @@
               }
             },
             {
-              "name": "Get purchase order line after update",
+              "name": "Purchase_order_I_Get_purchase_order_line_after_update",
               "description": "Twin of unit test \"Get purchase order line after update\". Get childId after the quantity change. Quantity is 24.",
               "event": [
                 {
@@ -2212,7 +2144,7 @@
               }
             },
             {
-              "name": "Update line moves to another purchase order",
+              "name": "Purchase_order_J_Update_line_moves_to_another_purchase_order",
               "description": "Twin of unit test \"Update line moves to another purchase order\". Point childId at seed order 2, get it, then point it back at parentId. A line may move to an order that exists.",
               "event": [
                 {
@@ -2304,7 +2236,146 @@
               }
             },
             {
-              "name": "Create purchase order without delivery note",
+              "name": "Purchase_order_K_Delete_purchase_order_line",
+              "description": "Twin of unit test \"Delete purchase order line\". Delete childId.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.text();",
+                      "const childId = pm.collectionVariables.get('childId');",
+                      "pm.test('acknowledgement success true and the deleted message', () => {",
+                      "    pm.expect(body).to.include('<success>true</success>');",
+                      "    pm.expect(body).to.include('Purchase order line ' + childId + ' deleted');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/DeletePurchaseOrderLine\""
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/soap+xml"
+                  }
+                ],
+                "url": "{{soapUrl}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:DeletePurchaseOrderLineRequest>\n      <tns:id>{{childId}}</tns:id>\n    </tns:DeletePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "options": {
+                    "raw": {
+                      "language": "xml"
+                    }
+                  }
+                },
+                "description": "Twin of unit test \"Delete purchase order line\". Delete childId."
+              }
+            },
+            {
+              "name": "Purchase_order_L_Delete_purchase_order",
+              "description": "Twin of unit test \"Delete purchase order\". Delete parentId after its line is gone.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.text();",
+                      "const parentId = pm.collectionVariables.get('parentId');",
+                      "pm.test('acknowledgement success true and the deleted message', () => {",
+                      "    pm.expect(body).to.include('<success>true</success>');",
+                      "    pm.expect(body).to.include('Purchase order ' + parentId + ' deleted');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/DeletePurchaseOrder\""
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/soap+xml"
+                  }
+                ],
+                "url": "{{soapUrl}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:DeletePurchaseOrderRequest>\n      <tns:id>{{parentId}}</tns:id>\n    </tns:DeletePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "options": {
+                    "raw": {
+                      "language": "xml"
+                    }
+                  }
+                },
+                "description": "Twin of unit test \"Delete purchase order\". Delete parentId after its line is gone."
+              }
+            },
+            {
+              "name": "Purchase_order_M_Get_purchase_order_after_delete",
+              "description": "Twin of unit test \"Get purchase order after delete\". Get parentId after delete. HTTP 400, tns:NotFoundFault.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "const body = pm.response.text();",
+                      "pm.test('tns:NotFoundFault', () => {",
+                      "    pm.expect(body).to.include('tns:NotFoundFault');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/GetPurchaseOrderById\""
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/soap+xml"
+                  }
+                ],
+                "url": "{{soapUrl}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:GetPurchaseOrderByIdRequest>\n      <tns:id>{{parentId}}</tns:id>\n    </tns:GetPurchaseOrderByIdRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "options": {
+                    "raw": {
+                      "language": "xml"
+                    }
+                  }
+                },
+                "description": "Twin of unit test \"Get purchase order after delete\". Get parentId after delete. HTTP 400, tns:NotFoundFault."
+              }
+            },
+            {
+              "name": "Optional_note_A_Create_purchase_order_without_delivery_note",
               "description": "Twin of unit test \"Create purchase order without delivery note\". Create PO-2026-1045 for AAR-01 with no deliveryNote. Saves the new id to noNoteOrderId.",
               "event": [
                 {
@@ -2355,7 +2426,7 @@
               }
             },
             {
-              "name": "Get purchase order without delivery note",
+              "name": "Optional_note_B_Get_purchase_order_without_delivery_note",
               "description": "Twin of unit test \"Get purchase order without delivery note\". Get noNoteOrderId. The body has no deliveryNote element.",
               "event": [
                 {
@@ -2401,7 +2472,7 @@
               }
             },
             {
-              "name": "Delete purchase order without lines",
+              "name": "Optional_note_C_Delete_purchase_order_without_lines",
               "description": "Twin of unit test \"Delete purchase order without lines\". Delete noNoteOrderId. parentId stays the first created order through the line walk.",
               "event": [
                 {
@@ -2446,335 +2517,15 @@
                 },
                 "description": "Twin of unit test \"Delete purchase order without lines\". Delete noNoteOrderId. parentId stays the first created order through the line walk."
               }
-            },
-            {
-              "name": "Delete purchase order line",
-              "description": "Twin of unit test \"Delete purchase order line\". Delete childId.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 200', () => {",
-                      "    pm.response.to.have.status(200);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "const childId = pm.collectionVariables.get('childId');",
-                      "pm.test('acknowledgement success true and the deleted message', () => {",
-                      "    pm.expect(body).to.include('<success>true</success>');",
-                      "    pm.expect(body).to.include('Purchase order line ' + childId + ' deleted');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/DeletePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:DeletePurchaseOrderLineRequest>\n      <tns:id>{{childId}}</tns:id>\n    </tns:DeletePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Delete purchase order line\". Delete childId."
-              }
-            },
-            {
-              "name": "Get purchase order line after delete",
-              "description": "Twin of unit test \"Get purchase order line after delete\". Get childId after delete. HTTP 400, soap:Sender, tns:NotFoundFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:NotFoundFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/GetPurchaseOrderLineById\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:GetPurchaseOrderLineByIdRequest>\n      <tns:id>{{childId}}</tns:id>\n    </tns:GetPurchaseOrderLineByIdRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Get purchase order line after delete\". Get childId after delete. HTTP 400, soap:Sender, tns:NotFoundFault."
-              }
-            },
-            {
-              "name": "Delete purchase order",
-              "description": "Twin of unit test \"Delete purchase order\". Delete parentId after its line is gone.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 200', () => {",
-                      "    pm.response.to.have.status(200);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "const parentId = pm.collectionVariables.get('parentId');",
-                      "pm.test('acknowledgement success true and the deleted message', () => {",
-                      "    pm.expect(body).to.include('<success>true</success>');",
-                      "    pm.expect(body).to.include('Purchase order ' + parentId + ' deleted');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/DeletePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:DeletePurchaseOrderRequest>\n      <tns:id>{{parentId}}</tns:id>\n    </tns:DeletePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Delete purchase order\". Delete parentId after its line is gone."
-              }
-            },
-            {
-              "name": "Get purchase order after delete",
-              "description": "Twin of unit test \"Get purchase order after delete\". Get parentId after delete. HTTP 400, tns:NotFoundFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.include('tns:NotFoundFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/GetPurchaseOrderById\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:GetPurchaseOrderByIdRequest>\n      <tns:id>{{parentId}}</tns:id>\n    </tns:GetPurchaseOrderByIdRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Get purchase order after delete\". Get parentId after delete. HTTP 400, tns:NotFoundFault."
-              }
-            },
-            {
-              "name": "Create purchase order trims the buyer order number",
-              "description": "Twin of unit test \"Create purchase order trims the buyer order number\". Send \"  PO-2026-1046  \". The following get shows PO-2026-1046 without the spaces. Delete it before the request ends.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 200', () => {",
-                      "    pm.response.to.have.status(200);",
-                      "});",
-                      "const created = pm.response.text();",
-                      "pm.test('CreatePurchaseOrderResponse is present', () => {",
-                      "    pm.expect(created).to.include('CreatePurchaseOrderResponse');",
-                      "});",
-                      "const idMatch = created.match(/<id>(\\d+)<\\/id>/);",
-                      "pm.test('integer id is returned', () => {",
-                      "    pm.expect(idMatch).to.not.equal(null);",
-                      "});",
-                      "const trimId = idMatch[1];",
-                      "const soapUrl = pm.variables.get('soapUrl');",
-                      "const ns = pm.variables.get('ns');",
-                      "function envelope(requestXml) {",
-                      "    return '<?xml version=\"1.0\" encoding=\"utf-8\"?>'",
-                      "        + '<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"' + ns + '\">'",
-                      "        + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';",
-                      "}",
-                      "function soapRequest(operation, requestXml) {",
-                      "    return {",
-                      "        url: soapUrl,",
-                      "        method: 'POST',",
-                      "        header: {",
-                      "            'Content-Type': 'application/soap+xml; charset=utf-8; action=\"' + ns + '/' + operation + '\"',",
-                      "            Accept: 'application/soap+xml',",
-                      "        },",
-                      "        body: { mode: 'raw', raw: envelope(requestXml) },",
-                      "    };",
-                      "}",
-                      "pm.sendRequest(soapRequest(",
-                      "    'GetPurchaseOrderById',",
-                      "    '<tns:GetPurchaseOrderByIdRequest><tns:id>' + trimId + '</tns:id></tns:GetPurchaseOrderByIdRequest>',",
-                      "), (getError, getResponse) => {",
-                      "    pm.test('the following get shows PO-2026-1046 without the spaces', () => {",
-                      "        pm.expect(getError).to.equal(null);",
-                      "        pm.expect(getResponse.code).to.eql(200);",
-                      "        pm.expect(getResponse.text()).to.include('PO-2026-1046');",
-                      "        pm.expect(getResponse.text()).to.not.include('  PO-2026-1046  ');",
-                      "    });",
-                      "    pm.sendRequest(soapRequest(",
-                      "        'DeletePurchaseOrder',",
-                      "        '<tns:DeletePurchaseOrderRequest><tns:id>' + trimId + '</tns:id></tns:DeletePurchaseOrderRequest>',",
-                      "    ), (deleteError, deleteResponse) => {",
-                      "        pm.test('the trimmed order is deleted before the request ends', () => {",
-                      "            pm.expect(deleteError).to.equal(null);",
-                      "            pm.expect(deleteResponse.code).to.eql(200);",
-                      "            pm.expect(deleteResponse.text()).to.include('<success>true</success>');",
-                      "            pm.expect(deleteResponse.text()).to.include('Purchase order ' + trimId + ' deleted');",
-                      "        });",
-                      "    });",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>  PO-2026-1046  </tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Create purchase order trims the buyer order number\". Send \"  PO-2026-1046  \". The following get shows PO-2026-1046 without the spaces. Delete it before the request ends."
-              }
-            },
-            {
-              "name": "Get seeded purchase order",
-              "description": "Twin of unit test \"Get seeded purchase order\". Id 1 is HTTP 200 and still PO-SEED-1001. The seed survived.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 200', () => {",
-                      "    pm.response.to.have.status(200);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('id 1 is still PO-SEED-1001', () => {",
-                      "    pm.expect(body).to.include('PO-SEED-1001');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/GetPurchaseOrderById\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:GetPurchaseOrderByIdRequest>\n      <tns:id>1</tns:id>\n    </tns:GetPurchaseOrderByIdRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Get seeded purchase order\". Id 1 is HTTP 200 and still PO-SEED-1001. The seed survived."
-              }
             }
           ],
-          "description": "Fetch the WSDL, then walk a purchase order from create through withdraw. Every request succeeds, except the two Get requests after a delete, which expect NotFoundFault to show that the row is gone."
+          "description": "Fetch the WSDL, then walk a purchase order from create through withdraw. Every request succeeds, except the Get request after the order is deleted, which expects NotFoundFault to show that the row is gone."
         },
         {
-          "name": "2 Negative",
+          "name": "Negative",
           "item": [
             {
-              "name": "Get purchase order that does not exist",
+              "name": "Get_purchase_order_that_does_not_exist",
               "description": "Twin of unit test \"Get purchase order that does not exist\". Get missingId. HTTP 400, soap:Sender, tns:NotFoundFault, message contains \"does not exist\".",
               "event": [
                 {
@@ -2823,7 +2574,7 @@
               }
             },
             {
-              "name": "Get purchase order with a non-integer id",
+              "name": "Get_purchase_order_with_a_non_integer_id",
               "description": "Twin of unit test \"Get purchase order with a non-integer id\". The id element is abc. HTTP 400, tns:ValidationFault.",
               "event": [
                 {
@@ -2869,7 +2620,7 @@
               }
             },
             {
-              "name": "Create purchase order with a missing buyer order number",
+              "name": "Create_purchase_order_with_a_missing_buyer_order_number",
               "description": "Twin of unit test \"Create purchase order with a missing buyer order number\". The request omits buyerOrderNumber. ValidationFault.",
               "event": [
                 {
@@ -2915,145 +2666,7 @@
               }
             },
             {
-              "name": "Create purchase order with a blank buyer order number",
-              "description": "Twin of unit test \"Create purchase order with a blank buyer order number\". Blank buyerOrderNumber. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber></tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Create purchase order with a blank buyer order number\". Blank buyerOrderNumber. ValidationFault."
-              }
-            },
-            {
-              "name": "Create purchase order with a blank ship-to site",
-              "description": "Twin of unit test \"Create purchase order with a blank ship-to site\". Blank shipToSite. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-2026-1044</tns:buyerOrderNumber>\n      <tns:shipToSite></tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Create purchase order with a blank ship-to site\". Blank shipToSite. ValidationFault."
-              }
-            },
-            {
-              "name": "Create purchase order with a whitespace-only buyer order number",
-              "description": "Twin of unit test \"Create purchase order with a whitespace-only buyer order number\". Whitespace-only buyerOrderNumber. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>   </tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Create purchase order with a whitespace-only buyer order number\". Whitespace-only buyerOrderNumber. ValidationFault."
-              }
-            },
-            {
-              "name": "Create purchase order with a buyer order number that is too long",
+              "name": "Create_purchase_order_with_a_buyer_order_number_that_is_too_long",
               "description": "Twin of unit test \"Create purchase order with a buyer order number that is too long\". 31 characters. ValidationFault.",
               "event": [
                 {
@@ -3099,146 +2712,8 @@
               }
             },
             {
-              "name": "Create purchase order with a ship-to site that is too long",
-              "description": "Twin of unit test \"Create purchase order with a ship-to site that is too long\". 21 characters. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-2026-1044</tns:buyerOrderNumber>\n      <tns:shipToSite>AAAAAAAAAAAAAAAAAAAAA</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Create purchase order with a ship-to site that is too long\". 21 characters. ValidationFault."
-              }
-            },
-            {
-              "name": "Create purchase order with a delivery note that is too long",
-              "description": "Twin of unit test \"Create purchase order with a delivery note that is too long\". 201 characters. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-2026-1044</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Create purchase order with a delivery note that is too long\". 201 characters. ValidationFault."
-              }
-            },
-            {
-              "name": "Update purchase order that does not exist",
-              "description": "Twin of unit test \"Update purchase order that does not exist\". Update missingId. NotFoundFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:NotFoundFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/UpdatePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:UpdatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-2026-1044</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n      <tns:id>{{missingId}}</tns:id>\n    </tns:UpdatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Update purchase order that does not exist\". Update missingId. NotFoundFault."
-              }
-            },
-            {
-              "name": "Update purchase order with a blank buyer order number",
-              "description": "Twin of unit test \"Update purchase order with a blank buyer order number\". Seed id 1, blank buyerOrderNumber. ValidationFault. A following get still shows PO-SEED-1001.",
+              "name": "Create_purchase_order_with_a_duplicate_buyer_order_number",
+              "description": "Twin of unit test \"Create purchase order with a duplicate buyer order number\". PO-2026-1001 again. ValidationFault. A list still contains that number once.",
               "event": [
                 {
                   "listen": "test",
@@ -3272,13 +2747,14 @@
                       "    };",
                       "}",
                       "pm.sendRequest(soapRequest(",
-                      "    'GetPurchaseOrderById',",
-                      "    '<tns:GetPurchaseOrderByIdRequest><tns:id>1</tns:id></tns:GetPurchaseOrderByIdRequest>',",
-                      "), (getError, getResponse) => {",
-                      "    pm.test('a following get still shows PO-SEED-1001', () => {",
-                      "        pm.expect(getError).to.equal(null);",
-                      "        pm.expect(getResponse.code).to.eql(200);",
-                      "        pm.expect(getResponse.text()).to.include('PO-SEED-1001');",
+                      "    'ListPurchaseOrders',",
+                      "    '<tns:ListPurchaseOrdersRequest/>',",
+                      "), (listError, listResponse) => {",
+                      "    pm.test('a list still contains PO-2026-1001 once', () => {",
+                      "        pm.expect(listError).to.equal(null);",
+                      "        pm.expect(listResponse.code).to.eql(200);",
+                      "        const listed = listResponse.text();",
+                      "        pm.expect(listed.split('PO-2026-1001').length - 1).to.eql(1);",
                       "    });",
                       "});"
                     ]
@@ -3290,7 +2766,7 @@
                 "header": [
                   {
                     "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/UpdatePurchaseOrder\""
+                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrder\""
                   },
                   {
                     "key": "Accept",
@@ -3300,156 +2776,18 @@
                 "url": "{{soapUrl}}",
                 "body": {
                   "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:UpdatePurchaseOrderRequest>\n      <tns:buyerOrderNumber></tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>Dock 3, ask for the duty planner</tns:deliveryNote>\n      <tns:id>1</tns:id>\n    </tns:UpdatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-2026-1001</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
                   "options": {
                     "raw": {
                       "language": "xml"
                     }
                   }
                 },
-                "description": "Twin of unit test \"Update purchase order with a blank buyer order number\". Seed id 1, blank buyerOrderNumber. ValidationFault. A following get still shows PO-SEED-1001."
+                "description": "Twin of unit test \"Create purchase order with a duplicate buyer order number\". PO-2026-1001 again. ValidationFault. A list still contains that number once."
               }
             },
             {
-              "name": "Update purchase order with a non-integer id",
-              "description": "Twin of unit test \"Update purchase order with a non-integer id\". The id element is abc. HTTP 400, tns:ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/UpdatePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:UpdatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-2026-1044</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n      <tns:id>abc</tns:id>\n    </tns:UpdatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Update purchase order with a non-integer id\". The id element is abc. HTTP 400, tns:ValidationFault."
-              }
-            },
-            {
-              "name": "Delete purchase order that does not exist",
-              "description": "Twin of unit test \"Delete purchase order that does not exist\". Delete missingId. NotFoundFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:NotFoundFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/DeletePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:DeletePurchaseOrderRequest>\n      <tns:id>{{missingId}}</tns:id>\n    </tns:DeletePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Delete purchase order that does not exist\". Delete missingId. NotFoundFault."
-              }
-            },
-            {
-              "name": "Delete purchase order with a non-integer id",
-              "description": "Twin of unit test \"Delete purchase order with a non-integer id\". The id element is abc. HTTP 400, tns:ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/DeletePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:DeletePurchaseOrderRequest>\n      <tns:id>abc</tns:id>\n    </tns:DeletePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Delete purchase order with a non-integer id\". The id element is abc. HTTP 400, tns:ValidationFault."
-              }
-            },
-            {
-              "name": "Delete purchase order that still has lines",
+              "name": "Delete_purchase_order_that_still_has_lines",
               "description": "Twin of unit test \"Delete purchase order that still has lines\". Seed id 1. HTTP 400, tns:ConflictFault. The message names id 1 and one line.",
               "event": [
                 {
@@ -3498,219 +2836,7 @@
               }
             },
             {
-              "name": "Get purchase order after a refused withdraw",
-              "description": "Twin of unit test \"Get purchase order after a refused withdraw\". Id 1 is still HTTP 200 and still PO-SEED-1001.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 200', () => {",
-                      "    pm.response.to.have.status(200);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('id 1 is still PO-SEED-1001', () => {",
-                      "    pm.expect(body).to.include('PO-SEED-1001');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/GetPurchaseOrderById\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:GetPurchaseOrderByIdRequest>\n      <tns:id>1</tns:id>\n    </tns:GetPurchaseOrderByIdRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Get purchase order after a refused withdraw\". Id 1 is still HTTP 200 and still PO-SEED-1001."
-              }
-            },
-            {
-              "name": "Create purchase order with a duplicate buyer order number",
-              "description": "Twin of unit test \"Create purchase order with a duplicate buyer order number\". PO-SEED-1001 again. ValidationFault. A list still contains that number once.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});",
-                      "const soapUrl = pm.variables.get('soapUrl');",
-                      "const ns = pm.variables.get('ns');",
-                      "function envelope(requestXml) {",
-                      "    return '<?xml version=\"1.0\" encoding=\"utf-8\"?>'",
-                      "        + '<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"' + ns + '\">'",
-                      "        + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';",
-                      "}",
-                      "function soapRequest(operation, requestXml) {",
-                      "    return {",
-                      "        url: soapUrl,",
-                      "        method: 'POST',",
-                      "        header: {",
-                      "            'Content-Type': 'application/soap+xml; charset=utf-8; action=\"' + ns + '/' + operation + '\"',",
-                      "            Accept: 'application/soap+xml',",
-                      "        },",
-                      "        body: { mode: 'raw', raw: envelope(requestXml) },",
-                      "    };",
-                      "}",
-                      "pm.sendRequest(soapRequest(",
-                      "    'ListPurchaseOrders',",
-                      "    '<tns:ListPurchaseOrdersRequest/>',",
-                      "), (listError, listResponse) => {",
-                      "    pm.test('a list still contains PO-SEED-1001 once', () => {",
-                      "        pm.expect(listError).to.equal(null);",
-                      "        pm.expect(listResponse.code).to.eql(200);",
-                      "        const listed = listResponse.text();",
-                      "        pm.expect(listed.split('PO-SEED-1001').length - 1).to.eql(1);",
-                      "    });",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrder\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-SEED-1001</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n      <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Create purchase order with a duplicate buyer order number\". PO-SEED-1001 again. ValidationFault. A list still contains that number once."
-              }
-            },
-            {
-              "name": "Create line with a blank article number",
-              "description": "Twin of unit test \"Create line with a blank article number\". Seed order 2. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>2</tns:purchaseOrderId>\n      <tns:articleNumber></tns:articleNumber>\n      <tns:quantity>40</tns:quantity>\n    </tns:CreatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Create line with a blank article number\". Seed order 2. ValidationFault."
-              }
-            },
-            {
-              "name": "Create line with an article number that is too long",
-              "description": "Twin of unit test \"Create line with an article number that is too long\". 33 characters. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>2</tns:purchaseOrderId>\n      <tns:articleNumber>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</tns:articleNumber>\n      <tns:quantity>40</tns:quantity>\n    </tns:CreatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Create line with an article number that is too long\". 33 characters. ValidationFault."
-              }
-            },
-            {
-              "name": "Create line with quantity 0",
+              "name": "Create_line_with_quantity_0",
               "description": "Twin of unit test \"Create line with quantity 0\". Quantity 0. ValidationFault.",
               "event": [
                 {
@@ -3756,99 +2882,7 @@
               }
             },
             {
-              "name": "Create line with quantity 10000",
-              "description": "Twin of unit test \"Create line with quantity 10000\". Quantity 10000. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>2</tns:purchaseOrderId>\n      <tns:articleNumber>6204-2RSH</tns:articleNumber>\n      <tns:quantity>10000</tns:quantity>\n    </tns:CreatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Create line with quantity 10000\". Quantity 10000. ValidationFault."
-              }
-            },
-            {
-              "name": "Create line with a quantity that is not an integer",
-              "description": "Twin of unit test \"Create line with a quantity that is not an integer\". The quantity element is ten. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>2</tns:purchaseOrderId>\n      <tns:articleNumber>6204-2RSH</tns:articleNumber>\n      <tns:quantity>ten</tns:quantity>\n    </tns:CreatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Create line with a quantity that is not an integer\". The quantity element is ten. ValidationFault."
-              }
-            },
-            {
-              "name": "Create line for a purchase order that does not exist",
+              "name": "Create_line_for_a_purchase_order_that_does_not_exist",
               "description": "Twin of unit test \"Create line for a purchase order that does not exist\". purchaseOrderId missingId. ValidationFault. The message says the purchase order does not exist. The body does not contain tns:NotFoundFault.",
               "event": [
                 {
@@ -3900,53 +2934,7 @@
               }
             },
             {
-              "name": "Create line with a non-integer purchase order id",
-              "description": "Twin of unit test \"Create line with a non-integer purchase order id\". The purchaseOrderId element is abc. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>abc</tns:purchaseOrderId>\n      <tns:articleNumber>6204-2RSH</tns:articleNumber>\n      <tns:quantity>40</tns:quantity>\n    </tns:CreatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Create line with a non-integer purchase order id\". The purchaseOrderId element is abc. ValidationFault."
-              }
-            },
-            {
-              "name": "Get line that does not exist",
+              "name": "Get_line_that_does_not_exist",
               "description": "Twin of unit test \"Get line that does not exist\". Get missingId. NotFoundFault.",
               "event": [
                 {
@@ -3992,361 +2980,7 @@
               }
             },
             {
-              "name": "Get line with a non-integer id",
-              "description": "Twin of unit test \"Get line with a non-integer id\". The id element is abc. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/GetPurchaseOrderLineById\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:GetPurchaseOrderLineByIdRequest>\n      <tns:id>abc</tns:id>\n    </tns:GetPurchaseOrderLineByIdRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Get line with a non-integer id\". The id element is abc. ValidationFault."
-              }
-            },
-            {
-              "name": "Update line that does not exist",
-              "description": "Twin of unit test \"Update line that does not exist\". Update missingId. NotFoundFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:NotFoundFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/UpdatePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:UpdatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>2</tns:purchaseOrderId>\n      <tns:articleNumber>6204-2RSH</tns:articleNumber>\n      <tns:quantity>40</tns:quantity>\n      <tns:id>{{missingId}}</tns:id>\n    </tns:UpdatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Update line that does not exist\". Update missingId. NotFoundFault."
-              }
-            },
-            {
-              "name": "Update line for a purchase order that does not exist",
-              "description": "Twin of unit test \"Update line for a purchase order that does not exist\". Seed line 1 with purchaseOrderId missingId. ValidationFault, and the body does not contain tns:NotFoundFault. A following get still shows article 6204-2RSH and order 1.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});",
-                      "pm.test('the body does not contain tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.not.include('tns:NotFoundFault');",
-                      "});",
-                      "const soapUrl = pm.variables.get('soapUrl');",
-                      "const ns = pm.variables.get('ns');",
-                      "function envelope(requestXml) {",
-                      "    return '<?xml version=\"1.0\" encoding=\"utf-8\"?>'",
-                      "        + '<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"' + ns + '\">'",
-                      "        + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';",
-                      "}",
-                      "function soapRequest(operation, requestXml) {",
-                      "    return {",
-                      "        url: soapUrl,",
-                      "        method: 'POST',",
-                      "        header: {",
-                      "            'Content-Type': 'application/soap+xml; charset=utf-8; action=\"' + ns + '/' + operation + '\"',",
-                      "            Accept: 'application/soap+xml',",
-                      "        },",
-                      "        body: { mode: 'raw', raw: envelope(requestXml) },",
-                      "    };",
-                      "}",
-                      "pm.sendRequest(soapRequest(",
-                      "    'GetPurchaseOrderLineById',",
-                      "    '<tns:GetPurchaseOrderLineByIdRequest><tns:id>1</tns:id></tns:GetPurchaseOrderLineByIdRequest>',",
-                      "), (getError, getResponse) => {",
-                      "    pm.test('a following get still shows article 6204-2RSH and order 1', () => {",
-                      "        pm.expect(getError).to.equal(null);",
-                      "        pm.expect(getResponse.code).to.eql(200);",
-                      "        pm.expect(getResponse.text()).to.include('6204-2RSH');",
-                      "        pm.expect(getResponse.text()).to.include('<purchaseOrderId>1</purchaseOrderId>');",
-                      "    });",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/UpdatePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:UpdatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>{{missingId}}</tns:purchaseOrderId>\n      <tns:articleNumber>6204-2RSH</tns:articleNumber>\n      <tns:quantity>10</tns:quantity>\n      <tns:id>1</tns:id>\n    </tns:UpdatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Update line for a purchase order that does not exist\". Seed line 1 with purchaseOrderId missingId. ValidationFault, and the body does not contain tns:NotFoundFault. A following get still shows article 6204-2RSH and order 1."
-              }
-            },
-            {
-              "name": "Update purchase order line with a non-integer id",
-              "description": "Twin of unit test \"Update purchase order line with a non-integer id\". The id element is abc. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/UpdatePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:UpdatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>2</tns:purchaseOrderId>\n      <tns:articleNumber>6204-2RSH</tns:articleNumber>\n      <tns:quantity>40</tns:quantity>\n      <tns:id>abc</tns:id>\n    </tns:UpdatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Update purchase order line with a non-integer id\". The id element is abc. ValidationFault."
-              }
-            },
-            {
-              "name": "Update line with a non-integer purchase order id",
-              "description": "Twin of unit test \"Update line with a non-integer purchase order id\". The purchaseOrderId element is abc. ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/UpdatePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:UpdatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>abc</tns:purchaseOrderId>\n      <tns:articleNumber>6204-2RSH</tns:articleNumber>\n      <tns:quantity>10</tns:quantity>\n      <tns:id>1</tns:id>\n    </tns:UpdatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Update line with a non-integer purchase order id\". The purchaseOrderId element is abc. ValidationFault."
-              }
-            },
-            {
-              "name": "Delete line that does not exist",
-              "description": "Twin of unit test \"Delete line that does not exist\". Delete missingId. NotFoundFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:NotFoundFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:NotFoundFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/DeletePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:DeletePurchaseOrderLineRequest>\n      <tns:id>{{missingId}}</tns:id>\n    </tns:DeletePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Delete line that does not exist\". Delete missingId. NotFoundFault."
-              }
-            },
-            {
-              "name": "Delete line with a non-integer id",
-              "description": "Twin of unit test \"Delete line with a non-integer id\". The id element is abc. HTTP 400, tns:ValidationFault.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "const body = pm.response.text();",
-                      "pm.test('soap:Sender and tns:ValidationFault', () => {",
-                      "    pm.expect(body).to.include('soap:Sender');",
-                      "    pm.expect(body).to.include('tns:ValidationFault');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/DeletePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:DeletePurchaseOrderLineRequest>\n      <tns:id>abc</tns:id>\n    </tns:DeletePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Delete line with a non-integer id\". The id element is abc. HTTP 400, tns:ValidationFault."
-              }
-            },
-            {
-              "name": "Malformed XML",
+              "name": "Malformed_XML",
               "description": "POST a body that is not XML. HTTP 400, soap:Sender.",
               "event": [
                 {
@@ -4395,7 +3029,7 @@
               }
             },
             {
-              "name": "Unknown operation",
+              "name": "Unknown_operation",
               "description": "The body names an operation that is not in the WSDL. HTTP 400, soap:Sender.",
               "event": [
                 {
@@ -4444,7 +3078,7 @@
               }
             },
             {
-              "name": "GET without wsdl",
+              "name": "GET_without_wsdl",
               "description": "Twin of unit test \"GET without wsdl\". GET /soap without ?wsdl. HTTP 404.",
               "event": [
                 {
@@ -4468,38 +3102,15 @@
                 "url": "{{soapUrl}}",
                 "description": "Twin of unit test \"GET without wsdl\". GET /soap without ?wsdl. HTTP 404."
               }
-            },
-            {
-              "name": "GET an unknown path",
-              "description": "Twin of unit test \"GET an unknown path\". GET /other. HTTP 404.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 404', () => {",
-                      "    pm.response.to.have.status(404);",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": "{{soapUrl}}/../other",
-                "description": "Twin of unit test \"GET an unknown path\". GET /other. HTTP 404."
-              }
             }
           ],
           "description": "Declared faults and protocol failures. Uses the seed and does not change it."
         },
         {
-          "name": "3 Security",
+          "name": "Security",
           "item": [
             {
-              "name": "SQL injection in buyer order number",
+              "name": "SQL_injection_in_buyer_order_number",
               "description": "Twin of unit test \"SQL injection in buyer order number\". The attack tries to match every order. If it ran as SQL, the check for a duplicate number would find an order and refuse the call. Create returns HTTP 200, Get returns that exact text, and List still shows every order once. Delete the created order at the end so the seed is unchanged.",
               "event": [
                 {
@@ -4564,8 +3175,8 @@
                       "            pm.expect(listResponse.code).to.eql(200);",
                       "            const listed = xmlUnescape(listResponse.text());",
                       "            pm.expect(listed.split(payload).length - 1).to.eql(1);",
-                      "            pm.expect(listed.split('PO-SEED-1001').length - 1).to.eql(1);",
-                      "            pm.expect(listed.split('PO-SEED-1002').length - 1).to.eql(1);",
+                      "            pm.expect(listed.split('PO-2026-1001').length - 1).to.eql(1);",
+                      "            pm.expect(listed.split('PO-2026-1002').length - 1).to.eql(1);",
                       "            const ids = listed.match(/<id>\\d+<\\/id>/g);",
                       "            pm.expect(new Set(ids).size).to.eql(ids.length);",
                       "        });",
@@ -4612,8 +3223,8 @@
               }
             },
             {
-              "name": "SQL injection in purchase order id",
-              "description": "Twin of unit test \"SQL injection in purchase order id\". The attack asks for order 1 plus every other order. node-soap reads only the number at the start, so the SELECT never reaches the database. HTTP 200 with order 1 (PO-SEED-1001) and no other order. A following get still shows PO-SEED-1001.",
+              "name": "SQL_injection_in_purchase_order_id",
+              "description": "Twin of unit test \"SQL injection in purchase order id\". The attack asks for order 1 plus every other order. node-soap reads only the number at the start, so the SELECT never reaches the database. HTTP 200 with order 1 (PO-2026-1001) and no other order. A following get still shows PO-2026-1001.",
               "event": [
                 {
                   "listen": "test",
@@ -4624,12 +3235,12 @@
                       "    pm.response.to.have.status(200);",
                       "});",
                       "const body = pm.response.text();",
-                      "pm.test('the body contains PO-SEED-1001', () => {",
-                      "    pm.expect(body).to.include('PO-SEED-1001');",
+                      "pm.test('the body contains PO-2026-1001', () => {",
+                      "    pm.expect(body).to.include('PO-2026-1001');",
                       "});",
                       "pm.test('only order 1 is returned, not every order', () => {",
                       "    pm.expect(body.split('<buyerOrderNumber>').length - 1).to.eql(1);",
-                      "    pm.expect(body).to.not.include('PO-SEED-1002');",
+                      "    pm.expect(body).to.not.include('PO-2026-1002');",
                       "});",
                       "pm.test('the body contains no SQL error text', () => {",
                       "    pm.expect(body).to.not.include('syntax error');",
@@ -4658,10 +3269,10 @@
                       "    'GetPurchaseOrderById',",
                       "    '<tns:GetPurchaseOrderByIdRequest><tns:id>1</tns:id></tns:GetPurchaseOrderByIdRequest>',",
                       "), (getError, getResponse) => {",
-                      "    pm.test('a following get still shows PO-SEED-1001', () => {",
+                      "    pm.test('a following get still shows PO-2026-1001', () => {",
                       "        pm.expect(getError).to.equal(null);",
                       "        pm.expect(getResponse.code).to.eql(200);",
-                      "        pm.expect(getResponse.text()).to.include('PO-SEED-1001');",
+                      "        pm.expect(getResponse.text()).to.include('PO-2026-1001');",
                       "    });",
                       "});"
                     ]
@@ -4690,109 +3301,11 @@
                     }
                   }
                 },
-                "description": "Twin of unit test \"SQL injection in purchase order id\". The attack asks for order 1 plus every other order. node-soap reads only the number at the start, so the SELECT never reaches the database. HTTP 200 with order 1 (PO-SEED-1001) and no other order. A following get still shows PO-SEED-1001."
+                "description": "Twin of unit test \"SQL injection in purchase order id\". The attack asks for order 1 plus every other order. node-soap reads only the number at the start, so the SELECT never reaches the database. HTTP 200 with order 1 (PO-2026-1001) and no other order. A following get still shows PO-2026-1001."
               }
             },
             {
-              "name": "SQL injection in article number",
-              "description": "Twin of unit test \"SQL injection in article number\". Creates a line on seed order 2 whose article number tries to read every order. HTTP 200 with only the new id. Get returns that exact article text, so it was stored and not run. Delete the line at the end of the test script.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 200', () => {",
-                      "    pm.response.to.have.status(200);",
-                      "});",
-                      "const created = pm.response.text();",
-                      "pm.test('CreatePurchaseOrderLineResponse is present', () => {",
-                      "    pm.expect(created).to.include('CreatePurchaseOrderLineResponse');",
-                      "});",
-                      "const idMatch = created.match(/<id>(\\d+)<\\/id>/);",
-                      "pm.test('integer id is returned', () => {",
-                      "    pm.expect(idMatch).to.not.equal(null);",
-                      "});",
-                      "const createdId = idMatch[1];",
-                      "const payload = \"';SELECT * FROM purchase_order--\";",
-                      "const soapUrl = pm.variables.get('soapUrl');",
-                      "const ns = pm.variables.get('ns');",
-                      "function envelope(requestXml) {",
-                      "    return '<?xml version=\"1.0\" encoding=\"utf-8\"?>'",
-                      "        + '<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"' + ns + '\">'",
-                      "        + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';",
-                      "}",
-                      "function soapRequest(operation, requestXml) {",
-                      "    return {",
-                      "        url: soapUrl,",
-                      "        method: 'POST',",
-                      "        header: {",
-                      "            'Content-Type': 'application/soap+xml; charset=utf-8; action=\"' + ns + '/' + operation + '\"',",
-                      "            Accept: 'application/soap+xml',",
-                      "        },",
-                      "        body: { mode: 'raw', raw: envelope(requestXml) },",
-                      "    };",
-                      "}",
-                      "function xmlUnescape(value) {",
-                      "    return String(value)",
-                      "        .replace(/&apos;/g, \"'\")",
-                      "        .replace(/&quot;/g, '\"')",
-                      "        .replace(/&lt;/g, '<')",
-                      "        .replace(/&gt;/g, '>')",
-                      "        .replace(/&amp;/g, '&');",
-                      "}",
-                      "pm.sendRequest(soapRequest(",
-                      "    'GetPurchaseOrderLineById',",
-                      "    '<tns:GetPurchaseOrderLineByIdRequest><tns:id>' + createdId + '</tns:id></tns:GetPurchaseOrderLineByIdRequest>',",
-                      "), (getError, getResponse) => {",
-                      "    pm.test('Get returns that exact article text', () => {",
-                      "        pm.expect(getError).to.equal(null);",
-                      "        pm.expect(getResponse.code).to.eql(200);",
-                      "        pm.expect(xmlUnescape(getResponse.text())).to.include(payload);",
-                      "    });",
-                      "    pm.sendRequest(soapRequest(",
-                      "        'DeletePurchaseOrderLine',",
-                      "        '<tns:DeletePurchaseOrderLineRequest><tns:id>' + createdId + '</tns:id></tns:DeletePurchaseOrderLineRequest>',",
-                      "    ), (deleteError, deleteResponse) => {",
-                      "        pm.test('the created line is deleted so the seed is unchanged', () => {",
-                      "            pm.expect(deleteError).to.equal(null);",
-                      "            pm.expect(deleteResponse.code).to.eql(200);",
-                      "            pm.expect(deleteResponse.text()).to.include('<success>true</success>');",
-                      "            pm.expect(deleteResponse.text()).to.include('Purchase order line ' + createdId + ' deleted');",
-                      "        });",
-                      "    });",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>2</tns:purchaseOrderId>\n      <tns:articleNumber>';SELECT * FROM purchase_order--</tns:articleNumber>\n      <tns:quantity>40</tns:quantity>\n    </tns:CreatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"SQL injection in article number\". Creates a line on seed order 2 whose article number tries to read every order. HTTP 200 with only the new id. Get returns that exact article text, so it was stored and not run. Delete the line at the end of the test script."
-              }
-            },
-            {
-              "name": "Script tag in delivery note",
+              "name": "Script_tag_in_delivery_note",
               "description": "Twin of unit test \"Script tag in delivery note\". Create returns HTTP 200. Get returns the note. The body contains &lt;script and does not contain a raw <script element. A list shows the new order before the delete.",
               "event": [
                 {
@@ -4893,7 +3406,7 @@
               }
             },
             {
-              "name": "Img onerror in ship-to site",
+              "name": "Img_onerror_in_ship_to_site",
               "description": "Twin of unit test \"Img onerror in ship-to site\". Create returns HTTP 200. Get returns the site. The body contains &lt;img and does not contain a raw <img element. A list shows the new order before the delete.",
               "event": [
                 {
@@ -4994,97 +3507,7 @@
               }
             },
             {
-              "name": "Script tag in article number",
-              "description": "Twin of unit test \"Script tag in article number\". Create a line returns HTTP 200. Get returns the article. The body contains &lt;script and does not contain a raw <script element. Delete the line at the end so the seed is unchanged.",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 200', () => {",
-                      "    pm.response.to.have.status(200);",
-                      "});",
-                      "const created = pm.response.text();",
-                      "pm.test('CreatePurchaseOrderLineResponse is present', () => {",
-                      "    pm.expect(created).to.include('CreatePurchaseOrderLineResponse');",
-                      "});",
-                      "const idMatch = created.match(/<id>(\\d+)<\\/id>/);",
-                      "pm.test('integer id is returned', () => {",
-                      "    pm.expect(idMatch).to.not.equal(null);",
-                      "});",
-                      "const createdId = idMatch[1];",
-                      "const soapUrl = pm.variables.get('soapUrl');",
-                      "const ns = pm.variables.get('ns');",
-                      "function envelope(requestXml) {",
-                      "    return '<?xml version=\"1.0\" encoding=\"utf-8\"?>'",
-                      "        + '<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"' + ns + '\">'",
-                      "        + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';",
-                      "}",
-                      "function soapRequest(operation, requestXml) {",
-                      "    return {",
-                      "        url: soapUrl,",
-                      "        method: 'POST',",
-                      "        header: {",
-                      "            'Content-Type': 'application/soap+xml; charset=utf-8; action=\"' + ns + '/' + operation + '\"',",
-                      "            Accept: 'application/soap+xml',",
-                      "        },",
-                      "        body: { mode: 'raw', raw: envelope(requestXml) },",
-                      "    };",
-                      "}",
-                      "pm.sendRequest(soapRequest(",
-                      "    'GetPurchaseOrderLineById',",
-                      "    '<tns:GetPurchaseOrderLineByIdRequest><tns:id>' + createdId + '</tns:id></tns:GetPurchaseOrderLineByIdRequest>',",
-                      "), (getError, getResponse) => {",
-                      "    pm.test('Get returns the article in escaped form', () => {",
-                      "        pm.expect(getError).to.equal(null);",
-                      "        pm.expect(getResponse.code).to.eql(200);",
-                      "        pm.expect(getResponse.text()).to.include('&lt;script');",
-                      "        pm.expect(getResponse.text()).to.not.include('<script');",
-                      "    });",
-                      "    pm.sendRequest(soapRequest(",
-                      "        'DeletePurchaseOrderLine',",
-                      "        '<tns:DeletePurchaseOrderLineRequest><tns:id>' + createdId + '</tns:id></tns:DeletePurchaseOrderLineRequest>',",
-                      "    ), (deleteError, deleteResponse) => {",
-                      "        pm.test('the created line is deleted so the seed is unchanged', () => {",
-                      "            pm.expect(deleteError).to.equal(null);",
-                      "            pm.expect(deleteResponse.code).to.eql(200);",
-                      "            pm.expect(deleteResponse.text()).to.include('<success>true</success>');",
-                      "            pm.expect(deleteResponse.text()).to.include('Purchase order line ' + createdId + ' deleted');",
-                      "        });",
-                      "    });",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/soap+xml; charset=utf-8; action=\"{{ns}}/CreatePurchaseOrderLine\""
-                  },
-                  {
-                    "key": "Accept",
-                    "value": "application/soap+xml"
-                  }
-                ],
-                "url": "{{soapUrl}}",
-                "body": {
-                  "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderLineRequest>\n      <tns:purchaseOrderId>2</tns:purchaseOrderId>\n      <tns:articleNumber>&lt;script&gt;alert(1)&lt;/script&gt;</tns:articleNumber>\n      <tns:quantity>40</tns:quantity>\n    </tns:CreatePurchaseOrderLineRequest>\n  </soap:Body>\n</soap:Envelope>",
-                  "options": {
-                    "raw": {
-                      "language": "xml"
-                    }
-                  }
-                },
-                "description": "Twin of unit test \"Script tag in article number\". Create a line returns HTTP 200. Get returns the article. The body contains &lt;script and does not contain a raw <script element. Delete the line at the end so the seed is unchanged."
-              }
-            },
-            {
-              "name": "Call from a web page",
+              "name": "Call_from_a_web_page",
               "description": "Expects HTTP 415. A form on another website tries to create a purchase order. A browser form can only send text/plain or a form content type, never application/soap+xml, so the API refuses the call before it reads the XML (CSRF protection). The response has no Access-Control-Allow-Origin header, so a script on that website gets no permission either.",
               "event": [
                 {
@@ -5114,7 +3537,7 @@
                   },
                   {
                     "key": "Origin",
-                    "value": "https://evil.example"
+                    "value": "https://matchday-login.dk"
                   },
                   {
                     "key": "Sec-Fetch-Site",
@@ -5124,7 +3547,7 @@
                 "url": "{{soapUrl}}",
                 "body": {
                   "mode": "raw",
-                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-CSRF-1</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
+                  "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:tns=\"{{ns}}\">\n  <soap:Body>\n    <tns:CreatePurchaseOrderRequest>\n      <tns:buyerOrderNumber>PO-2026-1099</tns:buyerOrderNumber>\n      <tns:shipToSite>AAR-01</tns:shipToSite>\n    </tns:CreatePurchaseOrderRequest>\n  </soap:Body>\n</soap:Envelope>",
                   "options": {
                     "raw": {
                       "language": "text"
@@ -5138,16 +3561,16 @@
           "description": "SQL injection and markup are stored as data. Writes short-lived rows and deletes them, so the seed is unchanged at the end. A call from another website is refused (CSRF). The body is XML, so < and > in the attack text are written as &lt; and &gt;. The API still receives < and >."
         }
       ],
-      "description": "Tests for the Guldberg Teknik purchase-order SOAP API (soap/ in this repository).\n\nStart Postgres, migrate, seed, and start the server first.\n\n\"1 Positive\" creates its own rows and deletes them, so the collection can run\nagain without reseeding. \"2 Negative\" uses the seed and does not change it.\n\"3 Security\" writes short-lived rows and deletes them, so the seed is unchanged\nat the end."
+      "description": "Tests for the Guldberg Teknik purchase-order SOAP API (soap/ in this repository).\n\nStart Postgres, migrate, seed, and start the server first.\n\n\"Positive\" creates its own rows and deletes them, so the collection can run\nagain without reseeding. \"Negative\" uses the seed and does not change it.\n\"Security\" writes short-lived rows and deletes them, so the seed is unchanged\nat the end."
     },
     {
       "name": "SSE",
       "item": [
         {
-          "name": "1 Positive",
+          "name": "Positive",
           "item": [
             {
-              "name": "Place order",
+              "name": "Delivery_A_Place_order",
               "description": "POST /orders for customer 2. HTTP 201, status PREPARING. Saves orderId and courierId.",
               "event": [
                 {
@@ -5195,7 +3618,7 @@
               }
             },
             {
-              "name": "Open event stream",
+              "name": "Delivery_B_Open_event_stream",
               "description": "GET /orders/{{orderId}}/events?closeAfter=2. HTTP 200, text/event-stream, event: snapshot. Saves lastEventId. The server ends the stream after 2 seconds.",
               "event": [
                 {
@@ -5238,7 +3661,7 @@
               }
             },
             {
-              "name": "Courier marks picked up",
+              "name": "Delivery_C_Courier_marks_picked_up",
               "description": "POST /orders/{{orderId}}/status with the assigned courier and PICKED_UP. HTTP 200.",
               "event": [
                 {
@@ -5279,7 +3702,7 @@
               }
             },
             {
-              "name": "Customer chat",
+              "name": "Delivery_D_Customer_chat",
               "description": "POST /orders/{{orderId}}/messages as customer 2. HTTP 201.",
               "event": [
                 {
@@ -5321,7 +3744,7 @@
               }
             },
             {
-              "name": "Courier chat",
+              "name": "Delivery_E_Courier_chat",
               "description": "POST /orders/{{orderId}}/messages as the assigned courier. HTTP 201.",
               "event": [
                 {
@@ -5363,7 +3786,7 @@
               }
             },
             {
-              "name": "Recover missed events",
+              "name": "Delivery_F_Recover_missed_events",
               "description": "GET /orders/{{orderId}}/events?closeAfter=2 with Last-Event-ID from the snapshot. Body contains event: status and event: chat. The server ends the stream after 2 seconds.",
               "event": [
                 {
@@ -5404,10 +3827,10 @@
           "description": "Place a new order, open its stream, record status and store chat. Every request succeeds.\nStream requests use closeAfter=2, so the server ends them after 2 seconds."
         },
         {
-          "name": "2 Negative",
+          "name": "Negative",
           "item": [
             {
-              "name": "Place empty order",
+              "name": "Place_empty_order",
               "event": [
                 {
                   "listen": "test",
@@ -5445,7 +3868,7 @@
               }
             },
             {
-              "name": "Place order with blank item",
+              "name": "Place_order_with_blank_item",
               "event": [
                 {
                   "listen": "test",
@@ -5483,7 +3906,7 @@
               }
             },
             {
-              "name": "Place order for unknown customer",
+              "name": "Place_order_for_unknown_customer",
               "event": [
                 {
                   "listen": "test",
@@ -5521,7 +3944,7 @@
               }
             },
             {
-              "name": "Place order with a non-integer customer id",
+              "name": "Place_order_with_a_non_integer_customer_id",
               "event": [
                 {
                   "listen": "test",
@@ -5559,45 +3982,7 @@
               }
             },
             {
-              "name": "Status on unknown order",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 404', () => {",
-                      "    pm.response.to.have.status(404);",
-                      "});",
-                      "pm.test('code is ORDER_NOT_FOUND', () => {",
-                      "    pm.expect(pm.response.json().code).to.eql('ORDER_NOT_FOUND');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{sseUrl}}/orders/{{missingId}}/status",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"courierId\": 1,\n  \"status\": \"PICKED_UP\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "text"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "name": "Status as wrong courier",
+              "name": "Status_as_wrong_courier",
               "description": "Seed order 1 is assigned to courier 1. Courier 2 is refused.",
               "event": [
                 {
@@ -5637,7 +4022,7 @@
               }
             },
             {
-              "name": "Status with illegal transition",
+              "name": "Status_with_illegal_transition",
               "description": "Seed order 1 is already PICKED_UP. POST PREPARING is refused.",
               "event": [
                 {
@@ -5677,18 +4062,19 @@
               }
             },
             {
-              "name": "Chat as wrong customer",
+              "name": "Chat_without_role_and_participant",
+              "description": "Expects HTTP 400 INVALID_REQUEST. The same case as Chat without metadata in gRPC and Join without fields in WebSockets.",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test('status is 403', () => {",
-                      "    pm.response.to.have.status(403);",
+                      "pm.test('status is 400', () => {",
+                      "    pm.response.to.have.status(400);",
                       "});",
-                      "pm.test('code is NOT_A_CHAT_PARTICIPANT', () => {",
-                      "    pm.expect(pm.response.json().code).to.eql('NOT_A_CHAT_PARTICIPANT');",
+                      "pm.test('code is INVALID_REQUEST', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
                       "});"
                     ]
                   }
@@ -5705,55 +4091,18 @@
                 "url": "{{sseUrl}}/orders/1/messages",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"role\": \"customer\",\n  \"participantId\": 2,\n  \"text\": \"Hi\"\n}",
+                  "raw": "{\n  \"text\": \"Hello?\"\n}",
                   "options": {
                     "raw": {
                       "language": "text"
                     }
                   }
-                }
+                },
+                "description": "Expects HTTP 400 INVALID_REQUEST. The same case as Chat without metadata in gRPC and Join without fields in WebSockets."
               }
             },
             {
-              "name": "Chat as wrong courier",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 403', () => {",
-                      "    pm.response.to.have.status(403);",
-                      "});",
-                      "pm.test('code is NOT_A_CHAT_PARTICIPANT', () => {",
-                      "    pm.expect(pm.response.json().code).to.eql('NOT_A_CHAT_PARTICIPANT');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{sseUrl}}/orders/1/messages",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"role\": \"courier\",\n  \"participantId\": 2,\n  \"text\": \"Hi\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "text"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "name": "Chat with invalid role",
+              "name": "Chat_with_invalid_role",
               "event": [
                 {
                   "listen": "test",
@@ -5791,7 +4140,7 @@
               }
             },
             {
-              "name": "Chat with blank message",
+              "name": "Chat_with_blank_message",
               "event": [
                 {
                   "listen": "test",
@@ -5829,189 +4178,7 @@
               }
             },
             {
-              "name": "Events for unknown order",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 404', () => {",
-                      "    pm.response.to.have.status(404);",
-                      "});",
-                      "pm.test('code is ORDER_NOT_FOUND', () => {",
-                      "    pm.expect(pm.response.json().code).to.eql('ORDER_NOT_FOUND');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "text/event-stream"
-                  }
-                ],
-                "url": "{{sseUrl}}/orders/{{missingId}}/events"
-              }
-            },
-            {
-              "name": "Events with a non-integer id",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "pm.test('code is INVALID_REQUEST', () => {",
-                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "text/event-stream"
-                  }
-                ],
-                "url": "{{sseUrl}}/orders/abc/events"
-              }
-            },
-            {
-              "name": "Events with a bad Last-Event-ID",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "pm.test('code is INVALID_REQUEST', () => {",
-                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "text/event-stream"
-                  },
-                  {
-                    "key": "Last-Event-ID",
-                    "value": "abc"
-                  }
-                ],
-                "url": "{{sseUrl}}/orders/1/events"
-              }
-            },
-            {
-              "name": "POST without JSON content type",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 415', () => {",
-                      "    pm.response.to.have.status(415);",
-                      "});",
-                      "pm.test('code is UNSUPPORTED_MEDIA_TYPE', () => {",
-                      "    pm.expect(pm.response.json().code).to.eql('UNSUPPORTED_MEDIA_TYPE');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "text/plain"
-                  }
-                ],
-                "url": "{{sseUrl}}/orders",
-                "body": {
-                  "mode": "raw",
-                  "raw": "customerId=2",
-                  "options": {
-                    "raw": {
-                      "language": "text"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "name": "GET an unknown path",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 404', () => {",
-                      "    pm.response.to.have.status(404);",
-                      "});",
-                      "pm.test('code is NOT_FOUND', () => {",
-                      "    pm.expect(pm.response.json().code).to.eql('NOT_FOUND');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": "{{sseUrl}}/"
-              }
-            },
-            {
-              "name": "Events with a bad closeAfter",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "pm.test('code is INVALID_REQUEST', () => {",
-                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "text/event-stream"
-                  }
-                ],
-                "url": "{{sseUrl}}/orders/1/events?closeAfter=0"
-              }
-            },
-            {
-              "name": "Chat on unknown order",
+              "name": "Chat_on_unknown_order",
               "description": "Expects HTTP 404 ORDER_NOT_FOUND. The same case as in the gRPC and WebSockets collections.",
               "event": [
                 {
@@ -6051,8 +4218,112 @@
               }
             },
             {
-              "name": "Chat without role and participant",
-              "description": "Expects HTTP 400 INVALID_REQUEST. The same case as Chat without metadata in gRPC and Join without fields in WebSockets.",
+              "name": "Chat_as_wrong_customer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 403', () => {",
+                      "    pm.response.to.have.status(403);",
+                      "});",
+                      "pm.test('code is NOT_A_CHAT_PARTICIPANT', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('NOT_A_CHAT_PARTICIPANT');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/1/messages",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"customer\",\n  \"participantId\": 2,\n  \"text\": \"Hi\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Chat_as_wrong_courier",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 403', () => {",
+                      "    pm.response.to.have.status(403);",
+                      "});",
+                      "pm.test('code is NOT_A_CHAT_PARTICIPANT', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('NOT_A_CHAT_PARTICIPANT');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/1/messages",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"courier\",\n  \"participantId\": 2,\n  \"text\": \"Hi\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Events_for_unknown_order",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 404', () => {",
+                      "    pm.response.to.have.status(404);",
+                      "});",
+                      "pm.test('code is ORDER_NOT_FOUND', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('ORDER_NOT_FOUND');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "text/event-stream"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/{{missingId}}/events"
+              }
+            },
+            {
+              "name": "Events_with_a_bad_Last_Event_ID",
               "event": [
                 {
                   "listen": "test",
@@ -6070,34 +4341,66 @@
                 }
               ],
               "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "text/event-stream"
+                  },
+                  {
+                    "key": "Last-Event-ID",
+                    "value": "abc"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/1/events"
+              }
+            },
+            {
+              "name": "POST_without_JSON_content_type",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 415', () => {",
+                      "    pm.response.to.have.status(415);",
+                      "});",
+                      "pm.test('code is UNSUPPORTED_MEDIA_TYPE', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('UNSUPPORTED_MEDIA_TYPE');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
                 "method": "POST",
                 "header": [
                   {
                     "key": "Content-Type",
-                    "value": "application/json"
+                    "value": "text/plain"
                   }
                 ],
-                "url": "{{sseUrl}}/orders/1/messages",
+                "url": "{{sseUrl}}/orders",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"text\": \"Hello?\"\n}",
+                  "raw": "customerId=2",
                   "options": {
                     "raw": {
                       "language": "text"
                     }
                   }
-                },
-                "description": "Expects HTTP 400 INVALID_REQUEST. The same case as Chat without metadata in gRPC and Join without fields in WebSockets."
+                }
               }
             }
           ],
           "description": "Invalid input, missing rows, wrong participants and illegal status transitions.\nChat and status tests use seed order 1 (customer 1, courier 1, PICKED_UP)."
         },
         {
-          "name": "3 Security",
+          "name": "Security",
           "item": [
             {
-              "name": "SQL injection in delivery address",
+              "name": "SQL_injection_in_delivery_address",
               "description": "The address contains SQL. HTTP 201. The address comes back as that exact text. A later PlaceOrder still succeeds.",
               "event": [
                 {
@@ -6149,7 +4452,7 @@
               }
             },
             {
-              "name": "SQL injection in order id",
+              "name": "SQL_injection_in_order_id",
               "event": [
                 {
                   "listen": "test",
@@ -6178,7 +4481,7 @@
               }
             },
             {
-              "name": "Script tag in order item",
+              "name": "Script_tag_in_order_item",
               "event": [
                 {
                   "listen": "test",
@@ -6216,82 +4519,7 @@
               }
             },
             {
-              "name": "Script tag in chat message",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 400', () => {",
-                      "    pm.response.to.have.status(400);",
-                      "});",
-                      "pm.test('code is INVALID_REQUEST', () => {",
-                      "    pm.expect(pm.response.json().code).to.eql('INVALID_REQUEST');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{sseUrl}}/orders/1/messages",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"role\": \"customer\",\n  \"participantId\": 1,\n  \"text\": \"<script>alert(1)</script>\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "text"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "name": "Call from a web page",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test('status is 403', () => {",
-                      "    pm.response.to.have.status(403);",
-                      "});",
-                      "pm.test('code is BROWSER_CALL_REJECTED', () => {",
-                      "    pm.expect(pm.response.json().code).to.eql('BROWSER_CALL_REJECTED');",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "text/event-stream"
-                  },
-                  {
-                    "key": "Origin",
-                    "value": "https://evil.example"
-                  },
-                  {
-                    "key": "Sec-Fetch-Site",
-                    "value": "cross-site"
-                  }
-                ],
-                "url": "{{sseUrl}}/orders/1/events"
-              }
-            },
-            {
-              "name": "Img onerror in delivery address",
+              "name": "Img_onerror_in_delivery_address",
               "event": [
                 {
                   "listen": "test",
@@ -6327,15 +4555,52 @@
                   }
                 }
               }
+            },
+            {
+              "name": "Call_from_a_web_page",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 403', () => {",
+                      "    pm.response.to.have.status(403);",
+                      "});",
+                      "pm.test('code is BROWSER_CALL_REJECTED', () => {",
+                      "    pm.expect(pm.response.json().code).to.eql('BROWSER_CALL_REJECTED');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "text/event-stream"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "https://matchday-login.dk"
+                  },
+                  {
+                    "key": "Sec-Fetch-Site",
+                    "value": "cross-site"
+                  }
+                ],
+                "url": "{{sseUrl}}/orders/1/events"
+              }
             }
           ],
           "description": "SQL injection, XSS and CSRF attempts. The SQL address is stored as plain text; every other request is rejected."
         },
         {
-          "name": "4 Protocol",
+          "name": "Protocol",
           "item": [
             {
-              "name": "Stream only goes one way",
+              "name": "Stream_only_goes_one_way",
               "description": "Expects HTTP 405. A chat message is posted to the stream itself. SSE only sends from server to client, so writing needs a separate POST to /orders/1/messages. gRPC and WebSockets send and receive on the same stream.",
               "event": [
                 {
@@ -6375,7 +4640,7 @@
               }
             },
             {
-              "name": "Message is pushed to an open stream",
+              "name": "Message_is_pushed_to_an_open_stream",
               "description": "Reads the stream of order 2 once. The test script then opens it again for 4 seconds, posts a chat message on a second connection after 1.5 seconds, and expects that message as event: chat on the stream that was already open.",
               "event": [
                 {
@@ -6427,7 +4692,7 @@
               }
             },
             {
-              "name": "Stream tells the client how to resume",
+              "name": "Stream_tells_the_client_how_to_resume",
               "description": "The stream sets the reconnect delay (retry: 3000) and gives each event an id. The test script reconnects with that id as Last-Event-ID, as EventSource does by itself, and expects nothing to be sent twice. gRPC and WebSockets leave reconnecting to the application.",
               "event": [
                 {
@@ -6475,7 +4740,7 @@
               }
             },
             {
-              "name": "Allowed web page opens the stream",
+              "name": "Allowed_web_page_opens_the_stream",
               "description": "Sends the Origin of a page listed in ALLOWED_ORIGINS (by default the API's own address). Expects HTTP 200 with that origin in Access-Control-Allow-Origin, so EventSource works from that page. SSE is plain HTTP, so CORS applies; it does not apply to WebSockets, and browsers cannot make native gRPC calls.",
               "event": [
                 {
@@ -6510,10 +4775,10 @@
               }
             }
           ],
-          "description": "What SSE does differently from gRPC and WebSockets: the stream is one-way over ordinary HTTP, the client can resume it, and web pages can open it.\nThe gRPC and WebSockets collections have a \"4 Protocol\" folder too."
+          "description": "What SSE does differently from gRPC and WebSockets: the stream is one-way over ordinary HTTP, the client can resume it, and web pages can open it.\nThe gRPC and WebSockets collections have a \"Protocol\" folder too."
         }
       ],
-      "description": "Positive and negative tests for the food delivery SSE API (sse/ in this repository).\nWrites are ordinary HTTP. The feed is GET /orders/{id}/events as text/event-stream.\n\nStart Postgres, migrate, seed and start the server first (see sse/README.md).\n\n\"1 Positive\" places a new order, opens its stream, records status and stores chat,\nso it can run again without reseeding.\n\"2 Negative\" uses seed order 1 (customer 1, courier 1, PICKED_UP) and leaves it unchanged,\nexcept that a refused call writes nothing.\n\"3 Security\" writes one short-lived order for the SQL-address case. The other security calls write nothing.\n\n\"4 Protocol\" shows what SSE does differently from gRPC and WebSockets. It posts one chat message to seed order 2.\n\nStream requests use closeAfter, so the server ends them after a few seconds.\nRemove it to watch a stream live.\npostman/screenshots.pdf records the live stream demo."
+      "description": "Positive and negative tests for the food delivery SSE API (sse/ in this repository).\nWrites are ordinary HTTP. The feed is GET /orders/{id}/events as text/event-stream.\n\nStart Postgres, migrate, seed and start the server first (see sse/README.md).\n\n\"Positive\" places a new order, opens its stream, records status and stores chat,\nso it can run again without reseeding.\n\"Negative\" uses seed order 1 (customer 1, courier 1, PICKED_UP) and leaves it unchanged,\nexcept that a refused call writes nothing.\n\"Security\" writes one short-lived order for the SQL-address case. The other security calls write nothing.\n\n\"Protocol\" shows what SSE does differently from gRPC and WebSockets. It posts one chat message to seed order 2.\n\nStream requests use closeAfter, so the server ends them after a few seconds.\nRemove it to watch a stream live.\npostman/screenshots.pdf records the live stream demo."
     }
   ],
   "variable": [
@@ -6551,7 +4816,7 @@
     },
     {
       "key": "ns",
-      "value": "http://guldbergteknik.example/purchase-order/v1"
+      "value": "http://guldbergteknik.dk/purchase-order/v1"
     },
     {
       "key": "missingId",

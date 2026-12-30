@@ -1,0 +1,22 @@
+$kind: collection
+name: Food_Delivery_gRPC_API
+description: |-
+  Positive and negative tests for the food delivery gRPC API (grpc/ in this repository):
+  PlaceOrder (unary) and Chat (bidirectional streaming).
+
+  Start Postgres, seed it and start the server first (see grpc/README.md). The server has
+  reflection enabled, so Postman discovers the services from localhost:50051.
+
+  Every request sends original-origin metadata, taken from websiteOrigin in the environment. The
+  server refuses a call without an allowed origin.
+
+  "Positive" places a new order on every run, so the collection can be run again without
+  reseeding. "Negative" uses the seeded order 1 (customer 1, courier 1) and never changes data.
+  "Protocol" shows what gRPC does differently from WebSockets and SSE; it uses seeded order 3 and never changes data.
+variables:
+  - key: orderId
+    value: ''
+    description: Set by "Delivery_A_Place_order"
+  - key: courierId
+    value: ''
+    description: Set by "Delivery_A_Place_order"; the courier the server assigned
