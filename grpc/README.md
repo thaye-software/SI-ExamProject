@@ -16,7 +16,7 @@ cd grpc
 docker compose up -d --build
 ```
 
-This starts the three shards, the warehouse and the API on `localhost:50051`. The API container migrates every shard and seeds the [test data](#test-data) if the shards are empty.
+This starts the three shards, the warehouse and the API on `localhost:50051`. The API container creates the tables in every shard and in the warehouse, and seeds the [test data](#test-data) if the shards are empty. The warehouse tables stay empty until you run the ETL.
 
 To reset the data to the seeded state, delete the volumes and start again:
 
@@ -93,7 +93,7 @@ Where data crosses a boundary between two systems:
 | 8 | ETL extract: shards → ETL | [etl/extract.ts](etl/extract.ts) | Reads all tables of each shard in one `REPEATABLE READ` transaction |
 | 9 | ETL transform | [etl/transform.ts](etl/transform.ts) | Maps shard rows to the warehouse model with `<shard>-<id>` keys |
 | 10 | ETL load: ETL → warehouse | [etl/load.ts](etl/load.ts), [etl/schema.prisma](etl/schema.prisma) | Upserts by key in one transaction; [etl/run.ts](etl/run.ts) runs the three steps |
-| 11 | Containers | [compose.yaml](compose.yaml), [Dockerfile](Dockerfile) | Compose's network connects the API to `shard-0`…`warehouse` by name; the container migrates, seeds, then starts the server |
+| 11 | Containers | [compose.yaml](compose.yaml), [Dockerfile](Dockerfile) | Compose's network connects the API to `shard-0`…`warehouse` by name; the container migrates the shards and the warehouse, seeds the shards, then starts the server |
 
 ## Sharding
 
@@ -111,7 +111,7 @@ Three PostgreSQL databases with the same tables. [database/shards.ts](database/s
 
 ## ETL
 
-`docker compose exec api npm run etl` migrates the warehouse, then:
+The API container creates the warehouse tables when it starts. `docker compose exec api npm run etl` applies any missing warehouse migrations, then:
 
 1. **Extract** every table from each shard.
 2. **Transform:** ids repeat across shards (each has a chat message 1), so the warehouse keys rows as `<shard>-<id>`, e.g. `2-1`, and rewrites foreign keys the same way. Couriers keep their id and the three copies merge into one row.

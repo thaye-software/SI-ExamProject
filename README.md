@@ -22,7 +22,7 @@ With Docker running, start all six APIs and their databases from this folder:
 docker compose up -d --build --wait
 ```
 
-The first run builds six images and takes a few minutes. Every API migrates and seeds its own database if it is empty.
+The first run builds six images and takes a few minutes. Every API migrates and seeds its own database if it is empty. The ETL warehouse gets its tables too, but stays empty until you run the ETL.
 
 | API | Address | Service |
 |---|---|---|
@@ -36,7 +36,7 @@ The first run builds six images and takes a few minutes. Every API migrates and 
 ```bash
 docker compose up -d --build --wait rest-api   # one API and its databases
 docker compose logs -f soap-api                # follow one API's log
-docker compose exec grpc-api npm run etl       # run the ETL
+docker compose exec grpc-api npm run etl       # run the ETL (fills the warehouse)
 docker compose down                            # stop everything; add -v to also delete the data
 ```
 
