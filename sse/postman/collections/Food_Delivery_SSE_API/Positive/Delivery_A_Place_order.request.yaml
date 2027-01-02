@@ -32,4 +32,6 @@ scripts:
       });
       pm.collectionVariables.set('orderId', String(body.order.id));
       pm.collectionVariables.set('courierId', String(body.order.courierId));
+      // pm.variables only lasts during a collection run. The two stream requests use this to skip themselves.
+      pm.variables.set('collectionRun', true);
 order: 1000

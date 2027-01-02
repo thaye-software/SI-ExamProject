@@ -19,7 +19,4 @@ scripts:
       pm.test('status is PERMISSION_DENIED (7)', () => {
           pm.expect(pm.response.statusCode).to.eql(7);
       });
-      pm.test('error carries google.rpc.Status details in grpc-status-details-bin', () => {
-          pm.expect(pm.response.trailers.has('grpc-status-details-bin')).to.eql(true);
-      });
 order: 6000

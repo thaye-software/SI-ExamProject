@@ -31,7 +31,6 @@ export function transform({ shard, customers, couriers, orders, chatMessages }: 
             key: key(message.id),
             orderKey: key(message.orderId),
             role: message.role,
-            senderId: message.senderId,
             text: message.text,
             sentAt: message.sentAt,
         })),

@@ -2,5 +2,5 @@ $kind: collection
 name: Positive
 description: |-
   Place a new order, open its stream, record status and store chat. Every request succeeds.
-  Stream requests use closeAfter=2, so the server ends them after 2 seconds.
+  A full run skips the two stream requests, because a stream stays open. Send those by hand.
 order: 1000

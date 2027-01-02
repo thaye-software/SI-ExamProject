@@ -1,5 +1,7 @@
+import { status } from '@grpc/grpc-js';
+
 import { customerShard, shards } from '../database/shards.js';
-import { failedPrecondition, notFound } from './errors.js';
+import { RpcError } from './errors.js';
 import type { PlaceOrderRequest, PlaceOrderResponse } from './generated/fooddelivery/v1/food_delivery.js';
 import { InputCheck } from './input.js';
 
@@ -25,12 +27,12 @@ export async function placeOrder(request: PlaceOrderRequest): Promise<PlaceOrder
     const shard = customerShard(customerId);
     const customer = await shard.customer.findUnique({ where: { id: customerId } });
     if (!customer) {
-        throw notFound('Customer', customerId);
+        throw new RpcError(status.NOT_FOUND, `Customer ${customerId} does not exist`);
     }
 
     const courierId = await courierWithFewestOrders();
     if (courierId === undefined) {
-        throw failedPrecondition('NO_COURIER_AVAILABLE', 'couriers', 'There are no couriers to deliver the order');
+        throw new RpcError(status.FAILED_PRECONDITION, 'There are no couriers to deliver the order');
     }
 
     // The order is saved on its customer's shard. That shard's id sequence gives it an id that

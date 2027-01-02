@@ -1,14 +1,26 @@
 $kind: http-request
 name: 'Delivery_F_Recover_missed_events'
-description: 'GET /orders/{{orderId}}/events?closeAfter=2 with Last-Event-ID from the snapshot. Body contains event: status and event: chat. The server ends the stream after 2 seconds.'
+description: |-
+  GET /orders/{{orderId}}/events with Last-Event-ID, as EventSource sends it after a drop. No snapshot.
+  Last-Event-ID 0 replays every event of the order, including event: status and event: chat.
+  Put in the id of an event you have seen to get only the later ones.
+  Send it by hand. A full collection run skips it, because the stream stays open. Cancel to close.
 method: GET
-url: '{{sseUrl}}/orders/{{orderId}}/events?closeAfter=2'
+url: '{{sseUrl}}/orders/{{orderId}}/events'
 headers:
   - key: Accept
     value: text/event-stream
   - key: Last-Event-ID
-    value: '{{lastEventId}}'
+    value: '0'
 scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      // The stream stays open until you cancel it, so a full run would never finish.
+      // Delivery_A_Place_order sets collectionRun. It only lasts during a run, so a single Send still works.
+      if (pm.variables.get('collectionRun')) {
+          pm.execution.skipRequest();
+      }
   - type: afterResponse
     language: text/javascript
     code: |-

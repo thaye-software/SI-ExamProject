@@ -51,10 +51,9 @@ server.addService(OrderServiceService, orderService);
 server.addService(ChatServiceService, chatService);
 
 // Reflection lets Postman and grpcurl ask the server which methods and messages it has.
-const protos = protoLoader.loadSync(
-    ['fooddelivery/v1/food_delivery.proto', 'google/rpc/status.proto', 'google/rpc/error_details.proto'],
-    { includeDirs: [path.join(import.meta.dirname, '..', 'proto')] },
-);
+const protos = protoLoader.loadSync('fooddelivery/v1/food_delivery.proto', {
+    includeDirs: [path.join(import.meta.dirname, '..', 'proto')],
+});
 new ReflectionService(withReflectionDependencies(protos)).addToServer(server);
 
 server.bindAsync(`0.0.0.0:${PORT}`, grpc.ServerCredentials.createInsecure(), (error, port) => {

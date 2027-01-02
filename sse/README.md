@@ -25,8 +25,6 @@ The snapshot id is the latest `order_event` id for that order, or `0` when the l
 
 If the request carries `Last-Event-ID`, the server skips the snapshot, replays every `order_event` for that order whose id is greater than `Last-Event-ID`, then stays open. EventSource sets that header by itself after a drop. Postman and curl can send it by hand.
 
-Add `?closeAfter=N` to have the server end the stream after N seconds, from 1 to 60. The Postman tests use it, because a Postman run waits for each response to end. Without it, the stream stays open.
-
 JSON requests send `Content-Type: application/json`. No cookie is read or set.
 
 ## Ports
@@ -86,7 +84,7 @@ On bash, use `cp .env.example .env` instead of `copy`.
 
 ## Postman
 
-The collection is in [postman/collections/Food_Delivery_SSE_API](postman/collections/Food_Delivery_SSE_API), with the `Food Delivery SSE Local` environment in [postman/environments](postman/environments). To use it in the app, [import the shared collection](../README.md#postman). The stream requests use `closeAfter`, so the whole collection can run without stopping. [postman/screenshots.pdf](postman/screenshots.pdf) records the live demo.
+The collection is in [postman/collections/Food_Delivery_SSE_API](postman/collections/Food_Delivery_SSE_API), with the `Food Delivery SSE Local` environment in [postman/environments](postman/environments). To use it in the app, [import the shared collection](../README.md#postman). A full run skips `Delivery_B_Open_event_stream` and `Delivery_F_Recover_missed_events`, because a run waits for each response to end and a stream stays open. Send those two by hand. [postman/screenshots.pdf](postman/screenshots.pdf) records the live demo.
 
 To run this collection from the CLI, without importing it into the Postman app, install the CLI once, start the API, then:
 
@@ -97,7 +95,7 @@ npm run test:postman
 
 A successful run ends with `failed` equal to 0.
 
-- **Positive:** `Delivery_A_Place_order` saves `orderId` and `courierId`. `Delivery_B_Open_event_stream` saves `lastEventId`. Then status, customer chat, courier chat, and Last-Event-ID recovery. The collection can run again without reseeding.
+- **Positive:** `Delivery_A_Place_order` saves `orderId` and `courierId`. Then status, customer chat and courier chat. The event stream and `Last-Event-ID` recovery are sent by hand. The collection can run again without reseeding.
 - **Negative:** 15 requests. Status and chat tests use seed order 1 (customer 1, courier 1, `PICKED_UP`).
 - **Security:** SQL injection, XSS and CSRF.
 
@@ -105,10 +103,10 @@ The [test comparison](../postman/README.md#food-delivery-tests-compared) shows t
 
 ### How to demo the feed
 
-1. Open `GET /orders/1/events` and leave it open.
-2. `POST /orders/1/messages` with a chat line.
-3. The `event: chat` frame arrives on the open stream.
-4. Reconnect with `Last-Event-ID` and show the missed rows.
+1. Send `Delivery_A_Place_order`. It saves the order id.
+2. Send `Delivery_B_Open_event_stream` and leave it open. `event: snapshot` arrives.
+3. Send `Delivery_C`, `Delivery_D` and `Delivery_E`. One `event: status` and two `event: chat` arrive on the open stream.
+4. Cancel the stream, then send `Delivery_F_Recover_missed_events`. `Last-Event-ID: 0` replays every event of the order. Put in the snapshot id instead to get only the events after the snapshot.
 
 The GET never carries the chat write. EventSource cannot send on the stream.
 

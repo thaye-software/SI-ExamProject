@@ -12,8 +12,8 @@ description: |-
   except that a refused call writes nothing.
   "Security" writes one short-lived order for the SQL-address case. The other security calls write nothing.
 
-  Stream requests use closeAfter, so the server ends them after a few seconds.
-  Remove it to watch a stream live.
+  A full run skips "Delivery_B_Open_event_stream" and "Delivery_F_Recover_missed_events",
+  because a stream stays open and the run would never finish. Send them by hand to watch a stream live.
   postman/screenshots.pdf records the live stream demo.
 variables:
   - key: orderId
@@ -22,9 +22,6 @@ variables:
   - key: courierId
     value: ''
     description: Set by "Delivery_A_Place_order"; the courier the server assigned
-  - key: lastEventId
-    value: ''
-    description: Set by "Delivery_B_Open_event_stream" from the snapshot id
   - key: missingId
     value: '999999'
     description: An id that is not in the seed

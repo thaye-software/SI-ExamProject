@@ -1,6 +1,6 @@
 $kind: grpc-request
 name: 'Place_empty_order'
-description: 'Expects INVALID_ARGUMENT. Unary. customer_id, items and delivery_address are all missing; BadRequest lists each one.'
+description: 'Expects INVALID_ARGUMENT. Unary. customer_id, items and delivery_address are all missing; the message lists each one.'
 url: '{{grpcUrl}}'
 methodPath: fooddelivery.v1.OrderService/PlaceOrder
 message:

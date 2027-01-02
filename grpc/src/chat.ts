@@ -1,8 +1,8 @@
-import type { Metadata, ServerDuplexStream } from '@grpc/grpc-js';
+import { type Metadata, type ServerDuplexStream, status } from '@grpc/grpc-js';
 
 import type { ChatMessage } from '../database/generated/prisma/client.js';
 import { orderShard } from '../database/shards.js';
-import { notFound, permissionDenied } from './errors.js';
+import { RpcError } from './errors.js';
 import {
     type ChatMessage as ProtoChatMessage,
     type ChatRequest,
@@ -25,16 +25,13 @@ export async function chat(call: ServerDuplexStream<ChatRequest, ChatResponse>):
 
     const order = await shard.order.findUnique({ where: { id: orderId } });
     if (!order) {
-        throw notFound('Order', orderId);
+        throw new RpcError(status.NOT_FOUND, `Order ${orderId} does not exist`);
     }
 
     // Only the customer and the courier on this order may join its chat.
     const [participantId, title] = role === 'CUSTOMER' ? [order.customerId, 'Customer'] : [order.courierId, 'Courier'];
     if (senderId !== participantId) {
-        throw permissionDenied('NOT_A_CHAT_PARTICIPANT', `${title} ${senderId} is not part of order ${orderId}`, {
-            order: `orders/${orderId}`,
-            role,
-        });
+        throw new RpcError(status.PERMISSION_DENIED, `${title} ${senderId} is not part of order ${orderId}`);
     }
 
     // Start listening before reading the history. Messages that arrive while we read wait in this list,

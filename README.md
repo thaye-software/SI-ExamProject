@@ -85,6 +85,6 @@ cd postman
 npm run test:postman
 ```
 
-A successful run ends with `failed` equal to 0. The REST OAuth2 login demo is skipped, because that login needs a person.
+A successful run ends with `failed` equal to 0. The REST OAuth2 login demo is skipped, because that login needs a person. The two SSE requests that open a stream are skipped too, because a stream stays open. Send them by hand; see [sse/README.md](sse/README.md#how-to-demo-the-feed).
 
 gRPC and WebSockets are not in the combined collection. Run those from their own folders; see [grpc/README.md](grpc/README.md#test-it) and [websockets/README.md](websockets/README.md#postman).

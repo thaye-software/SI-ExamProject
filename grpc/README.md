@@ -87,7 +87,7 @@ Where data crosses a boundary between two systems:
 | 2 | gRPC server | [src/server.ts](src/server.ts) | Registers both services, server reflection and the origin check, and listens on HTTP/2 |
 | 3 | RPC → domain | [src/orders.ts](src/orders.ts), [src/chat.ts](src/chat.ts) | One function per RPC: validates the request or metadata, applies the rules, reads and writes the shard, and returns or streams the protobuf response |
 | 4 | Streaming between clients | [src/chat.ts](src/chat.ts) | `openChats` holds every open `Chat` stream; a sent message is saved, then written to every stream on the same order |
-| 5 | Errors → client | [src/errors.ts](src/errors.ts) | Every error is an `RpcError`: a gRPC status code with a `google.rpc.Status` in the `grpc-status-details-bin` trailer |
+| 5 | Errors → client | [src/errors.ts](src/errors.ts) | Every error is an `RpcError`: a standard gRPC status code and a message |
 | 6 | API → shards | [database/shards.ts](database/shards.ts) | `customerShard(id)` and `orderShard(id)` return the Prisma client of the right shard |
 | 7 | Schema → shards | [database/setupShards.ts](database/setupShards.ts) | Runs `prisma migrate deploy` once per shard, so all three get the same tables |
 | 8 | ETL extract: shards → ETL | [etl/extract.ts](etl/extract.ts) | Reads all tables of each shard in one `REPEATABLE READ` transaction |
@@ -111,7 +111,7 @@ Three PostgreSQL databases with the same tables. [database/shards.ts](database/s
 
 ## ETL
 
-The API container creates the warehouse tables when it starts. `docker compose exec api npm run etl` applies any missing warehouse migrations, then:
+The API container creates the warehouse tables when it starts. `docker compose exec api npm run etl` then runs three steps:
 
 1. **Extract** every table from each shard.
 2. **Transform:** ids repeat across shards (each has a chat message 1), so the warehouse keys rows as `<shard>-<id>`, e.g. `2-1`, and rewrites foreign keys the same way. Couriers keep their id and the three copies merge into one row.
@@ -121,15 +121,15 @@ It prints the row counts per shard and in the warehouse: they add up, and stay t
 
 ## Errors
 
-Standard gRPC status codes, each with a `google.rpc.Status` in the `grpc-status-details-bin` trailer ([richer error model](https://grpc.io/docs/guides/error/#richer-error-model)).
+Every error is a standard gRPC status code and a message. An `INVALID_ARGUMENT` message names every invalid field.
 
-| Code | When | Details |
-|---|---|---|
-| `INVALID_ARGUMENT` | A field or metadata value is missing, invalid, too long, or contains HTML or control characters | `BadRequest`, `ErrorInfo` |
-| `NOT_FOUND` | Customer or order doesn't exist | `ResourceInfo`, `ErrorInfo` |
-| `PERMISSION_DENIED` | Chat on someone else's order, or `original-origin` is missing or not allowed | `ErrorInfo` |
-| `FAILED_PRECONDITION` | No couriers exist | `PreconditionFailure`, `ErrorInfo` |
-| `INTERNAL` | Anything unexpected (logged, not sent) | none |
+| Code | When |
+|---|---|
+| `INVALID_ARGUMENT` | A field or metadata value is missing, invalid, too long, or contains HTML or control characters |
+| `NOT_FOUND` | Customer or order doesn't exist |
+| `PERMISSION_DENIED` | Chat on someone else's order, or `original-origin` is missing or not allowed |
+| `FAILED_PRECONDITION` | No couriers exist |
+| `INTERNAL` | Anything unexpected (logged, not sent) |
 
 ## Security
 
@@ -145,7 +145,7 @@ Standard gRPC status codes, each with a `google.rpc.Status` in the `grpc-status-
 | [src/orders.ts](src/orders.ts) | `PlaceOrder`, from request to response |
 | [src/chat.ts](src/chat.ts) | `Chat`, from joining to the last message |
 | [src/input.ts](src/input.ts) | Validation |
-| [src/errors.ts](src/errors.ts) | gRPC errors with their details |
+| [src/errors.ts](src/errors.ts) | gRPC errors |
 | [src/originCheck.ts](src/originCheck.ts) | Rejects calls that did not start on an allowed website |
 
 `database/` holds the shard schema, migrations, seed and routing; `etl/` holds the ETL and the warehouse schema.

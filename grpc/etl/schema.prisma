@@ -55,7 +55,6 @@ model ChatMessage {
   key      String   @id @db.VarChar(24)
   orderKey String   @map("order_key") @db.VarChar(24)
   role     ChatRole
-  senderId Int      @map("sender_id")
   text     String   @db.VarChar(500)
   sentAt   DateTime @map("sent_at")
   order    Order    @relation(fields: [orderKey], references: [key], onDelete: Cascade)

@@ -1,4 +1,6 @@
-import { invalidArgument } from './errors.js';
+import { status } from '@grpc/grpc-js';
+
+import { RpcError } from './errors.js';
 
 // XSS protection. A `<` followed by a letter, `/`, `!` or `?` starts an HTML
 // tag, closing tag, comment or processing instruction (`<script>`, `</b>`,
@@ -14,10 +16,10 @@ const MAX_ID = 2_147_483_647;
 
 // Collects everything that is wrong with a request, so the client gets all problems at once.
 export class InputCheck {
-    private readonly violations: { field: string; description: string }[] = [];
+    private readonly problems: string[] = [];
 
     reject(field: string, description: string): void {
-        this.violations.push({ field, description });
+        this.problems.push(`${field} ${description}`);
     }
 
     id(field: string, value: number): void {
@@ -49,8 +51,8 @@ export class InputCheck {
     }
 
     throwIfInvalid(): void {
-        if (this.violations.length > 0) {
-            throw invalidArgument(this.violations);
+        if (this.problems.length > 0) {
+            throw new RpcError(status.INVALID_ARGUMENT, this.problems.join('; '));
         }
     }
 }

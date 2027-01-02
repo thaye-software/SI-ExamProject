@@ -29,7 +29,7 @@ export function readOrderId(url: URL): number {
     return wholeNumber('orderId', url.pathname.split('/')[2] ?? '', 1, MAX_ID, ID_RULE);
 }
 
-// For numbers that arrive as text, in the path, the query string or a header.
+// For numbers that arrive as text, in the path or a header.
 export function wholeNumber(field: string, text: string, min: number, max: number, rule: string): number {
     const value = /^[0-9]+$/.test(text) ? Number(text) : NaN;
     if (value >= min && value <= max) {

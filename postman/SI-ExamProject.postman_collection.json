@@ -3591,7 +3591,9 @@
                       "    pm.expect(body.order.status).to.eql('PREPARING');",
                       "});",
                       "pm.collectionVariables.set('orderId', String(body.order.id));",
-                      "pm.collectionVariables.set('courierId', String(body.order.courierId));"
+                      "pm.collectionVariables.set('courierId', String(body.order.courierId));",
+                      "// pm.variables only lasts during a collection run. The two stream requests use this to skip themselves.",
+                      "pm.variables.set('collectionRun', true);"
                     ]
                   }
                 }
@@ -3619,8 +3621,21 @@
             },
             {
               "name": "Delivery_B_Open_event_stream",
-              "description": "GET /orders/{{orderId}}/events?closeAfter=2. HTTP 200, text/event-stream, event: snapshot. Saves lastEventId. The server ends the stream after 2 seconds.",
+              "description": "GET /orders/{{orderId}}/events. HTTP 200, text/event-stream, event: snapshot.\nSend it by hand after Delivery_A_Place_order. A full collection run skips it, because the stream stays open.\nLeave it open and send Delivery_C, Delivery_D and Delivery_E: one event: status and two event: chat arrive here. Cancel to close.",
               "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// The stream stays open until you cancel it, so a full run would never finish.",
+                      "// Delivery_A_Place_order sets collectionRun. It only lasts during a run, so a single Send still works.",
+                      "if (pm.variables.get('collectionRun')) {",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
                 {
                   "listen": "test",
                   "script": {
@@ -3640,10 +3655,7 @@
                       "const match = body.match(/id: (\\d+)\\nevent: snapshot/);",
                       "pm.test('snapshot has an id', () => {",
                       "    pm.expect(match).to.not.eql(null);",
-                      "});",
-                      "if (match) {",
-                      "    pm.collectionVariables.set('lastEventId', match[1]);",
-                      "}"
+                      "});"
                     ]
                   }
                 }
@@ -3656,8 +3668,8 @@
                     "value": "text/event-stream"
                   }
                 ],
-                "url": "{{sseUrl}}/orders/{{orderId}}/events?closeAfter=2",
-                "description": "GET /orders/{{orderId}}/events?closeAfter=2. HTTP 200, text/event-stream, event: snapshot. Saves lastEventId. The server ends the stream after 2 seconds."
+                "url": "{{sseUrl}}/orders/{{orderId}}/events",
+                "description": "GET /orders/{{orderId}}/events. HTTP 200, text/event-stream, event: snapshot.\nSend it by hand after Delivery_A_Place_order. A full collection run skips it, because the stream stays open.\nLeave it open and send Delivery_C, Delivery_D and Delivery_E: one event: status and two event: chat arrive here. Cancel to close."
               }
             },
             {
@@ -3787,8 +3799,21 @@
             },
             {
               "name": "Delivery_F_Recover_missed_events",
-              "description": "GET /orders/{{orderId}}/events?closeAfter=2 with Last-Event-ID from the snapshot. Body contains event: status and event: chat. The server ends the stream after 2 seconds.",
+              "description": "GET /orders/{{orderId}}/events with Last-Event-ID, as EventSource sends it after a drop. No snapshot.\nLast-Event-ID 0 replays every event of the order, including event: status and event: chat.\nPut in the id of an event you have seen to get only the later ones.\nSend it by hand. A full collection run skips it, because the stream stays open. Cancel to close.",
               "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// The stream stays open until you cancel it, so a full run would never finish.",
+                      "// Delivery_A_Place_order sets collectionRun. It only lasts during a run, so a single Send still works.",
+                      "if (pm.variables.get('collectionRun')) {",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
                 {
                   "listen": "test",
                   "script": {
@@ -3816,15 +3841,15 @@
                   },
                   {
                     "key": "Last-Event-ID",
-                    "value": "{{lastEventId}}"
+                    "value": "0"
                   }
                 ],
-                "url": "{{sseUrl}}/orders/{{orderId}}/events?closeAfter=2",
-                "description": "GET /orders/{{orderId}}/events?closeAfter=2 with Last-Event-ID from the snapshot. Body contains event: status and event: chat. The server ends the stream after 2 seconds."
+                "url": "{{sseUrl}}/orders/{{orderId}}/events",
+                "description": "GET /orders/{{orderId}}/events with Last-Event-ID, as EventSource sends it after a drop. No snapshot.\nLast-Event-ID 0 replays every event of the order, including event: status and event: chat.\nPut in the id of an event you have seen to get only the later ones.\nSend it by hand. A full collection run skips it, because the stream stays open. Cancel to close."
               }
             }
           ],
-          "description": "Place a new order, open its stream, record status and store chat. Every request succeeds.\nStream requests use closeAfter=2, so the server ends them after 2 seconds."
+          "description": "Place a new order, open its stream, record status and store chat. Every request succeeds.\nA full run skips the two stream requests, because a stream stays open. Send those by hand."
         },
         {
           "name": "Negative",
@@ -4597,7 +4622,7 @@
           "description": "SQL injection, XSS and CSRF attempts. The SQL address is stored as plain text; every other request is rejected."
         }
       ],
-      "description": "Positive and negative tests for the food delivery SSE API (sse/ in this repository).\nWrites are ordinary HTTP. The feed is GET /orders/{id}/events as text/event-stream.\n\nStart Postgres, migrate, seed and start the server first (see sse/README.md).\n\n\"Positive\" places a new order, opens its stream, records status and stores chat,\nso it can run again without reseeding.\n\"Negative\" uses seed order 1 (customer 1, courier 1, PICKED_UP) and leaves it unchanged,\nexcept that a refused call writes nothing.\n\"Security\" writes one short-lived order for the SQL-address case. The other security calls write nothing.\n\nStream requests use closeAfter, so the server ends them after a few seconds.\nRemove it to watch a stream live.\npostman/screenshots.pdf records the live stream demo."
+      "description": "Positive and negative tests for the food delivery SSE API (sse/ in this repository).\nWrites are ordinary HTTP. The feed is GET /orders/{id}/events as text/event-stream.\n\nStart Postgres, migrate, seed and start the server first (see sse/README.md).\n\n\"Positive\" places a new order, opens its stream, records status and stores chat,\nso it can run again without reseeding.\n\"Negative\" uses seed order 1 (customer 1, courier 1, PICKED_UP) and leaves it unchanged,\nexcept that a refused call writes nothing.\n\"Security\" writes one short-lived order for the SQL-address case. The other security calls write nothing.\n\nA full run skips \"Delivery_B_Open_event_stream\" and \"Delivery_F_Recover_missed_events\",\nbecause a stream stays open and the run would never finish. Send them by hand to watch a stream live.\npostman/screenshots.pdf records the live stream demo."
     }
   ],
   "variable": [
@@ -4663,10 +4688,6 @@
     },
     {
       "key": "courierId",
-      "value": ""
-    },
-    {
-      "key": "lastEventId",
       "value": ""
     }
   ]

@@ -1,12 +1,23 @@
 $kind: http-request
 name: 'Delivery_B_Open_event_stream'
-description: 'GET /orders/{{orderId}}/events?closeAfter=2. HTTP 200, text/event-stream, event: snapshot. Saves lastEventId. The server ends the stream after 2 seconds.'
+description: |-
+  GET /orders/{{orderId}}/events. HTTP 200, text/event-stream, event: snapshot.
+  Send it by hand after Delivery_A_Place_order. A full collection run skips it, because the stream stays open.
+  Leave it open and send Delivery_C, Delivery_D and Delivery_E: one event: status and two event: chat arrive here. Cancel to close.
 method: GET
-url: '{{sseUrl}}/orders/{{orderId}}/events?closeAfter=2'
+url: '{{sseUrl}}/orders/{{orderId}}/events'
 headers:
   - key: Accept
     value: text/event-stream
 scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      // The stream stays open until you cancel it, so a full run would never finish.
+      // Delivery_A_Place_order sets collectionRun. It only lasts during a run, so a single Send still works.
+      if (pm.variables.get('collectionRun')) {
+          pm.execution.skipRequest();
+      }
   - type: afterResponse
     language: text/javascript
     code: |-
@@ -25,7 +36,4 @@ scripts:
       pm.test('snapshot has an id', () => {
           pm.expect(match).to.not.eql(null);
       });
-      if (match) {
-          pm.collectionVariables.set('lastEventId', match[1]);
-      }
 order: 2000

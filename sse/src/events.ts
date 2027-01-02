@@ -34,12 +34,6 @@ export function endAllStreams(): void {
 export async function streamEvents(request: IncomingMessage, response: ServerResponse, url: URL): Promise<void> {
     const orderId = readOrderId(url);
 
-    const closeAfter = url.searchParams.get('closeAfter');
-    const closeAfterSeconds =
-        closeAfter === null
-            ? undefined
-            : wholeNumber('closeAfter', closeAfter, 1, 60, 'must be a whole number of seconds from 1 to 60');
-
     if (!(await db.order.findUnique({ where: { id: orderId } }))) {
         throw new ApiError(404, 'ORDER_NOT_FOUND', `Order ${orderId} does not exist`);
     }
@@ -85,12 +79,10 @@ export async function streamEvents(request: IncomingMessage, response: ServerRes
             response.write(': keepalive\n\n');
         }
     }, KEEPALIVE_MS);
-    const closeTimer = closeAfterSeconds && setTimeout(() => response.end(), closeAfterSeconds * 1000);
 
     response.on('close', () => {
         openStreams.delete(stream);
         clearInterval(keepalive);
-        clearTimeout(closeTimer);
     });
 
     if (lastEventId) {

@@ -1,6 +1,10 @@
-import { ResponderBuilder, ServerInterceptingCall, type ServerInterceptor, ServerListenerBuilder } from '@grpc/grpc-js';
-
-import { permissionDenied } from './errors.js';
+import {
+    ResponderBuilder,
+    ServerInterceptingCall,
+    type ServerInterceptor,
+    ServerListenerBuilder,
+    status,
+} from '@grpc/grpc-js';
 
 // The websites whose users may reach this API through a backend, separated by commas.
 const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173')
@@ -24,9 +28,10 @@ export const requireAllowedOrigin: ServerInterceptor = (method, call) => {
             if (origins.length > 0 && origins.every((origin) => allowedOrigins.includes(origin))) {
                 next(metadata);
             } else {
-                call.sendStatus(
-                    permissionDenied('ORIGIN_NOT_ALLOWED', 'metadata.original-origin must be an allowed origin', {}),
-                );
+                call.sendStatus({
+                    code: status.PERMISSION_DENIED,
+                    details: 'metadata.original-origin must be an allowed origin',
+                });
             }
         })
         .build();

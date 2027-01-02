@@ -82,7 +82,7 @@ gRPC, WebSockets and SSE share the food delivery business, so their collections 
 | After an error | The status ends the stream | An error message; the socket stays open | An HTTP status before the stream starts |
 | Ending | Client ends its side, server answers with a status | Close code, such as 1003 for a binary frame | The connection drops |
 | Reconnecting | Up to the application | Up to the application | Built in: `retry` and `Last-Event-ID` |
-| Tests in Postman | Scripts; streams need Send and End Streaming by hand | No scripts: compare replies with the description | Fully automated |
+| Tests in Postman | Scripts; streams need Send and End Streaming by hand | No scripts: compare replies with the description | Automated, except the two open streams, which a full run skips |
 
 ## Run a folder
 
