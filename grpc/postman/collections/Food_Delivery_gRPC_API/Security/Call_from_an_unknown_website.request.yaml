@@ -2,7 +2,7 @@ $kind: grpc-request
 name: 'Call_from_an_unknown_website'
 description: 'Expects PERMISSION_DENIED. A backend passes on the origin of a website that is not in ALLOWED_ORIGINS, as it would after a CSRF attack on that backend. The API refuses the call before it reaches a handler.'
 url: '{{grpcUrl}}'
-methodPath: fooddelivery.v1.OrderService/PlaceOrder
+methodPath: fooddelivery.v1.OrderService.PlaceOrder
 message:
   content: |-
     {

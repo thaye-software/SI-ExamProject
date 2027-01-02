@@ -2,7 +2,7 @@ $kind: grpc-request
 name: 'Delivery_A_Place_order'
 description: 'Unary. Customer 2 (Lucas Nielsen) orders two items; the server assigns the courier with the fewest orders. Saves orderId and courierId.'
 url: '{{grpcUrl}}'
-methodPath: fooddelivery.v1.OrderService/PlaceOrder
+methodPath: fooddelivery.v1.OrderService.PlaceOrder
 message:
   content: |-
     {

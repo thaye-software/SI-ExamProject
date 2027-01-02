@@ -2,7 +2,7 @@ $kind: grpc-request
 name: 'Chat_on_unknown_order'
 description: 'Expects NOT_FOUND. Bidirectional streaming. Order 999 does not exist. Fails on Invoke.'
 url: '{{grpcUrl}}'
-methodPath: fooddelivery.v1.ChatService/Chat
+methodPath: fooddelivery.v1.ChatService.Chat
 message:
   content: |-
     {

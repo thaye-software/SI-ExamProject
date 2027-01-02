@@ -2,7 +2,7 @@ $kind: grpc-request
 name: 'Chat_without_metadata'
 description: 'Expects INVALID_ARGUMENT. Bidirectional streaming. order-id, role and participant-id are missing; the message lists each one. Fails on Invoke.'
 url: '{{grpcUrl}}'
-methodPath: fooddelivery.v1.ChatService/Chat
+methodPath: fooddelivery.v1.ChatService.Chat
 message:
   content: |-
     {

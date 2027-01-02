@@ -2,7 +2,7 @@ $kind: grpc-request
 name: 'Chat_as_wrong_courier'
 description: 'Expects PERMISSION_DENIED. Bidirectional streaming. Order 1 is delivered by courier 1 (Sofie Hansen), and participant-id is courier 2 (Mads Larsen). Fails on Invoke.'
 url: '{{grpcUrl}}'
-methodPath: fooddelivery.v1.ChatService/Chat
+methodPath: fooddelivery.v1.ChatService.Chat
 message:
   content: |-
     {

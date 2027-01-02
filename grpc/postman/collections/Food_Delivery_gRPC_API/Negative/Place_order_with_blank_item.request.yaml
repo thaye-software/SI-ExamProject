@@ -2,7 +2,7 @@ $kind: grpc-request
 name: 'Place_order_with_blank_item'
 description: 'Expects INVALID_ARGUMENT. Unary. items[1] is blank.'
 url: '{{grpcUrl}}'
-methodPath: fooddelivery.v1.OrderService/PlaceOrder
+methodPath: fooddelivery.v1.OrderService.PlaceOrder
 message:
   content: |-
     {

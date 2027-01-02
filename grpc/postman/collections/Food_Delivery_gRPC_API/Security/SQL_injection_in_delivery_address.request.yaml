@@ -2,7 +2,7 @@ $kind: grpc-request
 name: 'SQL_injection_in_delivery_address'
 description: 'Expects OK. The address is followed by a query that reads every order. Prisma sends every value as a query parameter, so it is stored as plain text and not run as SQL. Creates an order.'
 url: '{{grpcUrl}}'
-methodPath: fooddelivery.v1.OrderService/PlaceOrder
+methodPath: fooddelivery.v1.OrderService.PlaceOrder
 message:
   content: |-
     {

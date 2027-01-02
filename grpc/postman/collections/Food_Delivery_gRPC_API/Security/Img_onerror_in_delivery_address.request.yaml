@@ -2,7 +2,7 @@ $kind: grpc-request
 name: 'Img_onerror_in_delivery_address'
 description: 'Expects INVALID_ARGUMENT. The address is an img tag whose onerror handler calls alert.'
 url: '{{grpcUrl}}'
-methodPath: fooddelivery.v1.OrderService/PlaceOrder
+methodPath: fooddelivery.v1.OrderService.PlaceOrder
 message:
   content: |-
     {

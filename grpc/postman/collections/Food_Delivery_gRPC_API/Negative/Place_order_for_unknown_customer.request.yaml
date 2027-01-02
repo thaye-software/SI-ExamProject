@@ -2,7 +2,7 @@ $kind: grpc-request
 name: 'Place_order_for_unknown_customer'
 description: 'Expects NOT_FOUND. Unary. The customer id is a valid UUID, but no customer has it.'
 url: '{{grpcUrl}}'
-methodPath: fooddelivery.v1.OrderService/PlaceOrder
+methodPath: fooddelivery.v1.OrderService.PlaceOrder
 message:
   content: |-
     {

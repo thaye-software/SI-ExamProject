@@ -2,7 +2,7 @@ $kind: grpc-request
 name: 'Call_without_an_origin'
 description: 'Expects PERMISSION_DENIED. The original-origin metadata is missing. The contract says every call must carry it, so a backend that forgets it is refused instead of trusted.'
 url: '{{grpcUrl}}'
-methodPath: fooddelivery.v1.OrderService/PlaceOrder
+methodPath: fooddelivery.v1.OrderService.PlaceOrder
 message:
   content: |-
     {

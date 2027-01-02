@@ -2,7 +2,7 @@ $kind: grpc-request
 name: 'Chat_with_invalid_role'
 description: 'Expects INVALID_ARGUMENT. Bidirectional streaming. role must be customer or courier. Fails on Invoke.'
 url: '{{grpcUrl}}'
-methodPath: fooddelivery.v1.ChatService/Chat
+methodPath: fooddelivery.v1.ChatService.Chat
 message:
   content: |-
     {
