@@ -148,6 +148,8 @@ Get and Delete declare `ValidationFault` because a non-integer id is that fault.
 
 Any other method or path, including `GET /soap` without `?wsdl`, is HTTP 404 and a one-line hint to `POST /soap` or `GET /soap?wsdl`. `POST /soap` with a media type other than `application/soap+xml` is HTTP 415. Malformed XML and an unknown operation are HTTP 400 with a `soap:Sender` fault that has a reason but no detail, because no operation was reached. `findProblem` in [src/server.ts](src/server.ts) checks this before `node-soap` handles the call.
 
+An unexpected error, such as a lost database connection, is HTTP 500 with a `soap:Receiver` fault and a general reason. The real error is only written to the server log.
+
 ## Security
 
 The **Security** folder in the Postman collection tries SQL injection, markup and a call from another website.

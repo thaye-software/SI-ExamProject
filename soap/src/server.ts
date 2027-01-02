@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 
 import { Server as SoapServer, WSDL } from 'soap';
 
-import { senderFault, type Reply } from './faults.js';
+import { plainFault, type Reply } from './faults.js';
 import {
     createPurchaseOrderLine,
     deletePurchaseOrderLine,
@@ -80,15 +80,20 @@ async function answerSoapCall(request: IncomingMessage): Promise<Reply> {
     try {
         xml = await text(request);
     } catch {
-        return senderFault(400, 'The request body could not be read');
+        return plainFault('Sender', 'The request body could not be read');
     }
 
     const problem = findProblem(xml);
     if (problem) {
-        return senderFault(400, problem);
+        return plainFault('Sender', problem);
     }
 
     const { statusCode, body } = await soap.processRequest(xml);
+    if (statusCode === 500) {
+        // An unexpected error. node-soap puts its text in the reply, so it is logged here and not sent.
+        console.error(body);
+        return plainFault('Receiver', 'The server could not process the request');
+    }
     return { status: statusCode, contentType: 'application/soap+xml; charset=utf-8', body };
 }
 
