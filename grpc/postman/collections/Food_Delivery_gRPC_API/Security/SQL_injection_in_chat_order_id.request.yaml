@@ -16,7 +16,7 @@ metadata:
   - key: role
     value: 'customer'
   - key: participant-id
-    value: '1'
+    value: 'c220b796-817e-4d84-84bc-f2e2888d5ba1'
 scripts:
   - type: afterResponse
     language: text/javascript

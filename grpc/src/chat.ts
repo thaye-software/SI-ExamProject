@@ -79,12 +79,12 @@ export async function chat(call: ServerDuplexStream<ChatRequest, ChatResponse>):
 }
 
 // The metadata belongs to the whole stream, so it says who is chatting about which order.
-function readMetadata(metadata: Metadata): { orderId: number; role: 'CUSTOMER' | 'COURIER'; senderId: number } {
+function readMetadata(metadata: Metadata): { orderId: number; role: 'CUSTOMER' | 'COURIER'; senderId: string } {
     const read = (key: string) => String(metadata.get(key)[0] ?? '').trim();
     const check = new InputCheck();
 
     const orderId = check.idFromText('metadata.order-id', read('order-id'));
-    const senderId = check.idFromText('metadata.participant-id', read('participant-id'));
+    const senderId = check.uuid('metadata.participant-id', read('participant-id'));
 
     const role = read('role').toUpperCase();
     if (role === '') {

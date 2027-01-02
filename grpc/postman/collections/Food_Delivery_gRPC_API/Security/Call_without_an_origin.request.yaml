@@ -6,7 +6,7 @@ methodPath: fooddelivery.v1.OrderService/PlaceOrder
 message:
   content: |-
     {
-      "customerId": 2,
+      "customerId": "2a078bd9-b20c-4c17-b620-06de56d78aba",
       "items": [
         "Salmon nigiri"
       ],

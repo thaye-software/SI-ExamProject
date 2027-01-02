@@ -1,6 +1,6 @@
 $kind: grpc-request
 name: 'Delivery_B_Customer_chat'
-description: 'Bidirectional streaming. The chat window of customer 2. Invoke opens the stream, which joins the chat named in the Metadata tab; the history arrives right away. Press Send to send the message, then change the text and press Send again for each new one. Messages from both sides appear here. Press End Streaming to finish and run the tests.'
+description: 'Bidirectional streaming. The chat window of customer 2 (Lucas Nielsen). Invoke opens the stream, which joins the chat named in the Metadata tab; the history arrives right away. Press Send to send the message, then change the text and press Send again for each new one. Messages from both sides appear here. Press End Streaming to finish and run the tests.'
 url: '{{grpcUrl}}'
 methodPath: fooddelivery.v1.ChatService/Chat
 message:
@@ -16,7 +16,7 @@ metadata:
   - key: role
     value: 'customer'
   - key: participant-id
-    value: '2'
+    value: '2a078bd9-b20c-4c17-b620-06de56d78aba'
 scripts:
   - type: afterResponse
     language: text/javascript

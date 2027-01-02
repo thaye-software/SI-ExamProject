@@ -6,7 +6,7 @@ methodPath: fooddelivery.v1.OrderService/PlaceOrder
 message:
   content: |-
     {
-      "customerId": 1,
+      "customerId": "c220b796-817e-4d84-84bc-f2e2888d5ba1",
       "items": [
         "Margherita pizza",
         " "

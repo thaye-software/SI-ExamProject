@@ -12,6 +12,7 @@ description: |-
 
   "Positive" places a new order on every run, so the collection can be run again without
   reseeding. "Negative" uses the seeded order 1 (customer 1, courier 1) and never changes data.
+  Customers and couriers are identified by UUIDs; grpc/README.md lists who has which.
 variables:
   - key: orderId
     value: ''

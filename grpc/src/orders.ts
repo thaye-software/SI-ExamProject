@@ -8,12 +8,11 @@ import { InputCheck } from './input.js';
 const MAX_ITEMS = 20;
 
 export async function placeOrder(request: PlaceOrderRequest): Promise<PlaceOrderResponse> {
-    const customerId = request.customerId;
     const deliveryAddress = request.deliveryAddress.trim();
     const items = request.items.map((item) => item.trim());
 
     const check = new InputCheck();
-    check.id('customer_id', customerId);
+    const customerId = check.uuid('customer_id', request.customerId);
     check.text('delivery_address', deliveryAddress, 255);
     if (items.length === 0) {
         check.reject('items', 'must contain at least one item');
@@ -43,7 +42,7 @@ export async function placeOrder(request: PlaceOrderRequest): Promise<PlaceOrder
 
 // Every shard has a copy of every courier, but only its own orders. So each shard returns the same
 // couriers in the same order, and adding up their counts gives each courier's total.
-async function courierWithFewestOrders(): Promise<number | undefined> {
+async function courierWithFewestOrders(): Promise<string | undefined> {
     const couriersPerShard = await Promise.all(
         shards.map((shard) =>
             shard.courier.findMany({ orderBy: { id: 'asc' }, include: { _count: { select: { orders: true } } } }),

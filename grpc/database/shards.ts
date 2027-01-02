@@ -9,8 +9,8 @@ export const shardUrls = [requiredEnv('SHARD_0_URL'), requiredEnv('SHARD_1_URL')
 export const shards = shardUrls.map((url) => connectDatabase(url));
 
 /** A customer, with all their orders and chat messages, lives on the shard their id hashes to. */
-export function customerShard(customerId: number): Database {
-    const hash = createHash('sha256').update(String(customerId)).digest().readUInt32BE(0);
+export function customerShard(customerId: string): Database {
+    const hash = createHash('sha256').update(customerId).digest().readUInt32BE(0);
     return shards[hash % shards.length];
 }
 

@@ -8,20 +8,21 @@ export type WarehouseRows = {
     chatMessages: ChatMessage[];
 };
 
-// Gives every row of one shard its warehouse key, "<shard>-<id>", and points
-// the foreign keys at those keys. A row gets the same key on every run.
+// Customers and couriers keep their id, because a UUID is unique across the shards.
+// The copies of a courier on the three shards have the same id, so loading all three
+// upserts the same row three times.
 //
-// Couriers keep their id: the copies on the three shards are the same
-// courier, so loading all three upserts the same row three times.
+// Orders and chat messages are numbered by their shard, so they get the key "<shard>-<id>",
+// and foreign keys point at those keys. A row gets the same key on every run.
 export function transform({ shard, customers, couriers, orders, chatMessages }: ShardSnapshot): WarehouseRows {
     const key = (id: number) => `${shard}-${id}`;
 
     return {
         couriers,
-        customers: customers.map((customer) => ({ key: key(customer.id), name: customer.name })),
+        customers,
         orders: orders.map((order) => ({
             key: key(order.id),
-            customerKey: key(order.customerId),
+            customerId: order.customerId,
             courierId: order.courierId,
             items: order.items,
             deliveryAddress: order.deliveryAddress,

@@ -1,8 +1,8 @@
 // The warehouse: one database holding the data of all three shards.
 //
-// Each shard numbers its rows from 1, so customer, order and chat message ids
-// repeat across shards. Here they are keyed by "<shard>-<id on that shard>"
-// instead, e.g. "2-1" for chat message 1 on shard 2.
+// Customers and couriers have a UUID, which is unique across the shards, so they keep their id.
+// Orders and chat messages are numbered by their shard, and every shard has a chat message 1.
+// They are keyed by "<shard>-<id on that shard>", e.g. "2-1" for chat message 1 on shard 2.
 
 generator client {
   provider = "prisma-client"
@@ -19,16 +19,16 @@ enum ChatRole {
 }
 
 model Customer {
-  key    String  @id @db.VarChar(24)
+  id     String  @id @db.Uuid
   name   String  @db.VarChar(100)
   orders Order[]
 
   @@map("customer")
 }
 
-// Every shard has a copy of every courier under the same id, so couriers keep their id.
+// Every shard has a copy of every courier under the same id, so the copies become one row.
 model Courier {
-  id     Int     @id
+  id     String  @id @db.Uuid
   name   String  @db.VarChar(100)
   orders Order[]
 
@@ -37,16 +37,16 @@ model Courier {
 
 model Order {
   key             String        @id @db.VarChar(24)
-  customerKey     String        @map("customer_key") @db.VarChar(24)
-  courierId       Int           @map("courier_id")
+  customerId      String        @map("customer_id") @db.Uuid
+  courierId       String        @map("courier_id") @db.Uuid
   items           String[]
   deliveryAddress String        @map("delivery_address") @db.VarChar(255)
   createdAt       DateTime      @map("created_at")
-  customer        Customer      @relation(fields: [customerKey], references: [key])
+  customer        Customer      @relation(fields: [customerId], references: [id])
   courier         Courier       @relation(fields: [courierId], references: [id])
   chatMessages    ChatMessage[]
 
-  @@index([customerKey])
+  @@index([customerId])
   @@index([courierId])
   @@map("order")
 }

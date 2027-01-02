@@ -12,16 +12,19 @@ enum ChatRole {
   COURIER
 }
 
+// The id must exist before the customer is saved, because it decides the shard. So it has no default
+// here: whoever creates a customer generates the UUID first.
 model Customer {
-  id     Int     @id @default(autoincrement())
+  id     String  @id @db.Uuid
   name   String  @db.VarChar(100)
   orders Order[]
 
   @@map("customer")
 }
 
+// Every shard has a copy of every courier under the same id, so a shard can't hand it out either.
 model Courier {
-  id     Int     @id @default(autoincrement())
+  id     String  @id @db.Uuid
   name   String  @db.VarChar(100)
   orders Order[]
 
@@ -30,8 +33,8 @@ model Courier {
 
 model Order {
   id              Int           @id @default(autoincrement())
-  customerId      Int           @map("customer_id")
-  courierId       Int           @map("courier_id")
+  customerId      String        @map("customer_id") @db.Uuid
+  courierId       String        @map("courier_id") @db.Uuid
   items           String[]
   deliveryAddress String        @map("delivery_address") @db.VarChar(255)
   createdAt       DateTime      @default(now()) @map("created_at")
@@ -48,7 +51,7 @@ model ChatMessage {
   id       Int      @id @default(autoincrement())
   orderId  Int      @map("order_id")
   role     ChatRole
-  senderId Int      @map("sender_id")
+  senderId String   @map("sender_id") @db.Uuid
   text     String   @db.VarChar(500)
   sentAt   DateTime @default(now()) @map("sent_at")
   order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)

@@ -1,6 +1,6 @@
 $kind: grpc-request
 name: 'Chat_as_wrong_customer'
-description: 'Expects PERMISSION_DENIED. Bidirectional streaming. Order 1 belongs to customer 1. Fails on Invoke.'
+description: 'Expects PERMISSION_DENIED. Bidirectional streaming. Order 1 belongs to customer 1 (Emma Jensen), and participant-id is customer 2 (Lucas Nielsen). Fails on Invoke.'
 url: '{{grpcUrl}}'
 methodPath: fooddelivery.v1.ChatService/Chat
 message:
@@ -16,7 +16,7 @@ metadata:
   - key: role
     value: 'customer'
   - key: participant-id
-    value: '2'
+    value: '2a078bd9-b20c-4c17-b620-06de56d78aba'
 scripts:
   - type: afterResponse
     language: text/javascript

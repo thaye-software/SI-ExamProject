@@ -68,7 +68,7 @@ gRPC, WebSockets and SSE share the food delivery business, so their collections 
 | Customer and courier chat | Bidirectional stream | Bidirectional socket | POST, then `event: chat` on the stream |
 | Empty order, blank item | `INVALID_ARGUMENT` | `INVALID_REQUEST` | 400 |
 | Unknown customer | `NOT_FOUND` | `CUSTOMER_NOT_FOUND` | 404 |
-| Non-integer customer id | Not possible: `int32` in the `.proto` | `INVALID_REQUEST` | 400 |
+| Customer id of the wrong type | `INVALID_ARGUMENT`: must be a UUID (not in the collection) | `INVALID_REQUEST` | 400 |
 | Chat without order, role or participant | `INVALID_ARGUMENT` | `INVALID_REQUEST` | 400 (the order is in the URL) |
 | Chat with invalid role, blank message | `INVALID_ARGUMENT` | `INVALID_REQUEST` | 400 |
 | Chat on unknown order | `NOT_FOUND` | `ORDER_NOT_FOUND` | 404 |

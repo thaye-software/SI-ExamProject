@@ -13,7 +13,7 @@ export async function load(warehouse: Warehouse, shards: WarehouseRows[]): Promi
             .map((row) => warehouse.courier.upsert({ where: { id: row.id }, create: row, update: row })),
         ...shards
             .flatMap((rows) => rows.customers)
-            .map((row) => warehouse.customer.upsert({ where: { key: row.key }, create: row, update: row })),
+            .map((row) => warehouse.customer.upsert({ where: { id: row.id }, create: row, update: row })),
         ...shards
             .flatMap((rows) => rows.orders)
             .map((row) => warehouse.order.upsert({ where: { key: row.key }, create: row, update: row })),
