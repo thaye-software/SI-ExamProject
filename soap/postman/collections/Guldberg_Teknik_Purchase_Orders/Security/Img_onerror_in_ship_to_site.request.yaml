@@ -1,6 +1,6 @@
 $kind: http-request
 name: 'Img_onerror_in_ship_to_site'
-description: Twin of unit test "Img onerror in ship-to site". Create returns HTTP 200. Get returns the site. The body contains &lt;img and does not contain a raw <img element. A list shows the new order before the delete.
+description: 'Expects HTTP 400 ValidationFault. The ship-to site holds a real img tag whose onerror handler calls alert. The XML parser reads it as an element, not text, so the field is not a string and nothing is stored.'
 method: POST
 url: '{{soapUrl}}'
 headers:
@@ -16,7 +16,7 @@ body:
       <soap:Body>
         <tns:CreatePurchaseOrderRequest>
           <tns:buyerOrderNumber>PO-2026-1048</tns:buyerOrderNumber>
-          <tns:shipToSite>&lt;img onerror=x&gt;</tns:shipToSite>
+          <tns:shipToSite><img src="x" onerror="alert(1)"/></tns:shipToSite>
           <tns:deliveryNote>Gate closes at 15:00</tns:deliveryNote>
         </tns:CreatePurchaseOrderRequest>
       </soap:Body>
@@ -25,67 +25,16 @@ scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      pm.test('status is 200', () => {
-          pm.response.to.have.status(200);
+      pm.test('status is 400', () => {
+          pm.response.to.have.status(400);
       });
-      const created = pm.response.text();
-      pm.test('CreatePurchaseOrderResponse is present', () => {
-          pm.expect(created).to.include('CreatePurchaseOrderResponse');
+      const body = pm.response.text();
+      pm.test('soap:Sender and tns:ValidationFault', () => {
+          pm.expect(body).to.include('soap:Sender');
+          pm.expect(body).to.include('tns:ValidationFault');
       });
-      const idMatch = created.match(/<id>(\d+)<\/id>/);
-      pm.test('integer id is returned', () => {
-          pm.expect(idMatch).to.not.equal(null);
-      });
-      const createdId = idMatch[1];
-      const soapUrl = pm.variables.get('soapUrl');
-      const ns = pm.variables.get('ns');
-      function envelope(requestXml) {
-          return '<?xml version="1.0" encoding="utf-8"?>'
-              + '<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tns="' + ns + '">'
-              + '<soap:Body>' + requestXml + '</soap:Body></soap:Envelope>';
-      }
-      function soapRequest(operation, requestXml) {
-          return {
-              url: soapUrl,
-              method: 'POST',
-              header: {
-                  'Content-Type': 'application/soap+xml; charset=utf-8; action="' + ns + '/' + operation + '"',
-                  Accept: 'application/soap+xml',
-              },
-              body: { mode: 'raw', raw: envelope(requestXml) },
-          };
-      }
-      pm.sendRequest(soapRequest(
-          'GetPurchaseOrderById',
-          '<tns:GetPurchaseOrderByIdRequest><tns:id>' + createdId + '</tns:id></tns:GetPurchaseOrderByIdRequest>',
-      ), (getError, getResponse) => {
-          pm.test('Get returns the site in escaped form', () => {
-              pm.expect(getError).to.equal(null);
-              pm.expect(getResponse.code).to.eql(200);
-              pm.expect(getResponse.text()).to.include('&lt;img');
-              pm.expect(getResponse.text()).to.not.include('<img');
-          });
-          pm.sendRequest(soapRequest(
-              'ListPurchaseOrders',
-              '<tns:ListPurchaseOrdersRequest/>',
-          ), (listError, listResponse) => {
-              pm.test('a list shows the new order before the delete', () => {
-                  pm.expect(listError).to.equal(null);
-                  pm.expect(listResponse.code).to.eql(200);
-                  pm.expect(listResponse.text()).to.include('<id>' + createdId + '</id>');
-                  pm.expect(listResponse.text()).to.include('&lt;img');
-              });
-              pm.sendRequest(soapRequest(
-                  'DeletePurchaseOrder',
-                  '<tns:DeletePurchaseOrderRequest><tns:id>' + createdId + '</tns:id></tns:DeletePurchaseOrderRequest>',
-              ), (deleteError, deleteResponse) => {
-                  pm.test('the created order is deleted so the seed is unchanged', () => {
-                      pm.expect(deleteError).to.equal(null);
-                      pm.expect(deleteResponse.code).to.eql(200);
-                      pm.expect(deleteResponse.text()).to.include('<success>true</success>');
-                      pm.expect(deleteResponse.text()).to.include('Purchase order ' + createdId + ' deleted');
-                  });
-              });
-          });
+      pm.test('the fault names shipToSite and does not repeat the tag', () => {
+          pm.expect(body).to.include('shipToSite');
+          pm.expect(body).to.not.include('alert(1)');
       });
 order: 4000

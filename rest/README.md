@@ -122,7 +122,7 @@ Send a request from the Login_demo folder and open the **Visualize** tab of the 
 - **Normal_login** sends the username and password to `POST /auth/tokens`.
 - **Login_with_OAuth2** uses Authorization Code with PKCE. Open **Authorization**, press **Get New Access Token**, log in on the Keycloak page as `mette.holm` / `Referee-Mette-2027`, press **Use Token**, and send the request. Without a token the API answers 401 and the message stays locked.
 
-The message reads the method from the JWT. Keycloak adds the `auth_time` claim only when the user logs in on its own page. Use the Postman desktop app, because the realm does not allow the web app's callback URL. An automated run skips the OAuth2 test, because that login needs a person.
+The message reads the method from the JWT. Keycloak adds the `auth_time` claim only when the user logs in on its own page. Use the Postman desktop app, because the realm does not allow the web app's callback URL. A full run skips **Login_with_OAuth2**, because that login needs a person. Send it by hand.
 
 To run this collection from the CLI, without importing it into the Postman app, install the CLI once, start the API, then:
 

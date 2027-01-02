@@ -150,11 +150,11 @@ Any other method or path, including `GET /soap` without `?wsdl`, is HTTP 404 and
 
 ## Security
 
-The **Security** folder in the Postman collection tries SQL injection, markup and a call from another website. The body is XML, so the requests write `<` and `>` in the attack text as `&lt;` and `&gt;`. The API still receives `<` and `>`.
+The **Security** folder in the Postman collection tries SQL injection, markup and a call from another website.
 
 **SQL injection.** All database access goes through Prisma's query builder, which sends every value as a query parameter. A buyer order number or article number that contains SQL is stored as plain text. An id field is `xsd:int`, so `node-soap` reads only the number at the start: `1 UNION SELECT * FROM purchase_order` becomes `1`, and Get returns only `PO-2026-1001`.
 
-**XSS.** Handlers return plain strings. `node-soap` writes that text into an XML text node and escapes `<`, `>`, and `&`. A delivery note, ship-to site, or article number that contains a script tag or an img onerror string is saved. The response body contains the escaped form. Every response also carries `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'` and `X-Content-Type-Options: nosniff`, so a browser that opens one directly runs no scripts and doesn't guess another content type.
+**XSS.** A real HTML tag in a text field is refused. The XML parser reads `<script>` as an element, so the field is not a string and [src/input.ts](src/input.ts) answers with a `ValidationFault`. A tag written as text, `&lt;script&gt;`, is a string and is saved. `node-soap` escapes `<`, `>`, and `&` again when it writes the response, so the tag is sent as text. The Postman tests cover the real tags. Every response also carries `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'` and `X-Content-Type-Options: nosniff`, so a browser that opens one directly runs no scripts and doesn't guess another content type.
 
 **CSRF.** The API has no cookie and no session. An operation is accepted only as `POST` with `Content-Type: application/soap+xml`, which a browser form cannot send. The server never sends `Access-Control-Allow-Origin` and never adds CORS middleware. `GET /soap?wsdl` only returns the WSDL. See [src/server.ts](src/server.ts).
 
@@ -176,7 +176,7 @@ The collection has three folders, and they must run in this order:
 
 - **Positive** fetches the WSDL, then walks a purchase order from create through withdraw. It creates its own rows and deletes them, so the collection can run again without reseeding.
 - **Negative** checks each declared fault once, plus malformed XML, an unknown operation, and GET without `?wsdl`. It uses the seed and does not change it.
-- **Security** shows that injection and markup are stored as data, and that a call from another website is refused. It writes short-lived rows and deletes them.
+- **Security** shows that SQL injection is stored as data, and that real HTML tags and a call from another website are refused. It writes short-lived rows and deletes them.
 
 Run the whole collection twice. The second run shows that the first run cleaned up after itself.
 

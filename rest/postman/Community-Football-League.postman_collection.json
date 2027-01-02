@@ -291,7 +291,9 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('200 and token came from the normal login', function () { pm.response.to.have.status(200); pm.expect(pm.variables.get('loginMethod')).to.eql('password'); });"
+                  "pm.test('200 and token came from the normal login', function () { pm.response.to.have.status(200); pm.expect(pm.variables.get('loginMethod')).to.eql('password'); });",
+                  "// Only lasts during a run, so Login_with_OAuth2 is skipped there but still works with a single Send.",
+                  "pm.variables.set('collectionRun', true);"
                 ]
               }
             }
@@ -300,7 +302,7 @@
         {
           "name": "Login_with_OAuth2",
           "request": {
-            "description": "Open the Authorization tab, press Get New Access Token, log in as mette.holm / Referee-Mette-2027, press Use Token, then Send. Without a token the API answers 401 and the test is skipped, so the collection can still run unattended.",
+            "description": "Open the Authorization tab, press Get New Access Token, log in as mette.holm / Referee-Mette-2027, press Use Token, then Send. A full run skips this request, because this login needs a person.",
             "auth": {
               "type": "oauth2",
               "oauth2": [
@@ -388,6 +390,17 @@
             "url": "{{baseUrl}}/match-reports?page=1&size=10"
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// This login needs a person, so a full run skips it. Normal_login sets collectionRun.",
+                  "if (pm.variables.get('collectionRun')) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
